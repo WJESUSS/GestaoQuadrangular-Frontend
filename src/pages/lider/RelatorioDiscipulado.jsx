@@ -554,14 +554,18 @@ function RDStyles({ t, isDark }) {
       .rd-member-name    { font-size: 13px; }
       .rd-member-id      { font-size: 7.5px; }
 
-      .rd-presence-grid  { gap: 4px; }
-      .rd-presence-btn   { padding: 7px 2px 6px; border-radius: 12px; gap: 4px; }
-      .rd-pb-emoji       { font-size: 15px; }
-      .rd-pb-label-tipo  { font-size: 6.6px; }
-      .rd-pb-label-dia   { font-size: 6px; }
-      .rd-pb-label-data  { font-size: 7.5px; }
+      .rd-presence-grid  { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .rd-presence-btn   { padding: 10px 4px 9px; border-radius: 12px; gap: 5px; min-height: 74px; justify-content: center; }
+      .rd-pb-emoji       { font-size: 18px; }
+      .rd-pb-label       { gap: 1px; }
+      .rd-pb-label-tipo  { font-size: 8.5px; }
+      .rd-pb-label-dia   { font-size: 9px; }
+      .rd-pb-label-data  { font-size: 9px; }
+      .rd-pb-label-tipo,
+      .rd-pb-label-dia,
+      .rd-pb-label-data  { overflow: visible; text-overflow: clip; white-space: normal; word-break: normal; }
 
-      .rd-just-btn { margin-top: 4px; padding: 3px 7px; font-size: 8px; }
+      .rd-just-btn { margin-top: 5px; padding: 4px 8px; font-size: 8.5px; }
 
       /* detalhe do histórico segue a mesma lógica de colunas fluidas */
       .rd-detail-grid {
@@ -575,16 +579,14 @@ function RDStyles({ t, isDark }) {
     ══════════════════════════════════════════════════════════════════ */
     @media(max-width: 360px) {
       .rd-member-row     { padding: 13px 8px; }
-      .rd-presence-btn   { padding: 6px 1px 5px; }
-      .rd-pb-emoji       { font-size: 14px; }
-      .rd-pb-label-tipo  { font-size: 6px; }
-      .rd-pb-label-dia   { font-size: 5.4px; }
-      .rd-just-btn       { font-size: 7px; padding: 3px 6px; }
+      .rd-presence-grid  { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .rd-presence-btn   { padding: 9px 4px 8px; }
+      .rd-pb-emoji       { font-size: 17px; }
+      .rd-pb-label-tipo  { font-size: 8.5px; }
+      .rd-pb-label-dia   { font-size: 9px; }
+      .rd-pb-label-data  { font-size: 9px; }
+      .rd-just-btn       { font-size: 8px; padding: 3px 7px; }
       .rd-member-name    { font-size: 12px; }
-    }
-
-    @media(max-width: 320px) {
-      .rd-pb-label-dia { display: none; } /* telas extremamente estreitas: só tipo + ícone */
     }
 
     /* ── Modal justificativa ── */

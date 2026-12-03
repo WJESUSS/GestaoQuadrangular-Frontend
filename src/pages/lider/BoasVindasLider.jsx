@@ -1,5 +1,5 @@
 import React from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import { X, Sparkles } from "lucide-react";
 import VersiculoAleatorio from "../../components/VersiculoAleatorio.jsx";
 
@@ -7,7 +7,7 @@ import VersiculoAleatorio from "../../components/VersiculoAleatorio.jsx";
 export default function BoasVindasLider({ usuarioLogado, celula, isDark, onClose }) {
     return (
         <AnimatePresence>
-            <motion.div
+            <Motion.div
                 initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }}
                 onClick={onClose}
                 style={{
@@ -18,83 +18,84 @@ export default function BoasVindasLider({ usuarioLogado, celula, isDark, onClose
             >
                 <div style={{ minHeight:"100%", display:"flex", alignItems:"flex-start", justifyContent:"center", padding:"40px 20px" }}>
                     {/* ── Card principal ── */}
-                    <motion.div
+                    <Motion.div
                         initial={{ opacity:0, scale:.9, y:40 }}
                         animate={{ opacity:1, scale:1, y:0 }}
                         exit={{ opacity:0, scale:.9, y:40 }}
                         transition={{ type:"spring", damping:25, stiffness:300 }}
                         onClick={e => e.stopPropagation()}
                         style={{
-                            background:"var(--dl-bg-el)", borderRadius:0,
-                            border:"2px solid var(--dl-card-border)",
+                            background:"var(--dl-bg-el)", borderRadius:24,
+                            border:"1px solid var(--dl-card-border)",
                             padding:"40px 32px 32px",
                             maxWidth:540, width:"100%",
-                            boxShadow:"14px 14px 0 var(--dl-shadow-color)",
+                            boxShadow:"var(--dl-card-shadow-lg, 0 40px 100px -30px rgba(0,0,0,.55))",
                             position:"relative",
+                            overflow:"hidden",
                         }}
                     >
-                        {/* Faixa quadrangular */}
-                        <div style={{ position:"absolute", top:0, left:0, right:0, height:6,
-                            background:"linear-gradient(90deg,#FF7A00 0 25%,#A855F7 25% 50%,#1E4FD8 50% 75%,#C2187A 75% 100%)" }} />
+                        {/* Filete dourado */}
+                        <div style={{ position:"absolute", top:0, left:0, right:0, height:2,
+                            background:"linear-gradient(90deg,transparent,rgba(200,162,90,.55) 20%,#C8A25A 50%,rgba(200,162,90,.55) 80%,transparent)" }} />
 
                         {/* Botão fechar */}
                         <button onClick={onClose} style={{
                             position:"absolute", top:16, right:16,
-                            background:"none", border:"2px solid var(--dl-border)", borderRadius:0, cursor:"pointer",
-                            color:"var(--dl-text)", padding:6, display:"flex",
+                            background:"none", border:"1px solid var(--dl-border)", borderRadius:12, cursor:"pointer",
+                            color:"var(--dl-text)", padding:8, display:"flex",
                             transition:"all .2s",
                         }}
-                                onMouseEnter={e => { e.currentTarget.style.background="#A855F7"; e.currentTarget.style.borderColor="#A855F7"; e.currentTarget.style.color="#1E0A42"; }}
+                                onMouseEnter={e => { e.currentTarget.style.background="var(--dl-hover-gold-bg)"; e.currentTarget.style.borderColor="#C8A25A"; e.currentTarget.style.color="var(--dl-accent)"; }}
                                 onMouseLeave={e => { e.currentTarget.style.background="none"; e.currentTarget.style.borderColor="var(--dl-border)"; e.currentTarget.style.color="var(--dl-text)"; }}>
                             <X size={18} />
                         </button>
 
                         {/* ── Cabeçalho ── */}
-                        <motion.div initial={{ opacity:0, y:-20 }} animate={{ opacity:1, y:0 }} transition={{ delay:.1 }}
+                        <Motion.div initial={{ opacity:0, y:-20 }} animate={{ opacity:1, y:0 }} transition={{ delay:.1 }}
                                     style={{ textAlign:"center", marginBottom:30 }}>
-                            <motion.div animate={{ rotate:360 }} transition={{ duration:3, repeat:Infinity, ease:"linear" }}
+                            <Motion.div animate={{ rotate:360 }} transition={{ duration:3, repeat:Infinity, ease:"linear" }}
                                         style={{ display:"inline-block", marginBottom:14 }}>
-                                <Sparkles size={34} style={{ color:"var(--dl-accent)", filter:"drop-shadow(0 0 10px rgba(168,85,247,.45))" }} />
-                            </motion.div>
+                                <Sparkles size={34} style={{ color:"var(--dl-accent)", filter:"drop-shadow(0 0 10px rgba(200,162,90,.45))" }} />
+                            </Motion.div>
                             <h1 style={{
-                                fontFamily:"'Anton','Inter',sans-serif", fontSize:"clamp(24px,5vw,32px)",
-                                fontWeight:400, letterSpacing:".04em", textTransform:"uppercase",
-                                color:"var(--dl-text)", textShadow:"3px 3px 0 var(--dl-title-shadow)",
+                                fontFamily:"'Fraunces',Georgia,serif", fontSize:"clamp(24px,5vw,32px)",
+                                fontWeight:600, letterSpacing:"-.01em", textTransform:"none",
+                                color:"var(--dl-text)", textShadow:"none",
                                 margin:"0 0 10px",
                             }}>Bem-vindo, líder!</h1>
-                            <p style={{ fontFamily:"'Inter',sans-serif", fontSize:17, fontWeight:700, color:"var(--dl-accent)", margin:0 }}>
+                            <p style={{ fontFamily:"'Inter',sans-serif", fontSize:16, fontWeight:600, color:"var(--dl-accent)", margin:0 }}>
                                 {usuarioLogado?.nome || "Líder"}
                             </p>
-                            <p style={{ fontFamily:"'Inter',sans-serif", fontSize:12, fontWeight:600, letterSpacing:".08em", textTransform:"uppercase", color:"var(--dl-text-sec)", margin:"8px 0 0" }}>
+                            <p style={{ fontFamily:"'Inter',sans-serif", fontSize:11, fontWeight:500, letterSpacing:".1em", textTransform:"uppercase", color:"var(--dl-text-sec)", margin:"8px 0 0" }}>
                                 Célula {celula?.nome || "---"}
                             </p>
-                        </motion.div>
+                        </Motion.div>
 
-                        <div style={{ height:2, background:"linear-gradient(90deg,transparent,var(--dl-accent),transparent)", margin:"0 0 26px" }} />
+                        <div style={{ height:1, background:"linear-gradient(90deg,transparent,rgba(200,162,90,.45),transparent)", margin:"0 0 26px" }} />
 
                         {/* ── Texto bíblico ── */}
-                        <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:.3 }}
+                        <Motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:.3 }}
                                     style={{ display:"flex", justifyContent:"center", marginTop:16 }}>
-                            <VersiculoAleatorio isDark={isDark} accent="#A855F7" />
-                        </motion.div>
+                            <VersiculoAleatorio isDark={isDark} accent="#C8A25A" />
+                        </Motion.div>
 
                         {/* ── Botão fechar (rodapé) ── */}
                         <button onClick={onClose} style={{
                             width:"100%", marginTop:24,
-                            fontFamily:"'Inter',sans-serif", fontSize:11, fontWeight:800,
+                            fontFamily:"'Inter',sans-serif", fontSize:11, fontWeight:700,
                             letterSpacing:".16em", textTransform:"uppercase",
-                            background:"#A855F7", color:"#1E0A42",
-                            border:"2px solid #A855F7", borderRadius:0, padding:"15px 20px",
+                            background:"#C8A25A", color:"#151517",
+                            border:"1px solid #C8A25A", borderRadius:999, padding:"15px 20px",
                             cursor:"pointer", transition:"all .2s",
-                            boxShadow:"6px 6px 0 var(--dl-shadow-color)",
+                            boxShadow:"0 14px 30px -18px rgba(200,162,90,.85)",
                         }}
-                                onMouseEnter={e => { e.currentTarget.style.transform="translate(-2px,-2px)"; e.currentTarget.style.boxShadow="8px 8px 0 var(--dl-shadow-color)"; }}
-                                onMouseLeave={e => { e.currentTarget.style.transform="translate(0,0)"; e.currentTarget.style.boxShadow="6px 6px 0 var(--dl-shadow-color)"; }}>
+                                onMouseEnter={e => { e.currentTarget.style.transform="translateY(-1px)"; e.currentTarget.style.filter="brightness(1.04)"; }}
+                                onMouseLeave={e => { e.currentTarget.style.transform="none"; e.currentTarget.style.filter="none"; }}>
                             Entendido! Vamos começar
                         </button>
-                    </motion.div>
+                    </Motion.div>
                 </div>
-            </motion.div>
+            </Motion.div>
         </AnimatePresence>
     );
 }

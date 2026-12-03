@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useLayoutEffect, useCallback, useMemo } from "react";
 import api from "../../services/api.js";
 import { getFotoUrl } from "../../utils/foto.js";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import { createPortal } from "react-dom";
 import SinoAniversariantes from "./SinoAniversariantes";
 import BoasVindasLider from "./BoasVindasLider";
+import VersiculoAleatorio from "../../components/VersiculoAleatorio.jsx";
 
 /* Telas e modais pesados carregados sob demanda (code-splitting) */
 const TelaRelatorio          = React.lazy(() => import("./TelaRelatorio"));
@@ -26,7 +27,6 @@ import { AURA } from "./liderTheme";
 import "./dashboardLider.css";
 import TelaCarregando from "../../components/TelaCarregando.jsx";
 import CrossMark from "../../components/CrossMark.jsx";
-const LEAO_LOGIN = "/images/calice_cura.jpg";
 const ACCENT_BLUE = "#A855F7";
 const ACCENT_BLUE_LIGHT = "#D8B4FE";
 
@@ -538,58 +538,58 @@ export default function DashboardLider() {
   const themeVars = useMemo(() => {
     const dark = isDark;
     return {
-      "--dl-bg": dark ? "#1E0A42" : "#FFFFFF",
-      "--dl-bg-el": dark ? "#32116B" : "#FFFFFF",
-      "--dl-bg-input": dark ? "#2A0F5C" : "rgba(0,0,0,.04)",
-      "--dl-border": dark ? "rgba(196,181,253,.22)" : "rgba(30,10,66,.22)",
-      "--dl-border-input": dark ? "rgba(196,181,253,.32)" : "rgba(30,10,66,.32)",
-      "--dl-text": dark ? "#FFFFFF" : "#1E0A42",
-      "--dl-text-sec": dark ? "#E7E7EC" : "#4C1D95",
-      "--dl-text-muted": dark ? "#C4B5FD" : "#5B21B6",
-      "--dl-card-bg": dark ? "#32116B" : "#FFFFFF",
-      "--dl-card-border": dark ? "rgba(196,181,253,.22)" : "rgba(30,10,66,.20)",
-      "--dl-card-hover": dark ? "#A855F7" : "#5B21B6",
-      "--dl-placeholder": dark ? "rgba(255,255,255,.45)" : "rgba(0,0,0,.45)",
-      "--dl-header-bg": dark ? "rgba(30,10,66,.88)" : "rgba(255,255,255,.95)",
-      "--dl-glow-1": dark ? "rgba(91,33,182,.14)" : "rgba(91,33,182,.08)",
-      "--dl-glow-2": dark ? "rgba(168,85,247,.08)" : "rgba(0,0,0,.05)",
-      "--dl-option-bg": dark ? "#32116B" : "#FFFFFF",
-      "--dl-photo": 'url("/images/calice_cura.jpg")',
+      "--dl-bg": dark ? "#0B0B0D" : "#F6F5F2",
+      "--dl-bg-el": dark ? "#151517" : "#FFFFFF",
+      "--dl-bg-input": dark ? "#1B1B1F" : "#FFFFFF",
+      "--dl-border": dark ? "rgba(255,255,255,.12)" : "rgba(21,21,23,.10)",
+      "--dl-border-input": dark ? "rgba(255,255,255,.18)" : "rgba(21,21,23,.16)",
+      "--dl-text": dark ? "#F6F5F2" : "#151517",
+      "--dl-text-sec": dark ? "#CFCAC0" : "#4A4A50",
+      "--dl-text-muted": dark ? "#9B9488" : "#7A756B",
+      "--dl-card-bg": dark ? "#151517" : "#FFFFFF",
+      "--dl-card-border": dark ? "rgba(255,255,255,.10)" : "rgba(21,21,23,.08)",
+      "--dl-card-hover": dark ? "#E6C583" : "#C8A25A",
+      "--dl-placeholder": dark ? "rgba(246,245,242,.40)" : "rgba(21,21,23,.38)",
+      "--dl-header-bg": dark ? "rgba(11,11,13,.88)" : "rgba(246,245,242,.88)",
+      "--dl-glow-1": "rgba(200,162,90,.12)",
+      "--dl-glow-2": dark ? "rgba(255,255,255,.03)" : "rgba(21,21,23,.04)",
+      "--dl-option-bg": dark ? "#151517" : "#FFFFFF",
+      "--dl-photo": 'url("/images/igreja_fundo.jpeg")',
       "--dl-photo-filter": dark
-        ? "saturate(1.06) contrast(1.03) brightness(.62)"
-        : "saturate(1.10) contrast(1.03) brightness(.90)",
-      "--dl-shadow-color": dark ? "rgba(0,0,0,.55)" : "rgba(30,10,66,.12)",
-      "--dl-avatar-bg": dark ? "#7C3AED" : "#4C1D95",
-      "--dl-avatar-shadow": dark ? "0 0 0 6px rgba(91,33,182,.18)" : "0 0 0 6px rgba(91,33,182,.10)",
-      "--dl-surface-1": dark ? "rgba(255,255,255,.06)" : "rgba(0,0,0,.04)",
-      "--dl-hover-gold-bg": dark ? "rgba(168,85,247,.16)" : "rgba(168,85,247,.20)",
-      "--dl-soft-gold-bg": dark ? "rgba(168,85,247,.12)" : "rgba(168,85,247,.20)",
-      "--dl-soft-gold-border": dark ? "rgba(168,85,247,.35)" : "rgba(91,33,182,.20)",
-      "--dl-inset-highlight": "none",
-      "--dl-alert-bg": dark ? "rgba(30,122,70,.22)" : "rgba(30,122,70,.10)",
-      "--dl-alert-color": dark ? "#FFFFFF" : "#1E0A42",
-      "--dl-alert-border": dark ? "1px solid rgba(255,255,255,.20)" : "1px solid rgba(0,0,0,.12)",
-      "--dl-card-shadow": `10px 10px 0 ${dark ? "rgba(0,0,0,.55)" : "rgba(30,10,66,.10)"}`,
-      "--dl-card-shadow-lg": `10px 10px 0 ${dark ? "rgba(0,0,0,.55)" : "rgba(30,10,66,.10)"}`,
-      "--dl-card-shadow-sm": `8px 8px 0 ${dark ? "rgba(0,0,0,.55)" : "rgba(30,10,66,.10)"}`,
-      "--dl-modal-shadow": `12px 12px 0 ${dark ? "rgba(0,0,0,.55)" : "rgba(30,10,66,.10)"}`,
+        ? "brightness(.45) saturate(.75) contrast(1.05)"
+        : "brightness(1.08) saturate(.85) contrast(.95)",
+      "--dl-shadow-color": dark ? "rgba(0,0,0,.55)" : "rgba(21,21,23,.10)",
+      "--dl-avatar-bg": dark ? "#151517" : "#0B0B0D",
+      "--dl-avatar-shadow": "0 0 0 6px rgba(200,162,90,.12)",
+      "--dl-surface-1": dark ? "rgba(255,255,255,.05)" : "rgba(21,21,23,.035)",
+      "--dl-hover-gold-bg": "rgba(200,162,90,.14)",
+      "--dl-soft-gold-bg": dark ? "rgba(200,162,90,.16)" : "rgba(200,162,90,.12)",
+      "--dl-soft-gold-border": dark ? "rgba(200,162,90,.34)" : "rgba(200,162,90,.28)",
+      "--dl-inset-highlight": dark ? "inset 0 1px 0 rgba(255,255,255,.05)" : "inset 0 1px 0 rgba(255,255,255,.7)",
+      "--dl-alert-bg": dark ? "rgba(30,122,70,.18)" : "rgba(30,122,70,.08)",
+      "--dl-alert-color": dark ? "#BFE8CF" : "#1E5A39",
+      "--dl-alert-border": dark ? "1px solid rgba(191,232,207,.20)" : "1px solid rgba(30,122,70,.18)",
+      "--dl-card-shadow": "0 20px 55px -30px rgba(0,0,0,.35)",
+      "--dl-card-shadow-lg": "0 28px 70px -34px rgba(0,0,0,.4)",
+      "--dl-card-shadow-sm": "0 14px 35px -24px rgba(0,0,0,.3)",
+      "--dl-modal-shadow": "0 40px 100px -30px rgba(0,0,0,.55)",
       "--dl-bg-overlay": dark
-        ? "linear-gradient(180deg, rgba(30,10,66,.80) 0%, rgba(30,10,66,.88) 50%, rgba(30,10,66,.94) 100%)"
-        : "linear-gradient(180deg, rgba(255,255,255,.84) 0%, rgba(255,250,240,.89) 50%, rgba(255,245,228,.93) 100%)",
-      "--dl-ghost-hover-bg": dark ? "rgba(168,85,247,.12)" : "rgba(168,85,247,.16)",
-      "--dl-surface-2": dark ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.03)",
-      "--dl-surface-2-border": dark ? "rgba(255,255,255,.14)" : "rgba(0,0,0,.18)",
-      "--dl-divider": dark ? "rgba(255,255,255,.24)" : "rgba(0,0,0,.32)",
-      "--dl-row-hover-bg": dark ? "rgba(168,85,247,.08)" : "rgba(168,85,247,.14)",
-      "--dl-input-icon": dark ? "#A855F7" : "#5B21B6",
-      "--dl-chip-bg": dark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.05)",
-      "--dl-empty-color": dark ? "rgba(255,255,255,.55)" : "rgba(0,0,0,.40)",
-      "--dl-panel": dark ? "#32116B" : "#FFFFFF",
-      "--dl-panel-2": dark ? "#2A0F5C" : "rgba(0,0,0,.035)",
-      "--dl-accent": dark ? "#A855F7" : "#5B21B6",
-      "--dl-accent-soft": dark ? "rgba(168,85,247,.14)" : "rgba(91,33,182,.07)",
-      "--dl-title-shadow": dark ? "rgba(91,33,182,.55)" : "rgba(91,33,182,.15)",
-      "--dl-tint-opacity": dark ? "0.02" : "0",
+        ? "linear-gradient(180deg, rgba(11,11,13,.90) 0%, rgba(11,11,13,.96) 60%, rgba(11,11,13,.99) 100%)"
+        : "linear-gradient(180deg, rgba(246,245,242,.93) 0%, rgba(246,245,242,.97) 60%, #F6F5F2 100%)",
+      "--dl-ghost-hover-bg": "rgba(200,162,90,.14)",
+      "--dl-surface-2": dark ? "rgba(255,255,255,.04)" : "rgba(21,21,23,.025)",
+      "--dl-surface-2-border": dark ? "rgba(255,255,255,.10)" : "rgba(21,21,23,.08)",
+      "--dl-divider": dark ? "rgba(200,162,90,.45)" : "rgba(200,162,90,.4)",
+      "--dl-row-hover-bg": "rgba(200,162,90,.08)",
+      "--dl-input-icon": dark ? "#E6C583" : "#8A6A2F",
+      "--dl-chip-bg": dark ? "rgba(255,255,255,.06)" : "rgba(21,21,23,.04)",
+      "--dl-empty-color": dark ? "rgba(246,245,242,.45)" : "rgba(21,21,23,.40)",
+      "--dl-panel": dark ? "#151517" : "#FFFFFF",
+      "--dl-panel-2": dark ? "#1B1B1F" : "#FBFAF7",
+      "--dl-accent": dark ? "#E6C583" : "#8A6A2F",
+      "--dl-accent-soft": "rgba(200,162,90,.12)",
+      "--dl-title-shadow": "transparent",
+      "--dl-tint-opacity": dark ? "0.04" : "0",
     };
   }, [isDark]);
 
@@ -713,14 +713,14 @@ export default function DashboardLider() {
 
   /* ── 7 módulos (Histórico removido) ── */
   const menuItems = [
-    { icon: <Target size={18} />,       name: "Metas",        desc: "Objetivos",   aba: "metas",       color: "#A855F7" },
-    { icon: <Users size={18} />,        name: "Discipulado",  desc: "Acompanhar",  aba: "discipulado", color: "#C2187A" },
-    { icon: <TrendingUp size={18} />,   name: "Frequência",   desc: "Relatórios",  aba: "relatorio",   color: "#1E4FD8" },
-    { icon: <CalendarDays size={18} />, name: "Fichas",       desc: "Secretaria",  aba: "fichas",      color: "#FF7A00" },
-    { icon: <ChevronRight size={18} />, name: "Visitantes",   desc: "Novas Vidas", aba: "visitantes",  color: "#5B21B6" },
-    { icon: <Flame size={18} />,        name: "Missão 70",    desc: "Evangelismo", aba: "missao70",    color: "#FF7A00" },
-    { icon: <ClipboardList size={18} />, name: "Solic. Ficha", desc: "Novo Membro", aba: "solicitar-ficha", color: "#1E4FD8" },
-    { icon: <UserCheck size={18} />,    name: "Acompanhamento", desc: "Membro",       aba: "acompanhamento-modal", color: "#C2187A" },
+    { icon: <Target size={18} />,       name: "Metas",        desc: "Objetivos",   aba: "metas",       color: "#C8A25A" },
+    { icon: <Users size={18} />,        name: "Discipulado",  desc: "Acompanhar",  aba: "discipulado", color: "#C8A25A" },
+    { icon: <TrendingUp size={18} />,   name: "Frequência",   desc: "Relatórios",  aba: "relatorio",   color: "#C8A25A" },
+    { icon: <CalendarDays size={18} />, name: "Fichas",       desc: "Secretaria",  aba: "fichas",      color: "#C8A25A" },
+    { icon: <ChevronRight size={18} />, name: "Visitantes",   desc: "Novas Vidas", aba: "visitantes",  color: "#C8A25A" },
+    { icon: <Flame size={18} />,        name: "Missão 70",    desc: "Evangelismo", aba: "missao70",    color: "#C8A25A" },
+    { icon: <ClipboardList size={18} />, name: "Solic. Ficha", desc: "Novo Membro", aba: "solicitar-ficha", color: "#C8A25A" },
+    { icon: <UserCheck size={18} />,    name: "Acompanhamento", desc: "Membro",       aba: "acompanhamento-modal", color: "#C8A25A" },
   ];
 
   return (
@@ -749,7 +749,7 @@ export default function DashboardLider() {
         <div className="dl-content">
 
           {/* ── Header ── */}
-          <motion.header
+          <Motion.header
               className="dl-header"
               initial={{ opacity: 0, y: -18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -788,7 +788,7 @@ export default function DashboardLider() {
                 <LogOut size={14} /> Sair
               </button>
             </div>
-          </motion.header>
+          </Motion.header>
 
           {/* ── Badge da Célula ── */}
           <div className="dl-badge-center">
@@ -804,7 +804,7 @@ export default function DashboardLider() {
           <AnimatePresence mode="sync">
             {abaAtiva === "home" ? (
 
-                <motion.div
+                <Motion.div
                     key="home"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1, transition: { duration: .3 } }}
@@ -813,7 +813,7 @@ export default function DashboardLider() {
                 >
                   <AnimatePresence>
                     {isAprovado && (
-                        <motion.div
+                        <Motion.div
                             className="dl-alert-aprovado"
                             initial={{ opacity: 0, y: -14 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -821,7 +821,7 @@ export default function DashboardLider() {
                         >
                           <Sparkles size={16} style={{ color: "var(--dl-accent)", opacity: .95, flexShrink: 0 }} />
                           Multiplicação aprovada! Organize os membros para a nova célula.
-                        </motion.div>
+                        </Motion.div>
                     )}
                   </AnimatePresence>
 
@@ -849,7 +849,7 @@ export default function DashboardLider() {
                             <span>{Math.round(porcentagemMeta)}%</span>
                           </div>
                           <div className="dl-progress-track">
-                            <motion.div
+                            <Motion.div
                                 className={`dl-progress-fill${atingiuMeta ? " done" : ""}`}
                                 initial={{ width: 0 }}
                                 animate={{ width: `${porcentagemMeta}%` }}
@@ -861,15 +861,10 @@ export default function DashboardLider() {
                     </div>
 
                     <div className="dl-kpi-action">
-                      <div className="dl-kpi-cartaz">
-                        <img
-                            src={LEAO_LOGIN}
-                            alt="Cálice da cura e da comunhão"
-                        />
-                      </div>
+                      <VersiculoAleatorio isDark={isDark} accent="#C8A25A" />
                       <div>
                         {isAnalise ? (
-                            <div style={{ marginTop: 18, width: "100%", padding: "12px", textAlign: "center", borderRadius: 0, background: "rgba(168,85,247,.12)", border: "2px solid rgba(168,85,247,.4)", fontFamily: "'Inter',sans-serif", fontSize: 9, fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--dl-accent)" }}>
+                            <div style={{ marginTop: 18, width: "100%", padding: "12px", textAlign: "center", borderRadius: 999, background: "var(--dl-soft-gold-bg)", border: "1px solid var(--dl-soft-gold-border)", fontFamily: "'Inter',sans-serif", fontSize: 9, fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--dl-accent)" }}>
                               Consultando Pastor…
                             </div>
                         ) : podeSolicitar ? (
@@ -894,7 +889,7 @@ export default function DashboardLider() {
                   </div>
                   <div className="dl-menu-grid">
                     {menuItems.map(({ icon, name, desc, aba, color }) => (
-                        <motion.div
+                        <Motion.div
                             key={aba}
                             className="dl-menu-card"
                             style={{ "--accent": color }}
@@ -902,14 +897,14 @@ export default function DashboardLider() {
                             whileTap={{ scale: .96 }}
                             onClick={() => (aba === "acompanhamento-modal" ? setShowAcompanhamento(true) : setAbaAtiva(aba))}
                         >
-                          <div className="dl-menu-icon" style={{ background: color, color: (color === "#A855F7" || color === "#FF7A00") ? "#1E0A42" : "#fff", border: `2px solid ${color}` }}>
+                          <div className="dl-menu-icon" style={{ background: color, color: "#151517", border: "1px solid rgba(200,162,90,.45)" }}>
                             {icon}
                           </div>
                           <div>
                             <p className="dl-menu-name">{name}</p>
                             <p className="dl-menu-desc">{desc}</p>
                           </div>
-                        </motion.div>
+                        </Motion.div>
                     ))}
                   </div>
 
@@ -949,11 +944,11 @@ export default function DashboardLider() {
 
                   <div className="dl-divider" style={{ margin: "6px auto 18px" }}><div className="dl-divider-dot" /></div>
                   <p className="dl-footer">© {new Date().getFullYear()} IEQ Pituaçu · Sistema Eclesiástico</p>
-                </motion.div>
+                </Motion.div>
 
             ) : (
 
-                <motion.div
+                <Motion.div
                     key={abaAtiva}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1, transition: { duration: .3 } }}
@@ -968,7 +963,7 @@ export default function DashboardLider() {
                     {abaAtiva === "missao70"    && <Missao70Lider        celulaId={celula?.id} isDark={isDark} />}
                     {abaAtiva === "solicitar-ficha" && <SolicitarFichaMembro isDark={isDark} />}
                   </React.Suspense>
-                </motion.div>
+                </Motion.div>
 
             )}
           </AnimatePresence>
@@ -978,10 +973,10 @@ export default function DashboardLider() {
         <AnimatePresence>
           {showModalAddMembro && createPortal(
               <div className="dl-modal-backdrop ieq-lider-modal">
-                <motion.div className="dl-modal-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowModalAddMembro(false)} />
-                <motion.div className="dl-modal-box" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }} transition={{ type: "tween", duration: .28 }}>
+                <Motion.div className="dl-modal-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowModalAddMembro(false)} />
+                <Motion.div className="dl-modal-box" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }} transition={{ type: "tween", duration: .28 }}>
                   <ModalBuscarMembro celulaId={celula?.id} onClose={() => { setShowModalAddMembro(false); carregarDados(); }} />
-                </motion.div>
+                </Motion.div>
               </div>,
               document.body
           )}
@@ -989,17 +984,17 @@ export default function DashboardLider() {
           {/* ── Modal: Multiplicação ── */}
           {showModalMultiplicacao && createPortal(
               <div className="dl-modal-backdrop ieq-lider-modal">
-                <motion.div className="dl-modal-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
-                <motion.div className="dl-modal-multi-box" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }} transition={{ type: "tween", duration: .28 }}>
+                <Motion.div className="dl-modal-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+                <Motion.div className="dl-modal-multi-box" initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }} transition={{ type: "tween", duration: .28 }}>
                   <div style={{ textAlign: "center", marginBottom: 26 }}>
                     <div style={{ position: "relative", display: "inline-flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
                       <div className="dl-ring dl-pulse" style={{ width: 68, height: 68, position: "absolute", border: "1px solid var(--dl-accent)", borderRadius: 0, opacity: .35 }} />
                       <div className="dl-ring dl-pulse" style={{ width: 54, height: 54, position: "absolute", border: "1px solid var(--dl-accent)", borderRadius: 0, animationDelay: ".9s", opacity: .28 }} />
-                      <div style={{ width: 50, height: 50, borderRadius: 0, background: "#4C1D95", border: "2px solid #A855F7", display: "flex", alignItems: "center", justifyContent: "center", position: "relative", zIndex: 1, boxShadow: "4px 4px 0 var(--dl-shadow-color)" }}>
+                      <div style={{ width: 54, height: 54, borderRadius: 16, background: "#0B0B0D", border: "1px solid rgba(200,162,90,.5)", display: "flex", alignItems: "center", justifyContent: "center", position: "relative", zIndex: 1, boxShadow: "0 18px 40px -20px rgba(0,0,0,.5)" }}>
                         <CrossMark size={28} />
                       </div>
                     </div>
-                    <h2 style={{ fontFamily: "'Anton','Inter',sans-serif", fontSize: 24, fontWeight: 400, color: "var(--dl-text)", margin: "0 0 8px", letterSpacing: ".04em", textTransform: "uppercase" }}>
+                    <h2 style={{ fontFamily: "'Fraunces',Georgia,serif", fontSize: 26, fontWeight: 600, color: "var(--dl-text)", margin: "0 0 8px", letterSpacing: "-.01em", textTransform: "none" }}>
                       Plano de Multiplicação
                     </h2>
                     <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, fontWeight: 500, color: "var(--dl-text-sec)" }}>
@@ -1011,14 +1006,14 @@ export default function DashboardLider() {
                   <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
                     <button className="dl-btn-ghost" style={{ flex: 1 }} onClick={() => setShowModalMultiplicacao(false)}>Cancelar</button>
                     <button
-                        style={{ flex: 2, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "14px", border: "2px solid #A855F7", borderRadius: 0, cursor: "pointer", background: "#A855F7", color: "#1E0A42", fontFamily: "'Inter',sans-serif", fontSize: 10, fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase", transition: "all .25s", boxShadow: "5px 5px 0 var(--dl-shadow-color)", opacity: solicitandoMulti ? .6 : 1 }}
+                        style={{ flex: 2, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "14px", border: "1px solid #C8A25A", borderRadius: 999, cursor: "pointer", background: "#C8A25A", color: "#151517", fontFamily: "'Inter',sans-serif", fontSize: 10, fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase", transition: "all .25s", boxShadow: "0 12px 26px -16px rgba(200,162,90,.8)", opacity: solicitandoMulti ? .6 : 1 }}
                         onClick={solicitarMultiplicacao}
                         disabled={solicitandoMulti}
                     >
                       {solicitandoMulti ? <><Loader2 size={15} className="dl-spin" /> Enviando…</> : "Enviar Plano"}
                     </button>
                   </div>
-                </motion.div>
+                </Motion.div>
               </div>,
               document.body
           )}
@@ -1073,9 +1068,9 @@ function ModalBuscarMembro({ celulaId, onClose }) {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18, flexShrink: 0 }}>
           <div>
             <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 9, fontWeight: 800, letterSpacing: ".24em", textTransform: "uppercase", color: "var(--dl-accent)", margin: "0 0 5px" }}>Vincular</p>
-            <h2 style={{ fontFamily: "'Anton','Inter',sans-serif", fontSize: 22, fontWeight: 400, color: "var(--dl-text)", margin: 0, letterSpacing: ".04em", textTransform: "uppercase" }}>Selecionar Membro</h2>
+            <h2 style={{ fontFamily: "'Fraunces',Georgia,serif", fontSize: 24, fontWeight: 600, color: "var(--dl-text)", margin: 0, letterSpacing: "-.01em", textTransform: "none" }}>Selecionar Membro</h2>
           </div>
-          <button onClick={onClose} style={{ background: "none", border: "2px solid var(--dl-border)", borderRadius: 0, cursor: "pointer", color: "var(--dl-text)", padding: 6, display: "flex" }}>
+          <button onClick={onClose} style={{ background: "none", border: "1px solid var(--dl-border)", borderRadius: 12, cursor: "pointer", color: "var(--dl-text)", padding: 8, display: "flex" }}>
             <X size={18} />
           </button>
         </div>
@@ -1083,7 +1078,7 @@ function ModalBuscarMembro({ celulaId, onClose }) {
         <div style={{ position: "relative", marginBottom: 14, flexShrink: 0 }}>
           <Search size={15} style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", color: "var(--dl-accent)", opacity: .9, pointerEvents: "none" }} />
           <input
-              style={{ width: "100%", boxSizing: "border-box", background: "var(--dl-bg-input)", border: "2px solid var(--dl-border-input)", color: "var(--dl-text)", padding: "13px 16px 13px 44px", borderRadius: 0, outline: "none", fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500, transition: "all .25s" }}
+              style={{ width: "100%", boxSizing: "border-box", background: "var(--dl-bg-input)", border: "1px solid var(--dl-border-input)", color: "var(--dl-text)", padding: "13px 16px 13px 44px", borderRadius: 12, outline: "none", fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 400, transition: "all .25s" }}
               placeholder="Buscar por nome…"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
@@ -1099,12 +1094,12 @@ function ModalBuscarMembro({ celulaId, onClose }) {
               filtrados.map((m) => (
                   <div
                       key={m.id}
-                      style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 12px", gap: 10, background: "var(--dl-panel-2)", border: "2px solid var(--dl-card-border)", borderRadius: 0, flexShrink: 0, transition: "border-color .2s, background .2s", cursor: "default" }}
+                      style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 12px", gap: 10, background: "var(--dl-panel-2)", border: "1px solid var(--dl-card-border)", borderRadius: 14, flexShrink: 0, transition: "border-color .2s, background .2s", cursor: "default" }}
                       onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--dl-accent)"; }}
                       onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--dl-card-border)"; }}
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: 11, minWidth: 0 }}>
-                      <div style={{ width: 34, height: 34, borderRadius: 0, flexShrink: 0, background: "#A855F7", border: "2px solid var(--dl-border)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Anton','Inter',sans-serif", fontWeight: 400, fontSize: 15, color: "#1E0A42", boxShadow: "3px 3px 0 var(--dl-shadow-color)" }}>
+                      <div style={{ width: 34, height: 34, borderRadius: 10, flexShrink: 0, background: "#C8A25A", border: "1px solid rgba(200,162,90,.45)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Fraunces',Georgia,serif", fontWeight: 600, fontSize: 15, color: "#151517", boxShadow: "0 8px 18px -12px rgba(200,162,90,.8)" }}>
                         {m.nome?.charAt(0).toUpperCase()}
                       </div>
                       <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500, color: "var(--dl-text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -1113,7 +1108,7 @@ function ModalBuscarMembro({ celulaId, onClose }) {
                     </div>
                     <button
                         onClick={() => vincular(m.id)}
-                        style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 6, padding: "9px 14px", borderRadius: 0, border: "2px solid #A855F7", cursor: "pointer", background: "#A855F7", color: "#1E0A42", fontFamily: "'Inter',sans-serif", fontSize: 9, fontWeight: 800, letterSpacing: ".14em", textTransform: "uppercase", transition: "all .2s", boxShadow: "3px 3px 0 var(--dl-shadow-color)" }}
+                        style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 6, padding: "9px 14px", borderRadius: 999, border: "1px solid #C8A25A", cursor: "pointer", background: "#C8A25A", color: "#151517", fontFamily: "'Inter',sans-serif", fontSize: 9, fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase", transition: "all .2s", boxShadow: "0 10px 22px -14px rgba(200,162,90,.8)" }}
                     >
                       <Plus size={11} /> Vincular
                     </button>

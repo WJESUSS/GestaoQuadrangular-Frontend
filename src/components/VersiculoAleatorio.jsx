@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion as Motion } from "framer-motion";
 import { Sparkles, RefreshCw } from "lucide-react";
 import { VERSICULOS } from "../utils/versiculos.js";
 
@@ -17,10 +17,10 @@ export default function VersiculoAleatorio({ isDark = false, accent = "#C9A96E" 
 
     return (
         <div style={{
-            width: "100%", borderRadius: 14, position: "relative",
-            border: `1px solid ${isDark ? "rgba(201,169,110,.18)" : "rgba(0,61,165,.14)"}`,
-            background: isDark ? "rgba(255,255,255,.03)" : "rgba(0,61,165,.05)",
-            boxShadow: `0 8px 24px rgba(0,0,0,${isDark ? ".35" : ".08"})`,
+            width: "100%", borderRadius: 16, position: "relative",
+            border: `1px solid ${isDark ? "rgba(200,162,90,.22)" : "rgba(200,162,90,.26)"}`,
+            background: isDark ? "rgba(255,255,255,.03)" : "rgba(200,162,90,.06)",
+            boxShadow: `0 14px 34px rgba(0,0,0,${isDark ? ".35" : ".08"})`,
             padding: "26px 26px 22px",
             display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center",
         }}>
@@ -32,18 +32,18 @@ export default function VersiculoAleatorio({ isDark = false, accent = "#C9A96E" 
                 style={{
                     position: "absolute", top: 10, right: 10,
                     background: "none", border: "none", cursor: "pointer",
-                    color: isDark ? "#9A9588" : "#4A6585", padding: 6,
+                    color: isDark ? "#9B9488" : "#7A756B", padding: 6,
                     borderRadius: 8, display: "flex", transition: "all .2s",
                 }}
-                onMouseEnter={e => { e.currentTarget.style.background = isDark ? "rgba(255,255,255,.08)" : "rgba(200,16,46,.08)"; e.currentTarget.style.color = accent; e.currentTarget.style.transform = "rotate(90deg)"; }}
-                onMouseLeave={e => { e.currentTarget.style.background = "none"; e.currentTarget.style.color = isDark ? "#9A9588" : "#4A6585"; e.currentTarget.style.transform = "rotate(0deg)"; }}
+                onMouseEnter={e => { e.currentTarget.style.background = "rgba(200,162,90,.14)"; e.currentTarget.style.color = accent; e.currentTarget.style.transform = "rotate(90deg)"; }}
+                onMouseLeave={e => { e.currentTarget.style.background = "none"; e.currentTarget.style.color = isDark ? "#9B9488" : "#7A756B"; e.currentTarget.style.transform = "rotate(0deg)"; }}
             >
                 <RefreshCw size={15} />
             </button>
 
             <SpreadIcon accent={accent} />
             <AnimatePresence mode="wait">
-                <motion.div
+                <Motion.div
                     key={idx}
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -52,20 +52,20 @@ export default function VersiculoAleatorio({ isDark = false, accent = "#C9A96E" 
                     style={{ width: "100%" }}
                 >
                     <p style={{
-                        fontFamily: "'Playfair Display',serif", fontStyle: "italic",
+                        fontFamily: "'Fraunces',Georgia,serif", fontStyle: "italic",
                         fontSize: 17, lineHeight: 1.65, fontWeight: 500,
-                        color: isDark ? "#F2EDE4" : "#0A1628", margin: 0,
+                        color: isDark ? "#F6F5F2" : "#151517", margin: 0,
                     }}>
                         "{v.texto}"
                     </p>
                     <p style={{
                         margin: "14px 0 0", fontSize: 11, fontWeight: 600,
                         letterSpacing: ".18em", textTransform: "uppercase",
-                        color: isDark ? "#9A9588" : "#1E3A5F",
+                        color: isDark ? "#C8A25A" : "#8A6A2F",
                     }}>
                         {v.referencia}
                     </p>
-                </motion.div>
+                </Motion.div>
             </AnimatePresence>
         </div>
     );

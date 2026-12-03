@@ -2,21 +2,21 @@ import { Helmet }        from "react-helmet-async";
 import { useNavigate }   from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { jwtDecode }     from "jwt-decode";
-import { Loader2, Lock, Mail, Sun, Moon, User, ShieldCheck, CheckCircle2, ArrowLeft, } from "lucide-react";
+import {
+    Loader2, Lock, Mail, Sun, Moon, User, ShieldCheck, CheckCircle2, ArrowLeft,
+    LogIn, UserPlus, UsersRound, CalendarDays, Church,
+} from "lucide-react";
 import { useAuth }       from "../auth/AuthContext";
 import { useTheme }      from "../context/ThemeContext";
 import api               from "../services/api.js";
 
-const LEAO_LOGIN = "/images/calice_cura.jpg";
+const IGREJA_FUNDO = "/images/igreja_fundo.jpeg";
+const LOGO_IEQ     = "/images/quadrangular.png";
 
-
-/* ─── Paleta da marca: púrpura + amarelo (mesmo tema da Home) ─── */
-const P = {
-    wine:"#5B21B6", wineDeep:"#1E0A42", wineLight:"#7C3AED",
-    scarlet:"#4C1D95", gold:"#FFE000", goldLight:"#F3B53F",
-    red:"#FF7A00", green:"#4CFF9B", amber:"#FFE000",
-    ink:"#1E0A42", paper:"#4C1D95", cream:"#32116B",
-};
+/* ─── Força de senha ─── */
+const calcForca  = s => s.length < 6 ? 1 : s.length < 8 ? 2 : /[A-Z]/.test(s) && /[0-9]/.test(s) ? 4 : 3;
+const forcaLabel = ["","Muito curta","Fraca","Média","Forte"];
+const forcaColor = ["","#C93A55","#C8A25A","#1E9A68","#151517"];
 
 /* ─── Fade-in do cartão ─── */
 function useFadeIn(threshold = 0.15) {
@@ -50,11 +50,6 @@ function ErrIcon({ t }) {
     return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>;
 }
 
-/* ─── Força de senha ─── */
-const calcForca  = s => s.length < 6 ? 1 : s.length < 8 ? 2 : /[A-Z]/.test(s) && /[0-9]/.test(s) ? 4 : 3;
-const forcaLabel = ["","Muito curta","Fraca","Média","Forte"];
-const forcaColor = ["",P.red,P.amber,P.green,P.wine];
-
 function Forca({ senha }) {
     if (!senha) return null;
     const f = calcForca(senha);
@@ -62,7 +57,7 @@ function Forca({ senha }) {
         <div style={{ marginTop:8 }}>
             <div style={{ display:"flex", gap:4, marginBottom:5 }}>
                 {[1,2,3,4].map(i => (
-                    <div key={i} className="forca-bar" style={{ background: i<=f ? forcaColor[f] : "var(--track)" }}/>
+                    <div key={i} className="forca-bar" style={{ background: i<=f ? forcaColor[f] : "var(--border-strong)" }}/>
                 ))}
             </div>
             <p style={{ fontSize:11, fontWeight:600, color:forcaColor[f] }}>{forcaLabel[f]}</p>
@@ -74,7 +69,7 @@ function Confere({ a, b }) {
     if (!b) return null;
     const ok = a === b;
     return (
-        <p style={{ fontSize:11.5, marginTop:6, fontWeight:600, color: ok ? P.green : "var(--err)" }}>
+        <p style={{ fontSize:11.5, marginTop:6, fontWeight:600, color: ok ? "var(--success)" : "var(--danger)" }}>
             {ok ? "✓ Senhas conferem" : "✗ Senhas não conferem"}
         </p>
     );
@@ -86,7 +81,7 @@ function Field({ id, label, icon, required, children }) {
     return (
         <div>
             <label className="fld-label" htmlFor={id}>
-                {label}{required && <span style={{ color:"var(--err)" }}> *</span>}
+                {label}{required && <span style={{ color:"var(--danger)" }}> *</span>}
             </label>
             <div className="fld-wrap">
                 <Icon size={16} className="fld-icon" aria-hidden="true"/>
@@ -251,7 +246,16 @@ export default function Login() {
         } finally { setLoadAlt(false); }
     };
 
-    const titulos = { login:"Entrar", cadastro:"Solicitar acesso", alterar:"Alterar dados" };
+    const titulos = {
+        login:    "Bem-vindo de volta!",
+        cadastro: "Solicitar acesso",
+        alterar:  "Alterar dados",
+    };
+    const subtitulos = {
+        login:    "Acesse sua conta para continuar.",
+        cadastro: "Solicite seu cadastro como líder de célula.",
+        alterar:  "Atualize seu e-mail ou senha com segurança.",
+    };
     const temErro = errLogin || errCad || errAlt;
 
     return (
@@ -265,196 +269,362 @@ export default function Login() {
         .ieq-login-root, .ieq-login-root *, .ieq-login-root *::before, .ieq-login-root *::after { box-sizing:border-box; }
         :where(.ieq-login-root, .ieq-login-root *) { margin:0; padding:0; }
         .ieq-login-root {
-          --red:#5B21B6; --red-mid:#4C1D95; --red-dark:#32116B; --red-deep:#1E0A42;
-          --glow:#C4B5FD; --orange:#FF7A00; --yellow:#FFE000; --blue:#1E4FD8; --magenta:#C2187A;
-          --white:#FFFFFF; --ink:#1E0A42;
-          --white-78:rgba(255,255,255,.84); --white-60:rgba(255,255,255,.66); --white-35:rgba(255,255,255,.35);
-          --err:#FF7A83; --warn:#FFE000; --track:rgba(255,255,255,.18);
+          --purple-950:#0B0B0D; --purple-900:#141416; --purple-800:#1C1C1F;
+          --purple-700:#1A1A1D; --purple-600:#2A2A2E;
+          --gold:#C8A25A; --gold-strong:#E6C583; --gold-soft:#F5E7C8; --gold-ink:#8A6A2F;
+          --page-bg:#F6F5F2; --surface:#FFFFFF; --surface-soft:#FBFBF9;
+          --tint:#F4F2EC; --tint-strong:#E9E5DA;
+          --border:#E7E4DC; --border-strong:#D6D1C5;
+          --ink:#151517; --muted:#6B6862; --muted-2:#9A968D;
+          --danger:#C93A55; --danger-soft:#FDF1F3;
+          --warn:#A97711; --warn-soft:#FFF8E8;
+          --success:#1E9A68; --success-soft:#EAF8F1;
           font-family:'Inter',system-ui,sans-serif;
-          min-height:100vh; position:relative; overflow-x:hidden;
-          color:#fff; background:var(--red);
+          display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+          min-height:100vh; min-height:100svh;
+          overflow-x:hidden; color:var(--ink); background:var(--page-bg);
         }
-        .ieq-login-root.is-dark { background:var(--red-deep); }
+        .ieq-login-root.is-dark {
+          --page-bg:#0B0B0D; --surface:#141416; --surface-soft:#1A1A1D;
+          --tint:#201F1B; --tint-strong:#2A2822;
+          --border:rgba(255,255,255,.09); --border-strong:rgba(255,255,255,.16);
+          --ink:#F5F3EE; --muted:#B8B4AB; --muted-2:#8A867E; --gold-ink:#E6C583;
+          --danger:#FF8A9B; --danger-soft:rgba(255,90,120,.12);
+          --warn:#F5C15A; --warn-soft:rgba(245,193,90,.12);
+          --success:#5CD6A4; --success-soft:rgba(60,200,140,.12);
+        }
         .ieq-login-root button, .ieq-login-root input { font-family:inherit; }
         .ieq-login-root button { cursor:pointer; }
-        .ieq-login-root ::selection { background:var(--yellow); color:var(--ink); }
-        .ieq-login-root :is(a,button,input):focus-visible { outline:3px solid var(--yellow); outline-offset:3px; }
+        .ieq-login-root ::selection { background:var(--gold-strong); color:var(--purple-950); }
+        .ieq-login-root :is(a,button,input):focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
 
-        .login-bg { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
-        .login-bg-img {
-          position:absolute; inset:-4%;
-          background-size:cover; background-position:50% 32%; background-repeat:no-repeat;
-          filter:saturate(1.12) contrast(1.04) brightness(.84);
-        }
-        .login-bg::after { content:""; position:absolute; inset:0;
-          background:linear-gradient(180deg, rgba(6,18,56,.42), rgba(6,18,56,.72)); }
-        .login-bg::before { content:""; position:absolute; inset:0;
-          background:
-            radial-gradient(closest-side at 50% 46%, rgba(156,196,255,.28), rgba(156,196,255,0) 62%),
-            linear-gradient(90deg, rgba(6,18,56,.9) 0%, rgba(11,33,96,.35) 50%, rgba(6,18,56,.9) 100%);
-          box-shadow:inset 0 0 220px 70px rgba(6,18,56,.72);
-        }
-        .login-cross { position:absolute; z-index:1; right:4%; top:50%; width:min(34vw,340px); height:min(50vh,460px);
-          transform:translateY(-50%); opacity:.1; pointer-events:none; }
-        .login-cross::before { content:""; position:absolute; left:50%; top:0; width:30%; height:100%; background:#fff; transform:translateX(-50%); }
-        .login-cross::after { content:""; position:absolute; top:50%; left:0; width:100%; height:30%; background:#fff; transform:translateY(-50%); }
-        .login-squares { position:absolute; z-index:2; left:clamp(18px,4vw,54px); bottom:clamp(18px,5vh,54px);
-          display:grid; grid-template-columns:repeat(2,20px); gap:6px; pointer-events:none; }
-        .login-squares span { display:block; width:20px; height:20px; }
-        .login-squares span:nth-child(1) { background:var(--orange); }
-        .login-squares span:nth-child(2) { background:var(--yellow); }
-        .login-squares span:nth-child(3) { background:var(--blue); }
-        .login-squares span:nth-child(4) { background:var(--magenta); }
-
-        .login-stage { position:relative; z-index:3; min-height:100vh;
-          display:flex; align-items:center; justify-content:center; padding:34px 20px; }
-
-        .theme-btn {
-          position:fixed; top:18px; right:18px; z-index:50;
-          width:44px; height:44px; border-radius:0; cursor:pointer;
-          display:grid; place-items:center;
-          background:#fff; border:2px solid #fff; color:var(--ink);
-          box-shadow:5px 5px 0 var(--red-dark);
-          transition:transform .2s, box-shadow .2s;
-        }
-        .theme-btn:hover { transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--red-dark); }
-
-        .login-card {
-          position:relative; z-index:1; display:grid; grid-template-columns:1.08fr .92fr;
-          width:100%; max-width:1060px; overflow:hidden;
-          background:var(--red-mid); border:3px solid #fff;
-          box-shadow:16px 16px 0 var(--red-dark);
-          opacity:0; transform:translateY(20px);
-          transition:opacity .6s ease, transform .6s ease;
-        }
-
-        /* ── lado da marca: cálice ── */
+        /* ══════════ PAINEL INSTITUCIONAL ══════════ */
         .brand-pane {
           position:relative; overflow:hidden; isolation:isolate;
-          aspect-ratio:1215 / 1295;      /* mesma proporção da imagem */
-          min-height:0; padding:0;
-          display:block;
-          background:#1E0A42;            /* tom profundo do tema */
-          color:#fff;
+          display:flex; flex-direction:column;
+          min-height:100vh; min-height:100svh;
+          background:var(--purple-950); color:#fff;
         }
-        .brand-media {
+        .brand-photo {
           position:absolute; inset:0; z-index:0;
-          width:100%; height:100%;
-          object-fit:contain;            /* cartaz inteiro, sem cortes */
-          object-position:50% 50%;
-          display:block;
-          user-select:none; -webkit-user-drag:none;
+          width:100%; height:100%; object-fit:cover; object-position:center;
+          transform:scale(1.03);
+          filter:saturate(1.05) contrast(1.03);
         }
-        .brand-flag { position:absolute; top:0; left:0; right:0; z-index:3; display:flex; height:8px; }
-        .brand-flag i { flex:1; }
-        .brand-flag .c-orange { background:var(--orange); }
-        .brand-flag .c-yellow { background:var(--yellow); }
-        .brand-flag .c-blue { background:var(--blue); }
-        .brand-flag .c-magenta { background:var(--magenta); }
+        .brand-scrim {
+          position:absolute; inset:0; z-index:1;
+          background:
+            radial-gradient(120% 90% at 82% 0%, rgba(200,162,90,.24), rgba(200,162,90,0) 60%),
+            radial-gradient(100% 80% at 8% 100%, rgba(200,162,90,.14), rgba(200,162,90,0) 62%),
+            linear-gradient(160deg, rgba(8,8,10,.94) 0%, rgba(18,18,21,.86) 46%, rgba(6,6,8,.95) 100%);
+        }
+        .brand-pane::after {
+          content:""; position:absolute; inset:18px; z-index:3;
+          border:1px solid rgba(240,190,97,.32); border-radius:22px;
+          pointer-events:none;
+        }
+        .brand-content {
+          position:relative; z-index:2;
+          display:flex; flex-direction:column;
+          gap:clamp(28px,5vh,56px);
+          width:100%; flex:1;
+          padding:clamp(34px,4.5vw,66px);
+        }
+        .brand-top { display:flex; align-items:center; gap:14px; }
+        .brand-logo {
+          width:50px; height:50px; flex-shrink:0; border-radius:50%;
+          object-fit:cover; display:block;
+          border:2px solid rgba(240,190,97,.65);
+          box-shadow:0 8px 20px -8px rgba(0,0,0,.7);
+        }
+        .brand-id { display:flex; flex-direction:column; gap:3px; }
+        .brand-name {
+          font-family:'Fraunces','Georgia',serif; font-size:25px; font-weight:600;
+          letter-spacing:.01em; line-height:1;
+        }
+        .brand-org {
+          font-size:10.5px; font-weight:600; letter-spacing:.18em;
+          text-transform:uppercase; color:rgba(255,255,255,.66);
+        }
+        .brand-mid { margin-top:auto; margin-bottom:auto; max-width:540px; }
+        .brand-eyebrow {
+          display:inline-flex; align-items:center; gap:10px;
+          font-size:11px; font-weight:700; letter-spacing:.22em; text-transform:uppercase;
+          color:var(--gold-strong); margin-bottom:20px;
+        }
+        .brand-eyebrow::before {
+          content:""; width:34px; height:1px; background:var(--gold-strong); display:block;
+        }
+        .brand-tagline {
+          font-family:'Fraunces','Georgia',serif;
+          font-size:clamp(2rem,3.2vw,2.9rem); font-weight:500;
+          line-height:1.14; letter-spacing:-.015em; color:#fff;
+        }
+        .brand-tagline em { font-style:italic; color:var(--gold-strong); }
+        .brand-benefits {
+          list-style:none; display:flex; flex-direction:column; gap:14px; margin-top:34px;
+        }
+        .brand-benefit {
+          display:flex; align-items:center; gap:13px;
+          font-size:14.5px; line-height:1.4; color:rgba(255,255,255,.86);
+        }
+        .benefit-ico {
+          width:38px; height:38px; flex-shrink:0; border-radius:11px;
+          display:grid; place-items:center;
+          color:var(--gold-strong);
+          background:rgba(255,255,255,.07);
+          border:1px solid rgba(240,190,97,.4);
+        }
+        .brand-foot {
+          padding-top:22px; border-top:1px solid rgba(255,255,255,.16);
+          font-family:'Fraunces','Georgia',serif; font-style:italic;
+          font-size:17px; line-height:1.4; color:rgba(255,255,255,.9);
+        }
+        .brand-foot::before {
+          content:"“"; display:block; font-size:34px; line-height:.5;
+          color:var(--gold-strong); margin-bottom:8px; font-style:normal;
+        }
 
-        .form-pane { min-width:300px; padding:46px 44px; display:flex; flex-direction:column; justify-content:center;
-          background:var(--red-dark); color:#fff; }
-        .card-title { font-family:'Anton','Inter',sans-serif; font-size:clamp(2rem,3vw,2.6rem); font-weight:400;
-          letter-spacing:.005em; text-transform:uppercase; color:#fff; margin-bottom:8px; line-height:1; }
-        .card-subtitle { font-size:13.5px; color:var(--white-78); margin-bottom:24px; line-height:1.55; }
-        .form-col { display:flex; flex-direction:column; gap:16px; }
+        /* ══════════ ÁREA DE LOGIN ══════════ */
+        .form-pane {
+          position:relative; display:flex; flex-direction:column;
+          align-items:center; justify-content:center;
+          padding:clamp(28px,4vw,56px);
+          background:
+            radial-gradient(1000px 600px at 100% 0%, rgba(21,21,23,.05), rgba(21,21,23,0) 55%),
+            radial-gradient(760px 520px at 0% 100%, rgba(200,162,90,.12), rgba(200,162,90,0) 60%),
+            var(--page-bg);
+        }
+        .theme-btn {
+          position:absolute; top:22px; right:24px; z-index:5;
+          width:42px; height:42px; border-radius:12px;
+          display:grid; place-items:center;
+          background:var(--surface); color:var(--gold-ink);
+          border:1px solid var(--border);
+          box-shadow:0 8px 18px -12px rgba(0,0,0,.45);
+          transition:transform .2s ease, background .2s ease, color .2s ease;
+        }
+        .theme-btn:hover { transform:translateY(-1px); background:var(--tint); }
+        .ieq-login-root.is-dark .theme-btn { color:var(--gold-strong); }
 
-        .fld-label { display:block; margin-bottom:7px; font-size:12px; font-weight:800;
-          letter-spacing:.08em; text-transform:uppercase; color:#fff; }
+        .login-card {
+          position:relative; z-index:1; width:100%; max-width:432px;
+          background:var(--surface);
+          border:1px solid var(--border);
+          border-radius:24px;
+          padding:clamp(26px,3.2vw,40px);
+          box-shadow:
+            0 34px 60px -34px rgba(0,0,0,.38),
+            0 14px 28px -20px rgba(0,0,0,.20);
+          opacity:0; transform:translateY(18px);
+          transition:opacity .6s ease, transform .6s ease;
+        }
+        .login-card::before {
+          content:""; position:absolute; top:0; left:28px; right:28px; height:1px;
+          background:linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+        .card-brand { display:flex; align-items:center; gap:12px; }
+        .card-brand-logo {
+          width:42px; height:42px; flex-shrink:0; border-radius:50%;
+          object-fit:cover; display:block;
+          border:1px solid var(--gold-soft);
+        }
+        .card-brand-text { display:flex; flex-direction:column; gap:2px; min-width:0; }
+        .card-brand-name {
+          font-family:'Fraunces','Georgia',serif; font-size:18px; font-weight:600;
+          color:var(--ink); line-height:1.1;
+        }
+        .card-brand-org {
+          font-size:10px; font-weight:600; letter-spacing:.15em;
+          text-transform:uppercase; color:var(--muted-2);
+        }
+        .card-rule {
+          position:relative; height:1px; margin:22px 0;
+          background:linear-gradient(90deg, transparent, var(--border-strong), transparent);
+        }
+        .card-rule span {
+          position:absolute; left:50%; top:50%;
+          width:8px; height:8px; transform:translate(-50%,-50%) rotate(45deg);
+          background:var(--gold);
+          border:2px solid var(--surface);
+          border-radius:2px;
+        }
+        .card-heading h1 {
+          font-family:'Fraunces','Georgia',serif;
+          font-size:clamp(1.55rem,2.4vw,1.9rem); font-weight:600;
+          letter-spacing:-.015em; line-height:1.16; color:var(--ink);
+          margin-bottom:7px;
+        }
+        .card-heading p { font-size:13.5px; line-height:1.55; color:var(--muted); margin-bottom:24px; }
+
+        .form-col { display:flex; flex-direction:column; gap:15px; }
+        .fld-label {
+          display:block; margin-bottom:7px;
+          font-size:11.5px; font-weight:700; letter-spacing:.06em;
+          text-transform:uppercase; color:var(--muted);
+        }
         .fld-wrap { position:relative; }
-        .fld-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--white-60); pointer-events:none; }
+        .fld-icon {
+          position:absolute; left:14px; top:50%; transform:translateY(-50%);
+          color:var(--muted-2); pointer-events:none;
+        }
         .ieq-input {
-          width:100%; height:48px; padding:0 44px 0 42px;
-          background:var(--red-mid); color:#fff;
-          border:2px solid rgba(255,255,255,.22); border-radius:0; outline:none;
+          width:100%; height:50px; padding:0 44px 0 42px;
+          background:var(--surface-soft); color:var(--ink);
+          border:1.5px solid var(--border); border-radius:12px; outline:none;
           font-size:14px; font-weight:500;
           transition:border-color .2s, box-shadow .2s, background .2s;
         }
-        .ieq-input::placeholder { color:var(--white-60); font-weight:400; }
-        .ieq-input:focus { border-color:var(--yellow); box-shadow:4px 4px 0 var(--red-deep); background:var(--red-mid); }
-        .ieq-input.error { border-color:var(--err); }
-        .ieq-input:-webkit-autofill, .ieq-input:-webkit-autofill:focus {
-          -webkit-text-fill-color:#fff; transition:background-color 9999s ease-in-out 0s;
+        .ieq-input::placeholder { color:var(--muted-2); font-weight:400; }
+        .ieq-input:hover { border-color:var(--border-strong); }
+        .ieq-input:focus {
+          border-color:var(--gold); background:var(--surface);
+          box-shadow:0 0 0 4px rgba(200,162,90,.18);
+        }
+        .ieq-input.error { border-color:var(--danger); }
+        .ieq-input.error:focus { box-shadow:0 0 0 4px rgba(201,58,85,.14); }
+        .ieq-input:-webkit-autofill,
+        .ieq-input:-webkit-autofill:hover,
+        .ieq-input:-webkit-autofill:focus {
+          -webkit-text-fill-color:var(--ink);
+          -webkit-box-shadow:0 0 0 1000px var(--surface-soft) inset;
+          transition:background-color 9999s ease-out;
+          caret-color:var(--ink);
         }
         .eye {
-          position:absolute; right:6px; top:50%; transform:translateY(-50%);
-          width:34px; height:34px; border-radius:0; border:none; background:transparent;
-          color:var(--white-60); cursor:pointer; display:grid; place-items:center; transition:background .2s, color .2s;
+          position:absolute; right:7px; top:50%; transform:translateY(-50%);
+          width:34px; height:34px; border-radius:9px; border:none; background:transparent;
+          color:var(--muted-2); display:grid; place-items:center;
+          transition:background .2s, color .2s;
         }
-        .eye:hover { background:rgba(255,255,255,.12); color:var(--yellow); }
+        .eye:hover { background:var(--tint); color:var(--gold-ink); }
 
-        .btn-primary {
-          width:100%; height:52px; border:2px solid #fff; border-radius:0;
-          background:#fff; color:var(--ink); cursor:pointer;
-          display:flex; align-items:center; justify-content:center; gap:8px;
-          font-size:13px; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
-          box-shadow:7px 7px 0 var(--red-deep);
-          transition:transform .2s, box-shadow .2s;
+        .row-between {
+          display:flex; align-items:center; justify-content:flex-end; gap:10px;
+          flex-wrap:wrap; margin-top:-2px;
         }
-        .btn-primary:hover:not(:disabled) { transform:translate(-2px,-2px); box-shadow:10px 10px 0 var(--red-deep); }
-        .btn-primary:disabled { opacity:.5; cursor:not-allowed; }
-
-        .btn-ghost {
-          background:transparent; border:2px solid #fff; color:#fff; border-radius:0;
-          padding:11px 22px; cursor:pointer; font-size:12px; font-weight:800;
-          letter-spacing:.08em; text-transform:uppercase;
-          box-shadow:5px 5px 0 var(--red-deep); transition:transform .2s, box-shadow .2s, background .2s, color .2s;
-        }
-        .btn-ghost:hover { background:#fff; color:var(--red-dark); transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--red-deep); }
-
-        .row-between { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:-2px; }
         .link {
-          background:none; border:none; cursor:pointer; padding:4px 2px;
-          font-size:12.5px; font-weight:800; color:var(--yellow);
+          background:none; border:none; padding:4px 2px; cursor:pointer;
+          font-size:12.5px; font-weight:700; color:var(--gold-ink);
           display:inline-flex; align-items:center; gap:6px;
         }
         .link:hover { text-decoration:underline; text-underline-offset:3px; }
-        .card-links { margin-top:20px; display:flex; justify-content:center; border-top:2px solid rgba(255,255,255,.16); padding-top:18px; }
-        .card-links .link { font-weight:800; }
+        .ieq-login-root.is-dark .link { color:var(--gold-ink); }
 
-        .switch {
-          display:inline-flex; align-items:center; gap:8px; background:none; border:none; cursor:pointer;
-          padding:4px 0; font-size:12.5px; font-weight:600; color:var(--white-78);
+        .btn-primary {
+          width:100%; height:52px; border:none; border-radius:13px;
+          background:linear-gradient(135deg, #232327, #0B0B0D);
+          color:#fff; cursor:pointer;
+          display:flex; align-items:center; justify-content:center; gap:9px;
+          font-size:14.5px; font-weight:700; letter-spacing:.01em;
+          box-shadow:0 14px 26px -14px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.1);
+          transition:transform .2s ease, box-shadow .2s ease, filter .2s ease;
         }
-        .switch-track { width:38px; height:21px; border-radius:0; background:rgba(255,255,255,.2); position:relative; transition:background .2s; }
-        .switch-thumb { position:absolute; top:3px; left:3px; width:15px; height:15px; border-radius:0; background:#fff; transition:transform .2s; }
-        .switch[aria-checked="true"] .switch-track { background:var(--yellow); }
-        .switch[aria-checked="true"] .switch-thumb { transform:translateX(17px); background:var(--ink); }
+        .btn-primary:hover:not(:disabled) {
+          transform:translateY(-1px);
+          box-shadow:0 20px 34px -16px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px rgba(200,162,90,.45);
+          filter:brightness(1.08);
+        }
+        .btn-primary:active:not(:disabled) { transform:translateY(0); }
+        .btn-primary:disabled { opacity:.6; cursor:not-allowed; }
+
+        .btn-secondary {
+          width:100%; height:52px; border:1.5px solid var(--border-strong);
+          border-radius:13px; background:var(--surface); color:var(--ink);
+          display:flex; align-items:center; justify-content:center; gap:9px;
+          font-size:14px; font-weight:700;
+          transition:background .2s ease, border-color .2s ease, transform .2s ease;
+        }
+        .btn-secondary:hover:not(:disabled) {
+          background:var(--tint); border-color:var(--gold);
+          transform:translateY(-1px);
+        }
+        .btn-secondary:disabled { opacity:.6; cursor:not-allowed; }
+        .ieq-login-root.is-dark .btn-secondary { color:var(--ink); }
+
+        .or-divider {
+          display:flex; align-items:center; gap:12px; margin:18px 0;
+          font-size:10.5px; font-weight:700; letter-spacing:.18em;
+          text-transform:uppercase; color:var(--muted-2);
+        }
+        .or-divider::before, .or-divider::after {
+          content:""; flex:1; height:1px; background:var(--border);
+        }
+        .security-note {
+          display:flex; align-items:center; justify-content:center; gap:7px;
+          margin-top:18px; font-size:11.5px; color:var(--muted);
+        }
+        .security-note svg { color:var(--success); flex-shrink:0; }
 
         .notice {
-          display:flex; gap:10px; align-items:flex-start; margin-bottom:18px; padding:12px 14px;
-          background:var(--red-mid); border:2px solid rgba(255,255,255,.18); border-left:6px solid var(--yellow);
-          font-size:12.5px; line-height:1.55; color:var(--white-78);
+          display:flex; gap:10px; align-items:flex-start; margin-bottom:18px;
+          padding:13px 14px; border-radius:12px;
+          background:var(--tint); border:1px solid var(--border); border-left:3px solid var(--gold);
+          font-size:12px; line-height:1.55; color:var(--muted);
         }
-        .notice svg { flex-shrink:0; margin-top:2px; color:var(--yellow); }
-        .notice strong { color:#fff; }
+        .notice svg { flex-shrink:0; margin-top:1px; color:var(--gold); }
+        .notice strong { color:var(--ink); }
 
-        .err-box { display:flex; gap:10px; align-items:flex-start; padding:12px 14px;
-          background:var(--red-mid); border:2px solid rgba(255,255,255,.18); animation:slideDown .25s ease both; }
-        .err-bad  { border-left:6px solid var(--err); --tone:var(--err); }
-        .err-warn { border-left:6px solid var(--yellow); --tone:var(--yellow); }
+        .err-box {
+          display:flex; gap:10px; align-items:flex-start;
+          padding:12px 14px; border-radius:12px;
+          border:1px solid var(--border); border-left:3px solid var(--tone);
+          background:var(--bg);
+          animation:slideDown .25s ease both;
+        }
+        .err-bad  { --tone:var(--danger); --bg:var(--danger-soft); }
+        .err-warn { --tone:var(--warn);   --bg:var(--warn-soft); }
         .err-ico { color:var(--tone); flex-shrink:0; margin-top:1px; }
-        .err-title { font-size:12px; font-weight:800; color:var(--tone); margin-bottom:3px; text-transform:uppercase; letter-spacing:.04em; }
-        .err-msg { font-size:12.5px; line-height:1.5; color:var(--white-78); }
+        .err-title {
+          font-size:11.5px; font-weight:800; color:var(--tone);
+          margin-bottom:3px; text-transform:uppercase; letter-spacing:.04em;
+        }
+        .err-msg { font-size:12.5px; line-height:1.5; color:var(--muted); }
         @keyframes slideDown { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
 
-        .success { text-align:center; padding:28px 18px; background:var(--red-mid); border:2px solid var(--yellow); }
-        .success h3 { font-family:'Anton','Inter',sans-serif; font-size:1.4rem; font-weight:400; text-transform:uppercase; color:#fff; margin:12px 0 8px; }
-        .success p  { font-size:13px; line-height:1.6; color:var(--white-78); margin-bottom:18px; }
+        .success {
+          text-align:center; padding:26px 18px; border-radius:16px;
+          background:var(--tint); border:1px solid var(--border);
+        }
+        .success h3 {
+          font-family:'Fraunces','Georgia',serif; font-size:1.35rem; font-weight:600;
+          color:var(--ink); margin:12px 0 8px;
+        }
+        .success p { font-size:13px; line-height:1.6; color:var(--muted); margin-bottom:18px; }
 
         .check-row {
           display:flex; align-items:center; gap:10px; width:100%; text-align:left;
-          padding:11px 13px; border-radius:0; cursor:pointer; color:var(--white-78);
-          background:var(--red-mid); border:2px solid rgba(255,255,255,.18); font-size:12.5px; font-weight:700;
+          padding:11px 13px; border-radius:11px; cursor:pointer;
+          color:var(--muted); background:var(--surface-soft);
+          border:1.5px solid var(--border); font-size:12.5px; font-weight:600;
           transition:background .2s, border-color .2s, color .2s;
         }
-        .check-row[aria-checked="true"] { background:var(--red-mid); border-color:var(--yellow); color:#fff; }
-        .check-box { width:17px; height:17px; border-radius:0; flex-shrink:0; display:grid; place-items:center; border:2px solid var(--white-35); transition:all .2s; }
-        .check-row[aria-checked="true"] .check-box { background:var(--yellow); border-color:var(--yellow); }
-        .divider-t { display:flex; align-items:center; gap:12px; font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--white-60); white-space:nowrap; }
-        .divider-t::before, .divider-t::after { content:""; flex:1; height:2px; background:rgba(255,255,255,.16); }
+        .check-row[aria-checked="true"] {
+          background:var(--tint); border-color:var(--gold); color:var(--ink);
+        }
+        .check-box {
+          width:17px; height:17px; border-radius:5px; flex-shrink:0;
+          display:grid; place-items:center;
+          border:2px solid var(--border-strong); transition:all .2s;
+        }
+        .check-row[aria-checked="true"] .check-box {
+          background:var(--gold); border-color:var(--gold);
+        }
+        .divider-t {
+          display:flex; align-items:center; gap:12px;
+          font-size:10.5px; font-weight:700; letter-spacing:.12em;
+          text-transform:uppercase; color:var(--muted-2); white-space:nowrap;
+        }
+        .divider-t::before, .divider-t::after {
+          content:""; flex:1; height:1px; background:var(--border);
+        }
+        .form-foot { margin-top:16px; }
+        .forca-bar { flex:1; height:5px; border-radius:999px; transition:background .25s; }
 
-        .forca-bar { flex:1; height:5px; border-radius:0; transition:background .25s; }
+        .login-legal {
+          margin-top:18px; font-size:11px; line-height:1.5;
+          color:var(--muted-2); text-align:center; max-width:360px;
+        }
 
         .tab-content { animation:tabIn .25s ease both; }
         .pop-in { animation:popIn .38s cubic-bezier(.16,1,.3,1) both; }
@@ -465,18 +635,40 @@ export default function Login() {
         @keyframes shakeX { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(3px)} }
         @keyframes spin   { to{transform:rotate(360deg)} }
 
-        @media (max-width:900px) {
-          .login-card { grid-template-columns:1fr; max-width:560px; }
-          .brand-pane { width:100%; }
-          .form-pane { padding:36px 30px 40px; }
-          .login-cross { width:60vw; right:-14%; opacity:.07; }
+        @media (max-width:1100px) {
+          .brand-content { padding:clamp(30px,4vw,50px); gap:30px; }
+          .brand-tagline { font-size:clamp(1.9rem,3.4vw,2.6rem); }
         }
-        @media (max-width:600px) {
-          .login-stage { padding:20px 14px; }
-          .login-card { box-shadow:10px 10px 0 var(--red-dark); }
-          .form-pane { padding:30px 22px 34px; }
-          .login-squares { display:none; }
-          .theme-btn { top:auto; bottom:14px; right:14px; width:40px; height:40px; }
+        @media (max-width:980px) {
+          .ieq-login-root { grid-template-columns:1fr; }
+          .brand-pane { min-height:auto; }
+          .brand-content { flex:none; gap:20px; padding:28px clamp(20px,5vw,40px) 30px; }
+          .brand-pane::after { inset:12px; border-radius:18px; }
+          .brand-mid { margin:4px 0 0; max-width:640px; }
+          .brand-eyebrow { margin-bottom:12px; }
+          .brand-tagline { font-size:clamp(1.6rem,5vw,2.2rem); max-width:24ch; }
+          .brand-benefits {
+            flex-direction:row; flex-wrap:wrap; gap:10px 20px; margin-top:16px;
+          }
+          .brand-benefit { font-size:12.5px; }
+          .benefit-ico { width:30px; height:30px; border-radius:9px; }
+          .brand-foot { display:none; }
+          .form-pane { padding:34px clamp(16px,5vw,40px) 42px; }
+          .login-card { max-width:480px; }
+        }
+        @media (max-width:720px) {
+          .brand-pane { display:none; }
+          .form-pane {
+            min-height:100vh; min-height:100svh;
+            padding:64px 16px 34px;
+          }
+          .theme-btn { top:14px; right:14px; width:38px; height:38px; border-radius:11px; }
+          .login-card { border-radius:20px; padding:24px 20px; }
+          .card-heading h1 { font-size:1.5rem; }
+        }
+        @media (max-width:380px) {
+          .brand-tagline { font-size:1.35rem; }
+          .login-card { padding:22px 16px; }
         }
         @media (prefers-reduced-motion: reduce) {
           .ieq-login-root *, .ieq-login-root *::before, .ieq-login-root *::after { animation:none !important; transition:none !important; }
@@ -484,263 +676,293 @@ export default function Login() {
       `}</style>
 
             <div className={`ieq-login-root${dark ? " is-dark" : ""}`}>
-                <div className="login-bg" aria-hidden="true">
-                    <div className="login-bg-img" style={{ backgroundImage: `url(${LEAO_LOGIN})` }} />
-                </div>
-                <div className="login-cross" aria-hidden="true" />
-                <div className="login-squares" aria-hidden="true"><span /><span /><span /><span /></div>
+                {/* ══════════ PAINEL INSTITUCIONAL ══════════ */}
+                <aside className="brand-pane">
+                    <img className="brand-photo" src={IGREJA_FUNDO} alt="" aria-hidden="true" loading="eager" decoding="async" fetchpriority="high"/>
+                    <div className="brand-scrim" aria-hidden="true"/>
 
-                <button className="theme-btn" onClick={toggleTheme} aria-label="Alternar tema">
-                    {dark ? <Sun size={17}/> : <Moon size={17}/>}
-                </button>
+                    <div className="brand-content">
+                        <header className="brand-top">
+                            <img className="brand-logo" src={LOGO_IEQ} alt="Logotipo da Igreja do Evangelho Quadrangular"/>
+                            <div className="brand-id">
+                                <span className="brand-name">IEQ Gestão</span>
+                                <span className="brand-org">Igreja do Evangelho Quadrangular</span>
+                            </div>
+                        </header>
 
-                <main className="login-stage">
-                    {/* ════════ CARTÃO ════════ */}
+                        <div className="brand-mid">
+                            <p className="brand-eyebrow">Portal administrativo</p>
+                            <h1 className="brand-tagline">
+                                Servindo com propósito,<br/>
+                                organizando para <em>avançar!</em>
+                            </h1>
+
+                            <ul className="brand-benefits">
+                                <li className="brand-benefit">
+                                    <span className="benefit-ico"><UsersRound size={18} aria-hidden="true"/></span>
+                                    Gestão eficiente de células e líderes.
+                                </li>
+                                <li className="brand-benefit">
+                                    <span className="benefit-ico"><CalendarDays size={18} aria-hidden="true"/></span>
+                                    Organização de eventos e atividades.
+                                </li>
+                                <li className="brand-benefit">
+                                    <span className="benefit-ico"><Church size={18} aria-hidden="true"/></span>
+                                    Acompanhamento completo da igreja.
+                                </li>
+                            </ul>
+                        </div>
+
+                        <footer className="brand-foot">
+                            Juntos, por uma igreja mais forte e unida!
+                        </footer>
+                    </div>
+                </aside>
+
+                {/* ══════════ ÁREA DE LOGIN ══════════ */}
+                <section className="form-pane">
+                    <button className="theme-btn" onClick={toggleTheme} aria-label="Alternar tema">
+                        {dark ? <Sun size={18}/> : <Moon size={18}/>}
+                    </button>
+
                     <div className={`login-card${temErro ? " shake" : ""}`} ref={cardRef}>
+                        <div className="card-brand">
+                            <img className="card-brand-logo" src={LOGO_IEQ} alt="Logotipo da Igreja do Evangelho Quadrangular"/>
+                            <div className="card-brand-text">
+                                <span className="card-brand-name">IEQ Gestão</span>
+                                <span className="card-brand-org">Igreja do Evangelho Quadrangular</span>
+                            </div>
+                        </div>
 
-                        {/* ── lado da marca (cartaz) ── */}
-                        <aside className="brand-pane">
-                            <span className="brand-flag" aria-hidden="true">
-                                <i className="c-orange" /><i className="c-yellow" /><i className="c-blue" /><i className="c-magenta" />
-                            </span>
-                            <img
-                                className="brand-media"
-                                src={LEAO_LOGIN}
-                                alt="Cálice da cura e da comunhão"
-                                loading="eager"
-                                decoding="async"
-                                fetchpriority="high"
-                                draggable={false}
-                            />
-                        </aside>
+                        <div className="card-rule" aria-hidden="true"><span/></div>
 
-                        {/* ── lado do formulário ── */}
-                        <section className="form-pane">
-                            <h2 className="card-title">{titulos[aba]}</h2>
-                            {aba === "login" && <p className="card-subtitle">Entre com suas credenciais para acessar o sistema.</p>}
-                            {aba === "cadastro" && <p className="card-subtitle">Solicite acesso como líder de célula.</p>}
-                            {aba === "alterar" && <p className="card-subtitle">Atualize seu e-mail ou senha de acesso.</p>}
+                        <header className="card-heading">
+                            <h1>{titulos[aba]}</h1>
+                            <p>{subtitulos[aba]}</p>
+                        </header>
 
-                            {/* ════ LOGIN ════ */}
-                            {aba === "login" && (
-                                <div className="tab-content">
-                                    <form onSubmit={handleLogin} className="form-col">
-                                        <Field id="l-email" label="E-mail" icon={Mail}>
-                                            <input id="l-email" className={`ieq-input${errLogin?.tipo==="senha"?" error":""}`}
-                                                   type="email" placeholder="usuario@ieq.com"
-                                                   value={email} onChange={e=>{setEmail(e.target.value);if(errLogin)setErrLogin(null);}}
+                        {/* ════ LOGIN ════ */}
+                        {aba === "login" && (
+                            <div className="tab-content">
+                                <form onSubmit={handleLogin} className="form-col">
+                                    <Field id="l-email" label="E-mail" icon={Mail}>
+                                        <input id="l-email" className={`ieq-input${errLogin?.tipo==="senha"?" error":""}`}
+                                               type="email" placeholder="usuario@ieq.com"
+                                               value={email} onChange={e=>{setEmail(e.target.value);if(errLogin)setErrLogin(null);}}
+                                               required autoComplete="email"/>
+                                    </Field>
+
+                                    <Field id="l-senha" label="Senha" icon={Lock}>
+                                        <input id="l-senha" className={`ieq-input${errLogin?.tipo==="senha"?" error":""}`}
+                                               type={showPass?"text":"password"} placeholder="••••••••"
+                                               value={pass} onChange={e=>{setPass(e.target.value);if(errLogin)setErrLogin(null);}}
+                                               required autoComplete="current-password"/>
+                                        <EyeBtn show={showPass} onClick={()=>setShowPass(!showPass)}/>
+                                    </Field>
+
+                                    <div className="row-between">
+                                        <button type="button" className="link" onClick={()=>trocarAba("alterar")}>
+                                            Esqueci a senha?
+                                        </button>
+                                    </div>
+
+                                    <ErrBox e={errLogin}/>
+
+                                    <button type="submit" className="btn-primary" disabled={loadLogin}>
+                                        {loadLogin ? <><Loader2 size={17} className="spin"/> Verificando...</> : <><LogIn size={17}/> Entrar</>}
+                                    </button>
+                                </form>
+
+                                <div className="or-divider">ou</div>
+
+                                <button type="button" className="btn-secondary" onClick={()=>trocarAba("cadastro")}>
+                                    <UserPlus size={17}/> Solicitar Acesso
+                                </button>
+
+                                <p className="security-note">
+                                    <ShieldCheck size={15}/> Conexão segura e seus dados protegidos.
+                                </p>
+                            </div>
+                        )}
+
+                        {/* ════ SOLICITAR ACESSO ════ */}
+                        {aba === "cadastro" && (
+                            <div className="tab-content">
+                                <div className="notice">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                    <p>Exclusivo para <strong>líderes de célula</strong>. Após o envio, aguarde a aprovação do administrador para acessar o sistema.</p>
+                                </div>
+
+                                {okCad ? (
+                                    <div className="pop-in success">
+                                        <CheckCircle2 size={40} color="var(--success)" strokeWidth={1.6}/>
+                                        <h3>Solicitação enviada!</h3>
+                                        <p>Sua solicitação foi recebida. O administrador irá analisar e liberar seu acesso em breve.</p>
+                                        <button type="button" className="btn-secondary" onClick={()=>trocarAba("login")}>Ir para o login</button>
+                                    </div>
+                                ) : (
+                                    <form onSubmit={handleCad} className="form-col">
+                                        <Field id="c-nome" label="Nome completo" icon={User}>
+                                            <input id="c-nome" className="ieq-input" type="text" placeholder="Seu nome completo"
+                                                   value={cNome} onChange={e=>{setCNome(e.target.value);if(errCad)setErrCad(null);}}
+                                                   required autoComplete="name"/>
+                                        </Field>
+
+                                        <Field id="c-email" label="E-mail" icon={Mail}>
+                                            <input id="c-email" className="ieq-input" type="email" placeholder="seu@email.com"
+                                                   value={cEmail} onChange={e=>{setCEmail(e.target.value);if(errCad)setErrCad(null);}}
                                                    required autoComplete="email"/>
                                         </Field>
 
-                                        <Field id="l-senha" label="Senha" icon={Lock}>
-                                            <input id="l-senha" className={`ieq-input${errLogin?.tipo==="senha"?" error":""}`}
-                                                   type={showPass?"text":"password"} placeholder="••••••••"
-                                                   value={pass} onChange={e=>{setPass(e.target.value);if(errLogin)setErrLogin(null);}}
-                                                   required autoComplete="current-password"/>
-                                            <EyeBtn show={showPass} onClick={()=>setShowPass(!showPass)}/>
-                                        </Field>
-
-                                        <div className="row-between">
-                                            <button type="button" className="switch" role="switch"
-                                                    aria-checked={showPass} onClick={()=>setShowPass(!showPass)}>
-                                                <span className="switch-track"><span className="switch-thumb"/></span>
-                                                Mostrar senha
-                                            </button>
-                                            <button type="button" className="link" onClick={()=>trocarAba("alterar")}>
-                                                Esqueci a senha
-                                            </button>
+                                        <div>
+                                            <Field id="c-senha" label="Senha" icon={Lock}>
+                                                <input id="c-senha" className={`ieq-input${errCad?.tipo==="senha"?" error":""}`}
+                                                       type={showCP?"text":"password"} placeholder="Mínimo 6 caracteres"
+                                                       value={cSenha} onChange={e=>{setCSenha(e.target.value);if(errCad)setErrCad(null);}}
+                                                       required autoComplete="new-password"/>
+                                                <EyeBtn show={showCP} onClick={()=>setShowCP(!showCP)}/>
+                                            </Field>
+                                            <Forca senha={cSenha}/>
                                         </div>
 
-                                        <ErrBox e={errLogin}/>
+                                        <div>
+                                            <Field id="c-conf" label="Confirmar senha" icon={Lock}>
+                                                <input id="c-conf" className={`ieq-input${cConf.length>0&&cSenha!==cConf?" error":""}`}
+                                                       type={showCP?"text":"password"} placeholder="Repita a senha"
+                                                       value={cConf} onChange={e=>{setCConf(e.target.value);if(errCad)setErrCad(null);}}
+                                                       required autoComplete="new-password"/>
+                                            </Field>
+                                            <Confere a={cSenha} b={cConf}/>
+                                        </div>
 
-                                        <button type="submit" className="btn-primary" disabled={loadLogin}>
-                                            {loadLogin ? <><Loader2 size={16} className="spin"/> Verificando...</> : "Acessar sistema"}
+                                        <ErrBox e={errCad}/>
+
+                                        <button type="submit" className="btn-primary" disabled={loadCad}>
+                                            {loadCad ? <><Loader2 size={17} className="spin"/> Enviando...</> : <><UserPlus size={17}/> Enviar solicitação</>}
                                         </button>
                                     </form>
+                                )}
 
-                                    <div className="card-links">
-                                        <button type="button" className="link" onClick={()=>trocarAba("cadastro")}>
-                                            Sou líder de célula e quero solicitar acesso
-                                        </button>
-                                    </div>
+                                <div className="form-foot">
+                                    <button type="button" className="btn-secondary" onClick={()=>trocarAba("login")}>
+                                        <ArrowLeft size={16}/> Voltar ao login
+                                    </button>
                                 </div>
-                            )}
+                            </div>
+                        )}
 
-                            {/* ════ SOLICITAR ACESSO ════ */}
-                            {aba === "cadastro" && (
-                                <div className="tab-content">
-                                    <div className="notice">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                                        <p>Exclusivo para <strong>líderes de célula</strong>. Após o envio, aguarde a aprovação do administrador para acessar o sistema.</p>
-                                    </div>
-
-                                    {okCad ? (
-                                        <div className="pop-in success">
-                                            <CheckCircle2 size={40} color={P.green} strokeWidth={1.6}/>
-                                            <h3>Solicitação enviada!</h3>
-                                            <p>Sua solicitação foi recebida. O administrador irá analisar e liberar seu acesso em breve.</p>
-                                            <button type="button" className="btn-ghost" onClick={()=>trocarAba("login")}>Ir para o login</button>
-                                        </div>
-                                    ) : (
-                                        <form onSubmit={handleCad} className="form-col">
-                                            <Field id="c-nome" label="Nome completo" icon={User}>
-                                                <input id="c-nome" className="ieq-input" type="text" placeholder="Seu nome completo"
-                                                       value={cNome} onChange={e=>{setCNome(e.target.value);if(errCad)setErrCad(null);}}
-                                                       required autoComplete="name"/>
-                                            </Field>
-
-                                            <Field id="c-email" label="E-mail" icon={Mail}>
-                                                <input id="c-email" className="ieq-input" type="email" placeholder="seu@email.com"
-                                                       value={cEmail} onChange={e=>{setCEmail(e.target.value);if(errCad)setErrCad(null);}}
-                                                       required autoComplete="email"/>
-                                            </Field>
-
-                                            <div>
-                                                <Field id="c-senha" label="Senha" icon={Lock}>
-                                                    <input id="c-senha" className={`ieq-input${errCad?.tipo==="senha"?" error":""}`}
-                                                           type={showCP?"text":"password"} placeholder="Mínimo 6 caracteres"
-                                                           value={cSenha} onChange={e=>{setCSenha(e.target.value);if(errCad)setErrCad(null);}}
-                                                           required autoComplete="new-password"/>
-                                                    <EyeBtn show={showCP} onClick={()=>setShowCP(!showCP)}/>
-                                                </Field>
-                                                <Forca senha={cSenha}/>
-                                            </div>
-
-                                            <div>
-                                                <Field id="c-conf" label="Confirmar senha" icon={Lock}>
-                                                    <input id="c-conf" className={`ieq-input${cConf.length>0&&cSenha!==cConf?" error":""}`}
-                                                           type={showCP?"text":"password"} placeholder="Repita a senha"
-                                                           value={cConf} onChange={e=>{setCConf(e.target.value);if(errCad)setErrCad(null);}}
-                                                           required autoComplete="new-password"/>
-                                                </Field>
-                                                <Confere a={cSenha} b={cConf}/>
-                                            </div>
-
-                                            <ErrBox e={errCad}/>
-
-                                            <button type="submit" className="btn-primary" disabled={loadCad}>
-                                                {loadCad ? <><Loader2 size={16} className="spin"/> Enviando...</> : "Enviar solicitação"}
-                                            </button>
-                                        </form>
-                                    )}
-
-                                    <div className="card-links">
-                                        <button type="button" className="link" onClick={()=>trocarAba("login")}>
-                                            <ArrowLeft size={14}/> Voltar ao login
-                                        </button>
-                                    </div>
+                        {/* ════ ALTERAR DADOS ════ */}
+                        {aba === "alterar" && (
+                            <div className="tab-content">
+                                <div className="notice">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                    <p>As alterações ficam <strong>pendentes de aprovação</strong> do administrador antes de serem aplicadas.</p>
                                 </div>
-                            )}
 
-                            {/* ════ ALTERAR DADOS ════ */}
-                            {aba === "alterar" && (
-                                <div className="tab-content">
-                                    <div className="notice">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                                        <p>As alterações ficam <strong>pendentes de aprovação</strong> do administrador antes de serem aplicadas.</p>
+                                {okAlt ? (
+                                    <div className="pop-in success">
+                                        <ShieldCheck size={40} color="var(--success)" strokeWidth={1.6}/>
+                                        <h3>Solicitação enviada!</h3>
+                                        <p>O administrador irá analisar e aplicar as mudanças em breve.</p>
+                                        <button type="button" className="btn-secondary" onClick={()=>trocarAba("login")}>Ir para o login</button>
                                     </div>
+                                ) : (
+                                    <form onSubmit={handleAlt} className="form-col">
+                                        <Field id="a-email" label="Seu e-mail" icon={Mail} required>
+                                            <input id="a-email"
+                                                   className={`ieq-input${errAlt&&(errAlt.titulo==="E-mail obrigatório"||errAlt.titulo==="E-mail não encontrado")?" error":""}`}
+                                                   type="email" placeholder="seu@email.com"
+                                                   value={aEmail} onChange={e=>{setAEmail(e.target.value);if(errAlt)setErrAlt(null);}}
+                                                   required autoComplete="email"/>
+                                        </Field>
 
-                                    {okAlt ? (
-                                        <div className="pop-in success">
-                                            <ShieldCheck size={40} color={P.green} strokeWidth={1.6}/>
-                                            <h3>Solicitação enviada!</h3>
-                                            <p>O administrador irá analisar e aplicar as mudanças em breve.</p>
-                                            <button type="button" className="btn-ghost" onClick={()=>trocarAba("login")}>Ir para o login</button>
+                                        <Field id="a-atual" label="Senha atual" icon={Lock} required>
+                                            <input id="a-atual" className={`ieq-input${errAlt?.tipo==="senha"?" error":""}`}
+                                                   type={showAA?"text":"password"} placeholder="Confirme sua identidade"
+                                                   value={aAtual} onChange={e=>{setAAtual(e.target.value);if(errAlt)setErrAlt(null);}}
+                                                   required autoComplete="current-password"/>
+                                            <EyeBtn show={showAA} onClick={()=>setShowAA(!showAA)}/>
+                                        </Field>
+
+                                        <div className="divider-t">O que deseja alterar?</div>
+
+                                        <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+                                            {[
+                                                { key:"email", label:"Alterar e-mail", state:altEmail, set:setAltEmail, icon:Mail },
+                                                { key:"senha", label:"Alterar senha",  state:altSenha, set:setAltSenha, icon:Lock },
+                                            ].map(({ key, label, state, set, icon }) => {
+                                                const Icon = icon;
+                                                return (
+                                                    <button key={key} type="button" role="checkbox" aria-checked={state}
+                                                            className="check-row"
+                                                            onClick={()=>{set(!state);setErrAlt(null);}}>
+                                                        <span className="check-box">
+                                                            {state && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#151517" strokeWidth="3.5"><polyline points="20 6 9 17 4 12"/></svg>}
+                                                        </span>
+                                                        <Icon size={14} style={{ flexShrink:0 }}/>
+                                                        {label}
+                                                    </button>
+                                                );
+                                            })}
                                         </div>
-                                    ) : (
-                                        <form onSubmit={handleAlt} className="form-col">
-                                            <Field id="a-email" label="Seu e-mail" icon={Mail} required>
-                                                <input id="a-email"
-                                                       className={`ieq-input${errAlt&&(errAlt.titulo==="E-mail obrigatório"||errAlt.titulo==="E-mail não encontrado")?" error":""}`}
-                                                       type="email" placeholder="seu@email.com"
-                                                       value={aEmail} onChange={e=>{setAEmail(e.target.value);if(errAlt)setErrAlt(null);}}
-                                                       required autoComplete="email"/>
-                                            </Field>
 
-                                            <Field id="a-atual" label="Senha atual" icon={Lock} required>
-                                                <input id="a-atual" className={`ieq-input${errAlt?.tipo==="senha"?" error":""}`}
-                                                       type={showAA?"text":"password"} placeholder="Confirme sua identidade"
-                                                       value={aAtual} onChange={e=>{setAAtual(e.target.value);if(errAlt)setErrAlt(null);}}
-                                                       required autoComplete="current-password"/>
-                                                <EyeBtn show={showAA} onClick={()=>setShowAA(!showAA)}/>
-                                            </Field>
-
-                                            <div className="divider-t">O que deseja alterar?</div>
-
-                                            <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
-                                                {[
-                                                    { key:"email", label:"Alterar e-mail", state:altEmail, set:setAltEmail, icon:Mail },
-                                                    { key:"senha", label:"Alterar senha",  state:altSenha, set:setAltSenha, icon:Lock },
-                                                ].map(({ key, label, state, set, icon }) => {
-                                                    const Icon = icon;
-                                                    return (
-                                                        <button key={key} type="button" role="checkbox" aria-checked={state}
-                                                                className="check-row"
-                                                                onClick={()=>{set(!state);setErrAlt(null);}}>
-                                                            <span className="check-box">
-                                                                {state && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1E0A42" strokeWidth="3.5"><polyline points="20 6 9 17 4 12"/></svg>}
-                                                            </span>
-                                                            <Icon size={14} style={{ flexShrink:0 }}/>
-                                                            {label}
-                                                        </button>
-                                                    );
-                                                })}
+                                        {altEmail && (
+                                            <div style={{ animation:"slideDown .22s ease both" }}>
+                                                <Field id="a-novo-email" label="Novo e-mail" icon={Mail}>
+                                                    <input id="a-novo-email" className="ieq-input" type="email" placeholder="novo@email.com"
+                                                           value={aEmailN} onChange={e=>{setAEmailN(e.target.value);if(errAlt)setErrAlt(null);}}
+                                                           autoComplete="email"/>
+                                                </Field>
                                             </div>
+                                        )}
 
-                                            {altEmail && (
-                                                <div style={{ animation:"slideDown .22s ease both" }}>
-                                                    <Field id="a-novo-email" label="Novo e-mail" icon={Mail}>
-                                                        <input id="a-novo-email" className="ieq-input" type="email" placeholder="novo@email.com"
-                                                               value={aEmailN} onChange={e=>{setAEmailN(e.target.value);if(errAlt)setErrAlt(null);}}
-                                                               autoComplete="email"/>
+                                        {altSenha && (
+                                            <div style={{ display:"flex", flexDirection:"column", gap:14, animation:"slideDown .22s ease both" }}>
+                                                <div>
+                                                    <Field id="a-nova" label="Nova senha" icon={Lock}>
+                                                        <input id="a-nova" className="ieq-input" type={showAN?"text":"password"} placeholder="Mínimo 6 caracteres"
+                                                               value={aNova} onChange={e=>{setANova(e.target.value);if(errAlt)setErrAlt(null);}}
+                                                               autoComplete="new-password"/>
+                                                        <EyeBtn show={showAN} onClick={()=>setShowAN(!showAN)}/>
                                                     </Field>
+                                                    <Forca senha={aNova}/>
                                                 </div>
-                                            )}
-
-                                            {altSenha && (
-                                                <div style={{ display:"flex", flexDirection:"column", gap:14, animation:"slideDown .22s ease both" }}>
-                                                    <div>
-                                                        <Field id="a-nova" label="Nova senha" icon={Lock}>
-                                                            <input id="a-nova" className="ieq-input" type={showAN?"text":"password"} placeholder="Mínimo 6 caracteres"
-                                                                   value={aNova} onChange={e=>{setANova(e.target.value);if(errAlt)setErrAlt(null);}}
-                                                                   autoComplete="new-password"/>
-                                                            <EyeBtn show={showAN} onClick={()=>setShowAN(!showAN)}/>
-                                                        </Field>
-                                                        <Forca senha={aNova}/>
-                                                    </div>
-                                                    <div>
-                                                        <Field id="a-conf" label="Confirmar nova senha" icon={Lock}>
-                                                            <input id="a-conf" className={`ieq-input${aConf.length>0&&aNova!==aConf?" error":""}`}
-                                                                   type={showAC?"text":"password"} placeholder="Repita a nova senha"
-                                                                   value={aConf} onChange={e=>{setAConf(e.target.value);if(errAlt)setErrAlt(null);}}
-                                                                   autoComplete="new-password"/>
-                                                            <EyeBtn show={showAC} onClick={()=>setShowAC(!showAC)}/>
-                                                        </Field>
-                                                        <Confere a={aNova} b={aConf}/>
-                                                    </div>
+                                                <div>
+                                                    <Field id="a-conf" label="Confirmar nova senha" icon={Lock}>
+                                                        <input id="a-conf" className={`ieq-input${aConf.length>0&&aNova!==aConf?" error":""}`}
+                                                               type={showAC?"text":"password"} placeholder="Repita a nova senha"
+                                                               value={aConf} onChange={e=>{setAConf(e.target.value);if(errAlt)setErrAlt(null);}}
+                                                               autoComplete="new-password"/>
+                                                        <EyeBtn show={showAC} onClick={()=>setShowAC(!showAC)}/>
+                                                    </Field>
+                                                    <Confere a={aNova} b={aConf}/>
                                                 </div>
-                                            )}
+                                            </div>
+                                        )}
 
-                                            <ErrBox e={errAlt}/>
+                                        <ErrBox e={errAlt}/>
 
-                                            <button type="submit" className="btn-primary" disabled={loadAlt||(!altEmail&&!altSenha)}>
-                                                {loadAlt
-                                                    ? <><Loader2 size={16} className="spin"/> Enviando...</>
-                                                    : <><CheckCircle2 size={15}/> Enviar solicitação</>}
-                                            </button>
-                                        </form>
-                                    )}
-
-                                    <div className="card-links">
-                                        <button type="button" className="link" onClick={()=>trocarAba("login")}>
-                                            <ArrowLeft size={14}/> Voltar ao login
+                                        <button type="submit" className="btn-primary" disabled={loadAlt||(!altEmail&&!altSenha)}>
+                                            {loadAlt
+                                                ? <><Loader2 size={17} className="spin"/> Enviando...</>
+                                                : <><CheckCircle2 size={16}/> Enviar solicitação</>}
                                         </button>
-                                    </div>
+                                    </form>
+                                )}
+
+                                <div className="form-foot">
+                                    <button type="button" className="btn-secondary" onClick={()=>trocarAba("login")}>
+                                        <ArrowLeft size={16}/> Voltar ao login
+                                    </button>
                                 </div>
-                            )}
-                        </section>
+                            </div>
+                        )}
                     </div>
-                </main>
+
+                    <p className="login-legal">
+                        Acesso restrito a líderes e equipe administrativa da IEQ Gestão.
+                    </p>
+                </section>
             </div>
         </>
     );

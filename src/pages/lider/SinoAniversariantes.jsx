@@ -2,12 +2,14 @@ import React, { useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import api from "../../services/api.js";
 import { Bell, Cake, CheckCircle2, X, Send } from "lucide-react";
-import { AURA, theme } from "./liderTheme";
+
+const GOLD = "var(--brand-gold, #C8A25A)";
+const GOLD_SOFT = "rgba(200,162,90,.14)";
 
 const CORES = [
-    { bg: "rgba(216,180,254,.18)", text: "#B3261E" },
-    { bg: "rgba(76,29,149,.14)",  text: "#4C1D95"  },
-    { bg: "rgba(168,85,247,.14)", text: "#A855F7"  },
+    { bg: GOLD_SOFT, text: "#8A6A2F" },
+    { bg: "rgba(21,21,23,.06)", text: "#151517" },
+    { bg: "rgba(200,162,90,.09)", text: "#C8A25A" },
 ];
 
 function initials(nome = "") {
@@ -131,9 +133,9 @@ export default function SinoAniversariantes({ isDark = false, celulaId = null })
                     onClick={handleOpen}
                     style={{
                         padding: "10px 14px",
-                        background: open || temHoje ? "rgba(168,85,247,.14)" : "transparent",
-                        border: `1px solid ${open || temHoje ? "rgba(168,85,247,.55)" : "rgba(168,85,247,.3)"}`,
-                        borderRadius: 8,
+                        background: open || temHoje ? "rgba(200,162,90,.14)" : "transparent",
+                        border: `1px solid ${open || temHoje ? "rgba(200,162,90,.55)" : "rgba(200,162,90,.3)"}`,
+                        borderRadius: 999,
                         cursor: "pointer",
                         display: "flex",
                         alignItems: "center",
@@ -141,11 +143,11 @@ export default function SinoAniversariantes({ isDark = false, celulaId = null })
                         position: "relative",
                     }}
                 >
-                    <Bell size={18} style={{ color: temHoje ? AURA.red : (isDark ? AURA.offWhite : AURA.dark) }} />
+                    <Bell size={18} style={{ color: temHoje ? GOLD : "var(--dl-text, currentColor)" }} />
                     {temHoje && (
                         <span style={{
                             position: "absolute", top: -6, right: -6,
-                            background: AURA.red, color: "#fff",
+                            background: GOLD, color: "#151517",
                             fontSize: 10, fontWeight: 700,
                             minWidth: 17, height: 17, borderRadius: "50%",
                             display: "flex", alignItems: "center", justifyContent: "center",
@@ -182,8 +184,8 @@ export default function SinoAniversariantes({ isDark = false, celulaId = null })
                             width: "100%",
                             maxHeight: "85dvh",
                             borderRadius: "20px 20px 0 0",
-                            background: isDark ? "#32116B" : "#fff",
-                            border: "1px solid rgba(168,85,247,.35)",
+                            background: isDark ? "#151517" : "#fff",
+                            border: "1px solid rgba(200,162,90,.35)",
                             borderBottom: "none",
                             boxShadow: "0 -8px 40px rgba(0,0,0,.3)",
                             zIndex: 99999,
@@ -197,12 +199,12 @@ export default function SinoAniversariantes({ isDark = false, celulaId = null })
                             left: panelPos.left,
                             transform: "translateX(-50%)",
                             width: "min(380px, calc(100vw - 32px))",
-                            background: isDark ? "#32116B" : "#fff",
-                            border: "1px solid rgba(168,85,247,.35)",
+                            background: isDark ? "#151517" : "#fff",
+                            border: "1px solid rgba(200,162,90,.35)",
                             borderRadius: 16,
                             boxShadow: isDark
                                 ? "0 20px 50px rgba(0,0,0,.8)"
-                                : "0 15px 40px rgba(168,85,247,.2)",
+                                : "0 15px 40px rgba(200,162,90,.2)",
                             zIndex: 99999,
                             overflow: "hidden",
                             maxHeight: "calc(100vh - 90px)",
@@ -213,7 +215,7 @@ export default function SinoAniversariantes({ isDark = false, celulaId = null })
                         {isMobile && (
                             <div style={{
                                 width: 36, height: 4, borderRadius: 2,
-                                background: "rgba(168,85,247,.3)",
+                                background: "rgba(200,162,90,.3)",
                                 margin: "10px auto 0", flexShrink: 0,
                             }} />
                         )}
@@ -238,17 +240,17 @@ function PainelConteudo({
             {/* Cabeçalho */}
             <div style={{
                 padding: "14px 18px",
-                background: "rgba(168,85,247,.08)",
-                borderBottom: "1px solid rgba(168,85,247,.22)",
+                background: "rgba(200,162,90,.08)",
+                borderBottom: "1px solid rgba(200,162,90,.22)",
                 display: "flex", alignItems: "center", justifyContent: "space-between",
                 flexShrink: 0,
             }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                    <Cake size={22} color={AURA.red} />
+                    <Cake size={22} color={GOLD} />
                     <div>
                         <p style={{
                             fontFamily: "'Inter', sans-serif", fontSize: 13,
-                            fontWeight: 700, margin: 0, color: AURA.red,
+                            fontWeight: 700, margin: 0, color: GOLD,
                         }}>
                             ANIVERSARIANTES
                         </p>
@@ -277,8 +279,8 @@ function PainelConteudo({
                         onClick={() => setTab(t)}
                         style={{
                             flex: 1, padding: "11px",
-                            background: tab === t ? AURA.red : "transparent",
-                            color: tab === t ? "#fff" : (isDark ? "#aaa" : "#666"),
+                            background: tab === t ? GOLD : "transparent",
+                            color: tab === t ? "#151517" : (isDark ? "#aaa" : "#666"),
                             fontWeight: 600, fontSize: 12.5,
                             border: "none", cursor: "pointer",
                             transition: "background .18s",
@@ -319,11 +321,11 @@ function PainelConteudo({
                                 background: marcado
                                     ? (isDark ? "rgba(255,255,255,.03)" : "rgba(0,0,0,.03)")
                                     : (tab === "hoje"
-                                        ? "rgba(168,85,247,.07)"
+                                        ? "rgba(200,162,90,.07)"
                                         : (isDark ? "rgba(255,255,255,.03)" : "rgba(0,0,0,.02)")),
                                 opacity: marcado ? 0.6 : 1,
                                 border: tab === "hoje" && !marcado
-                                    ? "1px solid rgba(168,85,247,.32)"
+                                    ? "1px solid rgba(200,162,90,.32)"
                                     : "1px solid transparent",
                                 transition: "opacity .25s",
                             }}
@@ -340,7 +342,7 @@ function PainelConteudo({
                             <div style={{ flex: 1, minWidth: 0 }}>
                                 <p style={{
                                     margin: 0, fontWeight: 600, fontSize: 14,
-                                    color: isDark ? AURA.offWhite : AURA.dark,
+                                    color: "var(--dl-text, currentColor)",
                                     overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                                 }}>
                                     {m.nome}
@@ -385,7 +387,7 @@ function PainelConteudo({
             <div style={{
                 padding: "9px", textAlign: "center",
                 fontSize: 10, color: isDark ? "rgba(255,255,255,.88)" : "#6B5A56",
-                borderTop: "1px solid rgba(168,85,247,.1)",
+                borderTop: "1px solid rgba(200,162,90,.1)",
                 flexShrink: 0,
             }}>
                 Lembrete de Aniversários – IEQ Pituaçu
