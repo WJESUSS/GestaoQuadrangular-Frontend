@@ -4,7 +4,7 @@ import {
   Sun, Moon, LogOut, ChevronRight, ClipboardList, Droplets,
   ArrowLeft,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import api from "../../services/api.js";
 import { getFotoUrl } from "../../utils/foto.js";
 
@@ -16,20 +16,21 @@ import SecretariaCelulas from "./SecretariaCelulas";
 import AprovacaoFichasMembro from "./AprovacaoFichasMembro";
 import FichasConvertido from "./FichasConvertido";
 import BoasVindas            from "../../components/BoasVindas.jsx";
-import { AURA, theme } from "../heroTheme";
+import { AURA } from "../heroTheme";
+import { PT as PORTAL, pastorTheme } from "../../theme/portalTheme";
 
 /* ─── Tokens ──────────────────────────────────────────────────────── */
 
 
 /* ─── Menu items ─────────────────────────────────────────────────── */
 const MENU_ITEMS = [
-  { icon: Users,           name: "Membros",      desc: "Gestão",        aba: "MEMBROS",            color: AURA.blue },
-  { icon: UserPlus,        name: "Visitantes",   desc: "Novas Vidas",   aba: "VISITANTES",         color: AURA.gold },
-  { icon: Home,            name: "Células",      desc: "Grupos",        aba: "CELULAS",            color: AURA.goldLight },
-  { icon: FileText,        name: "Fichas",       desc: "Encontro",      aba: "FICHAS",             color: AURA.yellow },
-  { icon: Building2,       name: "Secretaria",   desc: "Controle",      aba: "SECRETARIACELULAS",  color: AURA.blueDark },
-  { icon: ClipboardList,   name: "Aprov. Fichas",desc: "Membros",       aba: "APROVACAO_FICHAS",   color: AURA.gold, badgeKey: "APROVACAO_FICHAS" },
-  { icon: Droplets,        name: "Convertidos",  desc: "Novas Vidas",   aba: "FICHAS_CONVERTIDO",  color: AURA.goldLight, badgeKey: "FICHAS_CONVERTIDO" },
+  { icon: Users,           name: "Membros",      desc: "Gestão",        aba: "MEMBROS",            color: PORTAL.gold },
+  { icon: UserPlus,        name: "Visitantes",   desc: "Novas Vidas",   aba: "VISITANTES",         color: PORTAL.goldStrong },
+  { icon: Home,            name: "Células",      desc: "Grupos",        aba: "CELULAS",            color: PORTAL.gold },
+  { icon: FileText,        name: "Fichas",       desc: "Encontro",      aba: "FICHAS",             color: PORTAL.goldStrong },
+  { icon: Building2,       name: "Secretaria",   desc: "Controle",      aba: "SECRETARIACELULAS",  color: PORTAL.goldInk },
+  { icon: ClipboardList,   name: "Aprov. Fichas",desc: "Membros",       aba: "APROVACAO_FICHAS",   color: PORTAL.gold, badgeKey: "APROVACAO_FICHAS" },
+  { icon: Droplets,        name: "Convertidos",  desc: "Novas Vidas",   aba: "FICHAS_CONVERTIDO",  color: PORTAL.goldStrong, badgeKey: "FICHAS_CONVERTIDO" },
 ];
 
 const PAGE_TITLES = {
@@ -46,7 +47,7 @@ const PAGE_TITLES = {
 function GlobalStyles({ t, isDark }) {
   return (
       <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600&display=swap');
 
       *, *::before, *::after { box-sizing: border-box; }
 
@@ -87,19 +88,19 @@ function GlobalStyles({ t, isDark }) {
       .sec-header {
         position: sticky; top: 0; z-index: 50;
         background: ${t.headerBg};
-        border-bottom: 1px solid ${isDark ? "rgba(201,169,110,.12)" : "rgba(201,169,110,.18)"};
+        border-bottom: 1px solid ${isDark ? "rgba(200,162,90,.12)" : "rgba(200,162,90,.18)"};
         backdrop-filter: blur(32px) saturate(1.4);
         -webkit-backdrop-filter: blur(32px) saturate(1.4);
         display: flex; align-items: center; justify-content: space-between;
         padding: 0 16px; height: 60px; gap: 10px;
         transition: background .4s, border-color .3s;
-        box-shadow: 0 1px 0 ${isDark ? "rgba(201,169,110,.06)" : "rgba(201,169,110,.08)"};
+        box-shadow: 0 1px 0 ${isDark ? "rgba(200,162,90,.06)" : "rgba(200,162,90,.08)"};
       }
       @media(min-width:480px) { .sec-header { padding: 0 20px; height: 64px; } }
 
       .sec-header-line {
         height: 2px; position: sticky; top: 60px; z-index: 49;
-        background: linear-gradient(90deg, ${AURA.redDark}, ${AURA.red}, ${AURA.yellow}, ${AURA.blue}, transparent);
+        background: linear-gradient(90deg, ${PORTAL.goldInk}, ${PORTAL.gold}, ${PORTAL.goldStrong}, transparent);
         flex-shrink: 0; opacity: .85;
       }
       @media(min-width:480px) { .sec-header-line { top: 64px; } }
@@ -111,18 +112,18 @@ function GlobalStyles({ t, isDark }) {
       .sec-avatar-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
       .sec-ring {
         position: absolute; border-radius: 50%;
-        border: 1px solid rgba(201,169,110,.18);
+        border: 1px solid rgba(200,162,90,.18);
         top: 50%; left: 50%; transform: translate(-50%,-50%);
       }
       .sec-avatar {
         width: 38px; height: 38px; border-radius: 50%;
-        border: 1.5px solid rgba(201,169,110,.30);
+        border: 1.5px solid rgba(200,162,90,.30);
         background: ${isDark ? "rgba(14,14,22,.98)" : "#fff"};
         display: flex; align-items: center; justify-content: center; overflow: hidden;
         position: relative; z-index: 1;
-        font-family: 'Playfair Display', serif; font-weight: 600; font-size: 15px; color: ${t.gold};
+        font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 15px; color: ${t.gold};
         flex-shrink: 0;
-        box-shadow: 0 2px 10px ${isDark ? "rgba(201,169,110,.12)" : "rgba(201,169,110,.15)"};
+        box-shadow: 0 2px 10px ${isDark ? "rgba(200,162,90,.12)" : "rgba(200,162,90,.15)"};
       }
       .sec-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
       @media(min-width:480px) { .sec-avatar { width: 44px; height: 44px; font-size: 16px; } }
@@ -130,13 +131,13 @@ function GlobalStyles({ t, isDark }) {
       .sec-title-block { min-width: 0; overflow: hidden; }
       .sec-eyebrow {
         font-size: 8px; font-weight: 500; letter-spacing: .2em;
-        text-transform: uppercase; color: ${isDark ? "rgba(201,169,110,.55)" : "#8B7A50"};
+        text-transform: uppercase; color: ${isDark ? "rgba(200,162,90,.55)" : "#8B7A50"};
         margin: 0 0 1px;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
       @media(min-width:480px) { .sec-eyebrow { font-size: 9px; margin-bottom: 2px; } }
       .sec-title {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', Georgia, serif;
         font-size: clamp(14px, 3.5vw, 20px);
         font-weight: 500; color: ${t.text}; margin: 0; line-height: 1.2;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -154,8 +155,8 @@ function GlobalStyles({ t, isDark }) {
       .sec-breadcrumb-seg.active { color: ${t.textSec}; font-weight: 500; flex-shrink: 0; }
 
       .sec-btn-ico {
-        background: ${isDark ? "rgba(255,255,255,.03)" : "rgba(201,169,110,.05)"};
-        border: 1px solid ${isDark ? "rgba(201,169,110,.08)" : "rgba(201,169,110,.14)"};
+        background: ${isDark ? "rgba(255,255,255,.03)" : "rgba(200,162,90,.05)"};
+        border: 1px solid ${isDark ? "rgba(200,162,90,.08)" : "rgba(200,162,90,.14)"};
         border-radius: 10px; width: 34px; height: 34px;
         cursor: pointer; display: flex; align-items: center; justify-content: center;
         color: ${t.textMuted}; transition: all .25s; flex-shrink: 0; position: relative;
@@ -166,7 +167,7 @@ function GlobalStyles({ t, isDark }) {
 
       .sec-btn-back {
         background: ${isDark ? "rgba(255,255,255,.03)" : "rgba(30,63,102,.05)"};
-        border: 1px solid ${isDark ? "rgba(201,169,110,.08)" : "rgba(201,169,110,.14)"};
+        border: 1px solid ${isDark ? "rgba(200,162,90,.08)" : "rgba(200,162,90,.14)"};
         border-radius: 10px; width: 34px; height: 34px;
         cursor: pointer; display: flex; align-items: center; justify-content: center;
         color: ${t.textMuted}; transition: all .25s; flex-shrink: 0;
@@ -178,14 +179,14 @@ function GlobalStyles({ t, isDark }) {
       .sec-btn-exit {
         display: flex; align-items: center; gap: 6px;
         padding: 0 12px; height: 34px; border-radius: 100px; border: none; cursor: pointer;
-        background: linear-gradient(135deg, ${AURA.redDark}, ${AURA.red});
-        color: #fff; font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldStrong});
+        color: #0A0A0F; font-family: 'Inter', sans-serif;
         font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
         transition: all .3s cubic-bezier(.4,0,.2,1);
-        box-shadow: 0 4px 16px rgba(200,16,46,.22), 0 1px 3px rgba(200,16,46,.15);
+        box-shadow: 0 4px 16px rgba(200,162,90,.22), 0 1px 3px rgba(200,162,90,.15);
         white-space: nowrap; flex-shrink: 0;
       }
-      .sec-btn-exit:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(200,16,46,.30), 0 2px 4px rgba(200,16,46,.18); }
+      .sec-btn-exit:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(200,162,90,.30), 0 2px 4px rgba(200,162,90,.18); }
       @media(min-width:480px) { .sec-btn-exit { padding: 0 14px; height: 38px; } }
       .sec-btn-exit-label { display: none; }
       @media(min-width:400px) { .sec-btn-exit-label { display: inline; } }
@@ -203,7 +204,7 @@ function GlobalStyles({ t, isDark }) {
       .sec-menu-card {
         position: relative;
         background: ${t.bgEl};
-        border: 1px solid ${isDark ? "rgba(201,169,110,.08)" : "rgba(201,169,110,.14)"};
+        border: 1px solid ${isDark ? "rgba(200,162,90,.08)" : "rgba(200,162,90,.14)"};
         border-radius: 18px;
         padding: 16px 12px;
         cursor: pointer;
@@ -227,14 +228,14 @@ function GlobalStyles({ t, isDark }) {
       .sec-menu-card::after {
         content: "";
         position: absolute; top: 0; left: 0; right: 0; height: 1px;
-        background: linear-gradient(90deg, transparent, ${isDark ? "rgba(201,169,110,.12)" : "rgba(201,169,110,.18)"}, transparent);
+        background: linear-gradient(90deg, transparent, ${isDark ? "rgba(200,162,90,.12)" : "rgba(200,162,90,.18)"}, transparent);
         opacity: 0; transition: opacity .35s;
       }
       .sec-menu-card:hover {
         transform: translateY(-4px);
-        border-color: rgba(201,169,110,.28);
+        border-color: rgba(200,162,90,.28);
         box-shadow:
-          0 8px 32px ${isDark ? "rgba(201,169,110,.08)" : "rgba(201,169,110,.12)"},
+          0 8px 32px ${isDark ? "rgba(200,162,90,.08)" : "rgba(200,162,90,.12)"},
           0 2px 8px ${isDark ? "rgba(0,0,0,.3)" : "rgba(0,0,0,.08)"};
       }
       .sec-menu-card:hover::before { opacity: .07; }
@@ -288,7 +289,7 @@ function GlobalStyles({ t, isDark }) {
         text-transform: uppercase;
         color: ${isDark ? "rgba(245,240,232,.10)" : "rgba(26,16,8,.12)"};
         padding: 16px 0 8px;
-        border-top: 1px solid ${isDark ? "rgba(201,169,110,.06)" : "rgba(201,169,110,.10)"};
+        border-top: 1px solid ${isDark ? "rgba(200,162,90,.06)" : "rgba(200,162,90,.10)"};
       }
     `}</style>
   );
@@ -316,7 +317,7 @@ export default function SecretariaPage() {
   const [pendentesConvertidosCount, setPendentesConvertidosCount] = useState(0);
   const [showBoasVindas, setShowBoasVindas] = useState(false);
 
-  const t = theme(isDark);
+  const t = pastorTheme(isDark);
 
   const carregarPendentes = useCallback(async () => {
     try {
@@ -427,7 +428,7 @@ export default function SecretariaPage() {
           <div className="sec-hdr-right">
             <button className="sec-btn-ico" onClick={() => setIsDark(d => !d)} aria-label="Tema">
               <AnimatePresence mode="wait" initial={false}>
-                <motion.span
+                <Motion.span
                     key={isDark ? "sun" : "moon"}
                     initial={{ opacity: 0, rotate: -90, scale: .5 }}
                     animate={{ opacity: 1, rotate: 0,   scale: 1   }}
@@ -436,7 +437,7 @@ export default function SecretariaPage() {
                     style={{ display: "inline-flex", position: "absolute" }}
                 >
                   {isDark ? <Sun size={15} /> : <Moon size={15} />}
-                </motion.span>
+                </Motion.span>
               </AnimatePresence>
             </button>
 
@@ -458,7 +459,7 @@ export default function SecretariaPage() {
             <AnimatePresence mode="sync">
               {moduloAtivo === "home" ? (
 
-                  <motion.div
+                  <Motion.div
                       key="home"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1, transition: { duration: .3 } }}
@@ -467,7 +468,7 @@ export default function SecretariaPage() {
                   >
                     <div className="sec-menu-grid">
                       {MENU_ITEMS.map(({ icon: Icon, name, desc, aba, color, badgeKey }) => (
-                          <motion.div
+                          <Motion.div
                               key={aba}
                               className="sec-menu-card"
                               whileHover={{ y: -5 }}
@@ -476,7 +477,7 @@ export default function SecretariaPage() {
                           >
                             <style>{`.sec-menu-card:hover::before{ background: linear-gradient(135deg,${color}66,${color}); }`}</style>
                             <div className="sec-menu-icon" style={{ background: `${color}18`, color }}>
-                              <Icon size={20} />
+                              {React.createElement(Icon, { size: 20 })}
                             </div>
                             <div>
                               <p className="sec-menu-name">{name}</p>
@@ -485,14 +486,14 @@ export default function SecretariaPage() {
                             {badgeKey && badges[badgeKey] > 0 && (
                                 <span className="sec-menu-badge">{badges[badgeKey]}</span>
                             )}
-                          </motion.div>
+                          </Motion.div>
                       ))}
                     </div>
-                  </motion.div>
+                  </Motion.div>
 
               ) : (
 
-                  <motion.div
+                  <Motion.div
                       key={moduloAtivo}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1, transition: { duration: .3 } }}
@@ -505,7 +506,7 @@ export default function SecretariaPage() {
                     {moduloAtivo === "SECRETARIACELULAS"  && <SecretariaCelulas isDark={isDark} />}
                     {moduloAtivo === "APROVACAO_FICHAS"   && <AprovacaoFichasMembro isDark={isDark} />}
                     {moduloAtivo === "FICHAS_CONVERTIDO"  && <FichasConvertido isDark={isDark} />}
-                  </motion.div>
+                  </Motion.div>
 
               )}
             </AnimatePresence>
@@ -519,7 +520,7 @@ export default function SecretariaPage() {
         {/* ─── Modal Confirmação de Saída ──────────────────────────────── */}
         <AnimatePresence>
           {showExitConfirm && (
-              <motion.div
+              <Motion.div
                   style={{
                     position: "fixed", inset: 0, zIndex: 999,
                     display: "flex", alignItems: "center", justifyContent: "center",
@@ -529,7 +530,7 @@ export default function SecretariaPage() {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
               >
-                <motion.div
+                <Motion.div
                     style={{
                       position: "absolute", inset: 0,
                       background: isDark ? "rgba(10,10,15,.88)" : "rgba(247,243,238,.88)",
@@ -538,7 +539,7 @@ export default function SecretariaPage() {
                     }}
                     onClick={() => setShowExitConfirm(false)}
                 />
-                <motion.div
+                <Motion.div
                     initial={{ scale: .88, opacity: 0, y: 20 }}
                     animate={{ scale: 1, opacity: 1, y: 0 }}
                     exit={{ scale: .92, opacity: 0, y: 10 }}
@@ -556,15 +557,15 @@ export default function SecretariaPage() {
                 >
                   <div style={{
                     width: 64, height: 64, borderRadius: "50%", margin: "0 auto 20px",
-                    background: "linear-gradient(135deg, rgba(155,11,30,.15), rgba(200,16,46,.08))",
-                    border: "1.5px solid rgba(200,16,46,.25)",
+                    background: "linear-gradient(135deg, rgba(200,162,90,.15), rgba(230,197,131,.08))",
+                    border: "1.5px solid rgba(200,162,90,.25)",
                     display: "flex", alignItems: "center", justifyContent: "center",
-                    color: AURA.red,
+                    color: PORTAL.gold,
                   }}>
                     <LogOut size={26} />
                   </div>
                   <h3 style={{
-                    fontFamily: "'Playfair Display',serif",
+                    fontFamily: "'Fraunces',Georgia,serif",
                     fontSize: 20, fontWeight: 500, color: t.text,
                     margin: "0 0 10px", letterSpacing: ".02em",
                   }}>
@@ -602,19 +603,19 @@ export default function SecretariaPage() {
                         style={{
                           flex: 1, padding: "13px", borderRadius: 100,
                           border: "none", cursor: "pointer",
-                          background: `linear-gradient(135deg, ${AURA.redDark}, ${AURA.red})`,
-                          color: "#fff",
+                          background: `linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldStrong})`,
+                          color: "#0A0A0F",
                           fontFamily: "'Inter',sans-serif", fontSize: 10, fontWeight: 600,
                           letterSpacing: ".14em", textTransform: "uppercase",
-                          boxShadow: "0 8px 24px rgba(200,16,46,.3)",
+                          boxShadow: "0 8px 24px rgba(200,162,90,.3)",
                           transition: "all .25s",
                         }}
                     >
                       Sair
                     </button>
                   </div>
-                </motion.div>
-              </motion.div>
+                </Motion.div>
+              </Motion.div>
           )}
         </AnimatePresence>
       </div>

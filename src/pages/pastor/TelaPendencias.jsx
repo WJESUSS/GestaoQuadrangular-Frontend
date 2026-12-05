@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import api from "../../services/api.js";
 import {
     AlertTriangle, CheckCircle2, RefreshCw,
@@ -7,7 +7,8 @@ import {
     CalendarDays, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import TelaCarregando from "../../components/TelaCarregando.jsx";
-import { AURA, theme } from "../heroTheme";
+import { AURA } from "../heroTheme";
+import { PT as PORTAL, pastorTheme } from "../../theme/portalTheme";
 
 const POLLING_INTERVAL = 60;
 
@@ -35,7 +36,7 @@ const labelSemana = (inicioDate) => {
 export default function TelaPendencias({ isDark = false }) {
     const hoje        = new Date();
     const semanaAtual = inicioSemana(hoje);
-    const t           = theme(isDark);
+    const t           = pastorTheme(isDark);
 
     const [semanaRef,   setSemanaRef]   = useState(semanaAtual);
     const [celulas,     setCelulas]     = useState([]);
@@ -181,7 +182,7 @@ export default function TelaPendencias({ isDark = false }) {
     const ringOffset = ((POLLING_INTERVAL - countdown) / POLLING_INTERVAL) * 57;
 
     const globalStyles = `
-    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
 
     @keyframes pend-spin { to { transform: rotate(360deg); } }
     @keyframes pend-live { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.35;transform:scale(.7);} }
@@ -193,7 +194,7 @@ export default function TelaPendencias({ isDark = false }) {
       letter-spacing:.2em; text-transform:uppercase; color:${t.gold}; margin:0 0 5px;
     }
     .pend-title {
-      font-family:'Playfair Display',serif; font-size:clamp(19px,3vw,25px);
+      font-family:'Fraunces',serif; font-size:clamp(19px,3vw,25px);
       font-weight:500; color:${t.text}; margin:0; line-height:1.15; letter-spacing:.01em;
     }
     .pend-sub {
@@ -218,7 +219,7 @@ export default function TelaPendencias({ isDark = false }) {
     }
     .pend-card::before {
       content:''; position:absolute; top:0; left:0; right:0; height:1px;
-      background:linear-gradient(90deg, transparent, ${isDark ? "rgba(217,174,94,.28)" : "rgba(184,137,46,.28)"}, transparent);
+      background:linear-gradient(90deg, transparent, ${isDark ? "rgba(230,197,131,.28)" : "rgba(138,106,47,.28)"}, transparent);
     }
 
     .pend-kpi {
@@ -238,7 +239,7 @@ export default function TelaPendencias({ isDark = false }) {
       display:flex; align-items:center; justify-content:center;
     }
     .pend-kpi-value {
-      font-family:'Playfair Display',serif; font-size:28px; font-weight:600;
+      font-family:'Fraunces',serif; font-size:28px; font-weight:600;
       color:${t.text}; line-height:1; margin:0;
     }
     .pend-kpi-label {
@@ -263,7 +264,7 @@ export default function TelaPendencias({ isDark = false }) {
     .pend-week-btn:disabled:hover { background:transparent; color:${t.textMuted}; }
     .pend-week-label {
       display:flex; align-items:center; gap:7px;
-      font-family:'Playfair Display',serif; font-size:12.5px; font-weight:500;
+      font-family:'Fraunces',serif; font-size:12.5px; font-weight:500;
       letter-spacing:.02em; color:${t.text}; background:none; border:none;
       cursor:pointer; padding:6px 12px; border-radius:100px; transition:background .2s;
       min-width:130px; justify-content:center;
@@ -275,7 +276,7 @@ export default function TelaPendencias({ isDark = false }) {
       cursor:pointer; padding:8px 14px; color:${t.gold};
       border:1px solid ${t.borderHov}; background:${t.hoverBg}; transition:all .2s;
     }
-    .pend-today-btn:hover { background:${isDark ? "rgba(217,174,94,.22)" : "rgba(184,137,46,.2)"}; }
+    .pend-today-btn:hover { background:${isDark ? "rgba(230,197,131,.22)" : "rgba(138,106,47,.2)"}; }
 
     .pend-date-popup {
       position:fixed; z-index:9999; min-width:250px;
@@ -308,11 +309,12 @@ export default function TelaPendencias({ isDark = false }) {
     .pend-chip:hover { color:${t.text}; border-color:${t.borderHov}; background:${t.hoverBg}; }
     .pend-chip:focus-visible { outline:2px solid ${t.gold}; outline-offset:2px; }
     .pend-chip.active {
-      color:#fff; border-color:transparent;
-      background:linear-gradient(135deg, ${AURA.blueDark}, ${AURA.blue});
-      box-shadow:0 4px 14px rgba(15,42,74,.25);
+      color:${PORTAL.black}; border-color:transparent;
+      background:linear-gradient(135deg, ${PORTAL.goldInk}, ${PORTAL.gold});
+      box-shadow:0 4px 14px rgba(138,106,47,.25);
     }
     .pend-chip.active.green {
+      color:#fff;
       background:linear-gradient(135deg, ${AURA.greenDark}, ${AURA.green});
       box-shadow:0 4px 14px rgba(30,122,70,.25);
     }
@@ -341,7 +343,7 @@ export default function TelaPendencias({ isDark = false }) {
     .pend-ring { position:relative; width:24px; height:24px; flex-shrink:0; }
     .pend-ring svg { transform:rotate(-90deg); }
     .pend-ring circle { fill:none; stroke-width:2.5; }
-    .pend-ring .track { stroke:${isDark ? "rgba(255,255,255,.12)" : "rgba(15,42,74,.1)"}; }
+    .pend-ring .track { stroke:${isDark ? "rgba(255,255,255,.12)" : "rgba(138,106,47,.1)"}; }
     .pend-ring .fill  { stroke:${t.gold}; stroke-dasharray:57; transition:stroke-dashoffset .9s linear; }
     .pend-ring-num {
       position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
@@ -353,7 +355,7 @@ export default function TelaPendencias({ isDark = false }) {
       flex-wrap:wrap; gap:12px; padding:18px 22px;
       border-bottom:1px solid ${t.border};
     }
-    .pend-list-title { font-family:'Playfair Display',serif; font-size:16px; font-weight:500; color:${t.text}; margin:0; }
+    .pend-list-title { font-family:'Fraunces',serif; font-size:16px; font-weight:500; color:${t.text}; margin:0; }
     .pend-list-sub { font-family:'Inter',sans-serif; font-size:11.5px; font-weight:300; color:${t.textMuted}; margin:3px 0 0; }
 
     .pend-row {
@@ -367,10 +369,10 @@ export default function TelaPendencias({ isDark = false }) {
     .pend-avatar {
       width:44px; height:44px; border-radius:13px; flex-shrink:0;
       display:flex; align-items:center; justify-content:center;
-      font-family:'Playfair Display',serif; font-weight:600; font-size:16px; color:#fff;
+      font-family:'Fraunces',serif; font-weight:600; font-size:16px; color:#fff;
     }
     .pend-name {
-      font-family:'Playfair Display',serif; font-size:14px; font-weight:500;
+      font-family:'Fraunces',serif; font-size:14px; font-weight:500;
       color:${t.text}; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
     }
     .pend-meta {
@@ -390,7 +392,7 @@ export default function TelaPendencias({ isDark = false }) {
 
     .pend-empty { padding:56px 24px; text-align:center; }
     .pend-empty-title {
-      font-family:'Playfair Display',serif; font-size:16px; font-weight:500;
+      font-family:'Fraunces',serif; font-size:16px; font-weight:500;
       color:${t.text}; margin:0 0 4px;
     }
     .pend-empty-sub { font-family:'Inter',sans-serif; font-size:12.5px; font-weight:300; color:${t.textMuted}; margin:0; }
@@ -407,8 +409,8 @@ export default function TelaPendencias({ isDark = false }) {
 
     const KPIS = [
         { label: "Ambas pendentes", value: totalAmbas,       color: AURA.red,   icon: <AlertTriangle size={19} /> },
-        { label: "Sem relatório",   value: totalRelatorio,   color: AURA.gold,  icon: <FileText size={19} />      },
-        { label: "Sem discipulado", value: totalDiscipulado, color: AURA.blue,  icon: <BookOpen size={19} />      },
+        { label: "Sem relatório",   value: totalRelatorio,   color: PORTAL.gold,  icon: <FileText size={19} />      },
+        { label: "Sem discipulado", value: totalDiscipulado, color: PORTAL.gold,  icon: <BookOpen size={19} />      },
         { label: "Em dia",          value: totalEmDia,       color: AURA.green, icon: <CheckCircle2 size={19} />  },
     ];
 
@@ -425,7 +427,7 @@ export default function TelaPendencias({ isDark = false }) {
         <div className="pend-shell">
             <style>{globalStyles}</style>
 
-            <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
+            <Motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
                         className="pend-head-top"
                         style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
                 <div>
@@ -468,7 +470,7 @@ export default function TelaPendencias({ isDark = false }) {
                         Atualizar
                     </button>
                 </div>
-            </motion.div>
+            </Motion.div>
 
             {ultimaAttLabel && !loading && (
                 <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, fontWeight: 300, color: t.textMuted, margin: "-8px 0 0" }}>
@@ -476,7 +478,7 @@ export default function TelaPendencias({ isDark = false }) {
                 </p>
             )}
 
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .04 }}
+            <Motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .04 }}
                         style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", position: "relative", zIndex: 10 }}>
                 <div className="pend-week">
                     <button className="pend-week-btn" onClick={() => navSemana(-1)} title="Semana anterior">
@@ -489,7 +491,7 @@ export default function TelaPendencias({ isDark = false }) {
                         </button>
                         <AnimatePresence>
                             {showPicker && (
-                                <motion.div className="pend-date-popup"
+                                <Motion.div className="pend-date-popup"
                                             style={{ top: pickerPos.top, left: pickerPos.left, transform: "translateX(-50%)" }}
                                             initial={{ opacity: 0, y: -6, scale: .97 }}
                                             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -498,7 +500,7 @@ export default function TelaPendencias({ isDark = false }) {
                                     <label>Escolha qualquer dia da semana</label>
                                     <input type="date" max={toISO(hoje)} defaultValue={toISO(semanaRef)} onChange={onPickDate} />
                                     <p className="pend-date-hint">A semana vai de domingo a sábado.</p>
-                                </motion.div>
+                                </Motion.div>
                             )}
                         </AnimatePresence>
                     </div>
@@ -509,24 +511,24 @@ export default function TelaPendencias({ isDark = false }) {
 
                 <AnimatePresence>
                     {!ehSemanaAtual && (
-                        <motion.button className="pend-today-btn"
+                        <Motion.button className="pend-today-btn"
                                        initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }}
                                        onClick={() => setSemanaRef(semanaAtual)}>
                             Semana atual
-                        </motion.button>
+                        </Motion.button>
                     )}
                 </AnimatePresence>
                 {!ehSemanaAtual && (
                     <span style={{
                         fontFamily: "'Inter',sans-serif", fontSize: 9, fontWeight: 600,
                         letterSpacing: ".1em", textTransform: "uppercase",
-                        color: AURA.gold, background: t.hoverBg,
+                        color: PORTAL.gold, background: t.hoverBg,
                         border: `1px solid ${t.borderHov}`, borderRadius: 100, padding: "6px 12px",
                     }}>Semana anterior</span>
                 )}
-            </motion.div>
+            </Motion.div>
 
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .08 }}
+            <Motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .08 }}
                         style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 12 }}>
                 {KPIS.map(({ label, value, color, icon }) => (
                     <div key={label} className="pend-kpi" style={{ "--kpi-color": color }}>
@@ -539,9 +541,9 @@ export default function TelaPendencias({ isDark = false }) {
                         </div>
                     </div>
                 ))}
-            </motion.div>
+            </Motion.div>
 
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .12 }}
+            <Motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .12 }}
                         className="pend-filters">
                 {FILTROS.map(({ key, label }) => {
                     const ativo   = filtro === key;
@@ -554,15 +556,15 @@ export default function TelaPendencias({ isDark = false }) {
                         </button>
                     );
                 })}
-            </motion.div>
+            </Motion.div>
 
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .16 }}>
+            <Motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .16 }}>
                 <div className="pend-card">
                     <div className="pend-list-head">
                         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                             <div style={{
                                 width: 38, height: 38, borderRadius: 11, flexShrink: 0,
-                                background: `linear-gradient(135deg, ${AURA.blueDark}, ${AURA.blue})`,
+                                background: `linear-gradient(135deg, ${PORTAL.goldInk}, ${PORTAL.gold})`,
                                 display: "flex", alignItems: "center", justifyContent: "center", color: "#fff",
                             }}>
                                 <ClipboardList size={17} />
@@ -578,7 +580,7 @@ export default function TelaPendencias({ isDark = false }) {
                             <span className="pend-badge" style={{ color: AURA.red, borderColor: `${AURA.red}35`, background: `${AURA.red}0f` }}>
                                 <FileText size={10} /> Relatório
                             </span>
-                            <span className="pend-badge" style={{ color: AURA.blue, borderColor: `${AURA.blue}35`, background: `${AURA.blue}0f` }}>
+                            <span className="pend-badge" style={{ color: PORTAL.gold, borderColor: `${PORTAL.gold}35`, background: `${PORTAL.gold}0f` }}>
                                 <BookOpen size={10} /> Discipulado
                             </span>
                         </div>
@@ -592,11 +594,11 @@ export default function TelaPendencias({ isDark = false }) {
                             <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fontWeight: 500, letterSpacing: ".06em", color: AURA.red, margin: 0 }}>{erro}</p>
                         </div>
                     ) : celulasFiltradas.length === 0 ? (
-                        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="pend-empty">
+                        <Motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="pend-empty">
                             <CheckCircle2 size={38} style={{ color: AURA.green, margin: "0 auto 14px" }} />
                             <p className="pend-empty-title">Nenhuma célula encontrada</p>
                             <p className="pend-empty-sub">Não há resultados para o filtro selecionado nesta semana.</p>
-                        </motion.div>
+                        </Motion.div>
                     ) : (
                         <AnimatePresence>
                             {celulasFiltradas.map((p, i) => {
@@ -608,11 +610,11 @@ export default function TelaPendencias({ isDark = false }) {
                                     : ambas
                                         ? `linear-gradient(135deg, ${AURA.redDark}, ${AURA.red})`
                                         : p.relatorioPendente
-                                            ? `linear-gradient(135deg, ${AURA.goldDim}, ${AURA.gold})`
-                                            : `linear-gradient(135deg, ${AURA.blueDark}, ${AURA.blue})`;
+                                            ? `linear-gradient(135deg, ${PORTAL.goldInk}, ${PORTAL.gold})`
+                                            : `linear-gradient(135deg, ${PORTAL.goldInk}, ${PORTAL.gold})`;
 
                                 return (
-                                    <motion.div key={p.idCelula}
+                                    <Motion.div key={p.idCelula}
                                                 initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
                                                 transition={{ delay: i * 0.035 }}
                                                 className="pend-row">
@@ -640,7 +642,7 @@ export default function TelaPendencias({ isDark = false }) {
                                                 </span>
                                             )}
                                             {p.discipuladoPendente ? (
-                                                <span className="pend-badge" style={{ color: AURA.blue, borderColor: `${AURA.blue}35`, background: `${AURA.blue}0f` }}>
+                                                <span className="pend-badge" style={{ color: PORTAL.gold, borderColor: `${PORTAL.gold}35`, background: `${PORTAL.gold}0f` }}>
                                                     <BookOpen size={10} /> Discipulado pendente
                                                 </span>
                                             ) : (
@@ -649,13 +651,13 @@ export default function TelaPendencias({ isDark = false }) {
                                                 </span>
                                             )}
                                         </div>
-                                    </motion.div>
+                                    </Motion.div>
                                 );
                             })}
                         </AnimatePresence>
                     )}
                 </div>
-            </motion.div>
+            </Motion.div>
         </div>
     );
 }

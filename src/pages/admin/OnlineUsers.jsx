@@ -2,12 +2,13 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../services/api.js";
 import { getFotoUrl } from "../../utils/foto.js";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import {
   Wifi, WifiOff, Sun, Moon, LogOut, ArrowLeft,
   Users, Loader2, RefreshCcw, Clock,
 } from "lucide-react";
-import { AURA, theme } from "../heroTheme";
+import { AURA } from "../heroTheme";
+import { ADM, adminTheme } from "./adminTheme";
 
 
 
@@ -25,12 +26,12 @@ function perfilLabel(perfil) {
 
 function perfilCor(perfil) {
   const map = {
-    ADMIN: AURA.red,
-    PASTOR: AURA.blue,
-    SECRETARIO: "#1E4571",
+    ADMIN: AURA.gold,
+    PASTOR: ADM.goldStrong,
+    SECRETARIO: ADM.gold,
     LIDER_CELULA: AURA.green,
-    TESOUREIRO: AURA.gold,
-    DIACONO: "#B8892E",
+    TESOUREIRO: ADM.gold,
+    DIACONO: ADM.goldInk,
   };
   return map[perfil] || AURA.gold;
 }
@@ -61,7 +62,7 @@ export default function OnlineUsers() {
   const [erro, setErro] = useState("");
   const intervalRef = useRef(null);
 
-  const t = theme(isDark);
+  const t = adminTheme(isDark);
 
   const buscarOnline = useCallback(async () => {
     try {
@@ -89,32 +90,32 @@ export default function OnlineUsers() {
   return (
       <div style={{ minHeight: "100vh", background: t.bg, fontFamily: "'Inter',sans-serif", color: t.text }}>
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@300;400;500;600;700&display=swap');
           .ou-card { background:${t.bgEl}; border:1px solid ${t.border}; border-radius:18px; overflow:hidden; }
           .ou-header { padding:20px 22px; border-bottom:1px solid ${t.border}; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
-          .ou-title { font-family:'Playfair Display',serif; font-size:18px; font-weight:500; color:${t.text}; margin:0; }
+          .ou-title { font-family:'Fraunces',Georgia,serif; font-size:18px; font-weight:600; color:${t.text}; margin:0; }
           .ou-sub { font-size:11px; color:${t.textMuted}; margin:2px 0 0; }
           .ou-kpi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:20px 22px; }
           @media(max-width:480px){ .ou-kpi-grid{ grid-template-columns:1fr; gap:8px; margin:14px; } }
           .ou-kpi { background:${t.bgEl}; border:1px solid ${t.border}; border-radius:14px; padding:16px; display:flex; align-items:center; gap:14px; }
           .ou-kpi-icon { width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-          .ou-kpi-num { font-family:'Playfair Display',serif; font-size:24px; font-weight:600; color:${t.text}; margin:0; }
+          .ou-kpi-num { font-family:'Fraunces',Georgia,serif; font-size:24px; font-weight:600; color:${t.text}; margin:0; }
           .ou-kpi-lbl { font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:${t.textMuted}; margin:2px 0 0; }
           .ou-list { padding:12px 22px 22px; display:flex; flex-direction:column; gap:8px; }
           @media(max-width:480px){ .ou-list{ padding:12px 14px 18px; } }
           .ou-row { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:13px; background:${isDark ? "rgba(255,255,255,.03)" : "rgba(0,0,0,.03)"}; border:1px solid ${t.border}; transition:border-color .2s; }
-          .ou-row:hover { border-color:${AURA.gold}; }
+          .ou-row:hover { border-color:${ADM.gold}; }
           .ou-avatar { width:38px; height:38px; border-radius:10px; flex-shrink:0; overflow:hidden; background:linear-gradient(135deg,rgba(201,169,110,.18),rgba(201,169,110,.06)); border:1px solid rgba(201,169,110,.2); display:flex; align-items:center; justify-content:center; }
           .ou-avatar img { width:100%; height:100%; object-fit:cover; border-radius:10px; }
-          .ou-avatar-initial { font-family:'Playfair Display',serif; font-weight:600; font-size:15px; color:${AURA.gold}; }
+          .ou-avatar-initial { font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:15px; color:${t.gold}; }
           .ou-name { font-size:13px; font-weight:500; color:${t.text}; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
           .ou-email { font-size:11px; color:${t.textMuted}; margin:1px 0 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
           .ou-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:100px; font-size:9px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; }
           .ou-time { font-size:10px; color:${t.textMuted}; white-space:nowrap; flex-shrink:0; display:flex; align-items:center; gap:4px; }
           .ou-btn { display:flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:10px; border:1px solid ${t.border}; background:transparent; color:${t.textMuted}; cursor:pointer; transition:all .2s; flex-shrink:0; }
-          .ou-btn:hover { border-color:${AURA.gold}; color:${AURA.gold}; }
+          .ou-btn:hover { border-color:${ADM.gold}; color:${t.gold}; }
           .ou-empty { text-align:center; padding:40px 20px; }
-          .ou-spinner { width:40px; height:40px; border-radius:50%; border:2.5px solid ${t.border}; border-top-color:${AURA.gold}; animation:ou-spin .8s linear infinite; margin:0 auto 16px; }
+          .ou-spinner { width:40px; height:40px; border-radius:50%; border:2.5px solid ${t.border}; border-top-color:${t.gold}; animation:ou-spin .8s linear infinite; margin:0 auto 16px; }
           @keyframes ou-spin { to { transform:rotate(360deg); } }
           .ou-live-dot { width:7px; height:7px; border-radius:50%; background:${AURA.green}; animation:ou-pulse 2s ease-in-out infinite; flex-shrink:0; }
           @keyframes ou-pulse { 0%,100%{ opacity:1; } 50%{ opacity:.4; } }
@@ -124,6 +125,7 @@ export default function OnlineUsers() {
 
         {/* Header */}
         <div style={{ background: t.headerBg, borderBottom: `1px solid ${t.border}`, position: "sticky", top: 0, zIndex: 10, backdropFilter: "blur(12px)" }}>
+          <div style={{ height: 2, background: `linear-gradient(90deg, transparent 0%, ${ADM.goldInk} 18%, ${ADM.goldStrong} 50%, ${ADM.goldInk} 82%, transparent 100%)` }} />
           <div style={{ maxWidth: 720, margin: "0 auto", padding: "14px 18px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
               <button className="ou-btn" onClick={() => navigate(-1)} title="Voltar">
@@ -167,7 +169,7 @@ export default function OnlineUsers() {
               </div>
             </div>
             <div className="ou-kpi">
-              <div className="ou-kpi-icon" style={{ background: "rgba(0,61,165,.1)", color: AURA.blue }}>
+              <div className="ou-kpi-icon" style={{ background: "rgba(200,162,90,.12)", color: t.gold }}>
                 <Users size={18} />
               </div>
               <div>
@@ -176,7 +178,7 @@ export default function OnlineUsers() {
               </div>
             </div>
             <div className="ou-kpi">
-              <div className="ou-kpi-icon" style={{ background: "rgba(201,169,110,.1)", color: AURA.gold }}>
+              <div className="ou-kpi-icon" style={{ background: "rgba(200,162,90,.1)", color: t.gold }}>
                 <Clock size={18} />
               </div>
               <div>
@@ -219,7 +221,7 @@ export default function OnlineUsers() {
               ) : (
                   <AnimatePresence>
                     {usuarios.map((u, i) => (
-                        <motion.div
+                        <Motion.div
                             key={u.id}
                             className="ou-row"
                             initial={{ opacity: 0, y: 8 }}
@@ -251,7 +253,7 @@ export default function OnlineUsers() {
                             <Clock size={10} />
                             {tempoDecorrido(u.ultimoHeartbeat)}
                           </span>
-                        </motion.div>
+                        </Motion.div>
                     ))}
                   </AnimatePresence>
               )}

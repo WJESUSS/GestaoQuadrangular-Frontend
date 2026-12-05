@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useCallback } from "react";
 import api from "../../services/api.js";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import {
   Loader2, CheckCircle2, User, Mail, Phone, MapPin, Calendar,
   FileText, RefreshCw, AlertCircle, Heart, BookOpen, XCircle,
   Search, Droplets, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import TelaCarregando from "../../components/TelaCarregando.jsx";
-import { AURA, theme } from "../heroTheme";
+import { PT as PORTAL, pastorTheme } from "../../theme/portalTheme";
 
 
 
@@ -39,7 +39,7 @@ function Input({ label, icon, name, value, onChange, t, ...rest }) {
                 borderRadius: 10, outline: "none", fontFamily: "inherit", fontSize: 14,
                 transition: "all .2s", boxSizing: "border-box",
               }}
-              onFocus={e => { e.currentTarget.style.borderColor = AURA.gold; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(201,169,110,.12)"; }}
+              onFocus={e => { e.currentTarget.style.borderColor = PORTAL.gold; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(200,162,90,.12)"; }}
               onBlur={e => { e.currentTarget.style.borderColor = t.borderInput; e.currentTarget.style.boxShadow = "none"; }}
           />
         </div>
@@ -62,7 +62,7 @@ function Select({ label, icon, value, onChange, t, children }) {
                 borderRadius: 10, outline: "none", fontFamily: "inherit", fontSize: 13, fontWeight: 600,
                 appearance: "none", cursor: "pointer", transition: "all .2s", boxSizing: "border-box",
               }}
-              onFocus={e => { e.currentTarget.style.borderColor = AURA.gold; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(201,169,110,.12)"; }}
+              onFocus={e => { e.currentTarget.style.borderColor = PORTAL.gold; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(200,162,90,.12)"; }}
               onBlur={e => { e.currentTarget.style.borderColor = t.borderInput; e.currentTarget.style.boxShadow = "none"; }}
           >
             <option value="" style={{ background: t.optionBg }}>Selecione...</option>
@@ -76,7 +76,7 @@ function Select({ label, icon, value, onChange, t, children }) {
 function Checkbox({ label, checked, onChange, t }) {
   return (
       <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 13, color: t.text, padding: "4px 0" }}>
-        <input type="checkbox" checked={checked} onChange={onChange} style={{ width: 16, height: 16, accentColor: AURA.gold }} />
+        <input type="checkbox" checked={checked} onChange={onChange} style={{ width: 16, height: 16, accentColor: PORTAL.gold }} />
         {label}
       </label>
   );
@@ -86,7 +86,7 @@ function Section({ title, icon, children, t }) {
   return (
       <div style={{ background: t.bgEl, border: `1px solid ${t.border}`, borderRadius: 16, marginBottom: 16, overflow: "hidden" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 18px", borderBottom: `1px solid ${t.border}` }}>
-          <div style={{ width: 32, height: 32, borderRadius: 9, background: "rgba(201,169,110,.1)", color: AURA.gold, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ width: 32, height: 32, borderRadius: 9, background: "rgba(200,162,90,.1)", color: PORTAL.gold, display: "flex", alignItems: "center", justifyContent: "center" }}>
             {icon}
           </div>
           <span style={{ fontSize: 14, fontWeight: 700, color: t.text }}>{title}</span>
@@ -112,7 +112,7 @@ const FORM_INICIAL = {
 };
 
 export default function FichasConvertido({ isDark }) {
-  const t = theme(isDark);
+  const t = pastorTheme(isDark);
   const [form, setForm] = useState(FORM_INICIAL);
   const [sending, setSending] = useState(false);
   const [convertidos, setConvertidos] = useState([]);
@@ -190,7 +190,7 @@ export default function FichasConvertido({ isDark }) {
 
   const statusBadge = s => {
     const map = {
-      AGUARDANDO_BATISMO: { color: "#B8892E", bg: "rgba(184,137,46,.1)", label: "Aguardando Batismo" },
+      AGUARDANDO_BATISMO: { color: PORTAL.gold, bg: "rgba(200,162,90,.1)", label: "Aguardando Batismo" },
       MEMBRO:             { color: "#059669", bg: "rgba(5,150,105,.1)", label: "Membro" },
     };
     const c = map[s] || map.AGUARDANDO_BATISMO;
@@ -211,34 +211,34 @@ export default function FichasConvertido({ isDark }) {
 
         <AnimatePresence>
           {sucesso && (
-              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+              <Motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
                           style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 12, background: "rgba(5,150,105,.08)", border: "1px solid rgba(5,150,105,.2)", color: "#059669", fontSize: 12, fontWeight: 600, marginBottom: 16 }}>
                 <CheckCircle2 size={15} /> {sucesso}
-              </motion.div>
+              </Motion.div>
           )}
           {erro && (
-              <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+              <Motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
                           style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 12, background: "rgba(220,38,38,.08)", border: "1px solid rgba(220,38,38,.2)", color: "#DC2626", fontSize: 12, fontWeight: 600, marginBottom: 16 }}>
                 <AlertCircle size={15} /> {erro}
-              </motion.div>
+              </Motion.div>
           )}
         </AnimatePresence>
 
         {/* Modal de Autorização de Membresia */}
         <AnimatePresence>
           {autorizando && (
-              <motion.div
+              <Motion.div
                   initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                   style={{ position: "fixed", inset: 0, zIndex: 300, background: "rgba(0,0,0,.75)", backdropFilter: "blur(8px)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}
                   onClick={e => e.target === e.currentTarget && setAutorizando(null)}
               >
-                <motion.div
+                <Motion.div
                     initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }}
                     transition={{ type: "spring", damping: 28, stiffness: 300 }}
                     style={{ width: "100%", maxWidth: 480, borderRadius: "20px 20px 0 0", background: t.bgEl, border: `1px solid ${t.border}`, padding: 22 }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
-                    <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(5,150,105,.1)", color: AURA.green, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(5,150,105,.1)", color: "#059669", display: "flex", alignItems: "center", justifyContent: "center" }}>
                       <Droplets size={17} />
                     </div>
                     <div>
@@ -259,22 +259,22 @@ export default function FichasConvertido({ isDark }) {
                       Cancelar
                     </button>
                     <button onClick={autorizarMembresia} disabled={actionId === autorizando.id}
-                            style={{ flex: 2, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "12px", border: "none", borderRadius: 100, cursor: "pointer", background: "linear-gradient(135deg,#059669,#047857)", color: "#fff", fontFamily: "inherit", fontSize: 10, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", opacity: actionId === autorizando.id ? .6 : 1 }}>
+                            style={{ flex: 2, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "12px", border: "none", borderRadius: 100, cursor: "pointer", background: `linear-gradient(135deg,${PORTAL.gold},${PORTAL.goldStrong})`, color: "#0A0A0F", fontFamily: "inherit", fontSize: 10, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", opacity: actionId === autorizando.id ? .6 : 1 }}>
                       {actionId === autorizando.id ? <><Loader2 size={13} style={{ animation: "dl-spin 1s linear infinite" }} /> Convertendo...</> : <><CheckCircle2 size={13} /> Confirmar Membresia</>}
                     </button>
                   </div>
-                </motion.div>
-              </motion.div>
+                </Motion.div>
+              </Motion.div>
           )}
         </AnimatePresence>
 
         {/* Header */}
         <div style={{ textAlign: "center", padding: "8px 0 22px" }}>
-          <div style={{ fontSize: 9, fontWeight: 600, letterSpacing: ".25em", textTransform: "uppercase", color: "rgba(201,169,110,.6)", marginBottom: 6 }}>Secretaria</div>
-          <h2 style={{ fontFamily: "'Playfair Display',serif", fontSize: "clamp(20px,5vw,26px)", fontWeight: 500, color: t.text, margin: 0 }}>
+          <div style={{ fontSize: 9, fontWeight: 600, letterSpacing: ".25em", textTransform: "uppercase", color: "rgba(200,162,90,.6)", marginBottom: 6 }}>Secretaria</div>
+          <h2 style={{ fontFamily: "'Fraunces',Georgia,serif", fontSize: "clamp(20px,5vw,26px)", fontWeight: 500, color: t.text, margin: 0 }}>
             Ficha de Convertido
           </h2>
-          <p style={{ fontSize: 11, fontWeight: 400, letterSpacing: ".14em", textTransform: "uppercase", color: AURA.gold, marginTop: 6 }}>
+          <p style={{ fontSize: 11, fontWeight: 400, letterSpacing: ".14em", textTransform: "uppercase", color: PORTAL.gold, marginTop: 6 }}>
             Aceitou Jesus — membro após o batismo
           </p>
         </div>
@@ -361,7 +361,7 @@ export default function FichasConvertido({ isDark }) {
               rows={3}
               placeholder="Ex.: quem conduziu à Cristo, culto em que aceitou Jesus..."
               style={{ width: "100%", background: t.bgInput, border: `1px solid ${t.borderInput}`, color: t.text, padding: 12, borderRadius: 10, outline: "none", fontFamily: "inherit", fontSize: 14, resize: "vertical", boxSizing: "border-box" }}
-              onFocus={e => { e.currentTarget.style.borderColor = AURA.gold; }}
+              onFocus={e => { e.currentTarget.style.borderColor = PORTAL.gold; }}
               onBlur={e => { e.currentTarget.style.borderColor = t.borderInput; }}
           />
           </Section>
@@ -369,7 +369,7 @@ export default function FichasConvertido({ isDark }) {
           <button type="submit" disabled={sending} style={{
             width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
             padding: "14px", border: "none", borderRadius: 100, cursor: sending ? "not-allowed" : "pointer",
-            background: `linear-gradient(135deg,${AURA.redDark},${AURA.red})`, color: "#fff",
+            background: `linear-gradient(135deg,${PORTAL.gold},${PORTAL.goldStrong})`, color: "#0A0A0F",
             fontFamily: "inherit", fontSize: 11, fontWeight: 700, letterSpacing: ".14em",
             textTransform: "uppercase", opacity: sending ? .6 : 1, transition: "all .25s",
           }}>
@@ -393,7 +393,7 @@ export default function FichasConvertido({ isDark }) {
                 value={busca}
                 onChange={e => setBusca(e.target.value)}
                 style={{ width: "100%", background: t.bgInput, border: `1px solid ${t.borderInput}`, color: t.text, padding: "12px 16px 12px 44px", borderRadius: 12, outline: "none", fontFamily: "inherit", fontSize: 14, boxSizing: "border-box" }}
-                onFocus={e => { e.currentTarget.style.borderColor = AURA.gold; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(201,169,110,.12)"; }}
+                onFocus={e => { e.currentTarget.style.borderColor = PORTAL.gold; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(200,162,90,.12)"; }}
                 onBlur={e => { e.currentTarget.style.borderColor = t.borderInput; e.currentTarget.style.boxShadow = "none"; }}
             />
           </div>
@@ -411,15 +411,15 @@ export default function FichasConvertido({ isDark }) {
                     if (isPendente) pendenteCount += 1;
                     const numeroPendente = pendenteCount;
                     return (
-                        <motion.div
+                        <Motion.div
                             key={c.id}
                             initial={{ opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: i * .03 }}
                             style={{
-                              background: t.bgEl, border: `1px solid ${isPendente ? "rgba(184,137,46,.25)" : t.border}`,
+                              background: t.bgEl, border: `1px solid ${isPendente ? "rgba(200,162,90,.25)" : t.border}`,
                               borderRadius: 14, padding: "12px 16px",
-                              borderLeft: isPendente ? "3px solid #B8892E" : "3px solid #059669",
+                              borderLeft: isPendente ? `3px solid ${PORTAL.gold}` : "3px solid #059669",
                               display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap",
                             }}
                         >
@@ -427,8 +427,8 @@ export default function FichasConvertido({ isDark }) {
                             <div style={{
                               width: 34, height: 34, borderRadius: 9, flexShrink: 0,
                               display: "flex", alignItems: "center", justifyContent: "center",
-                              background: isPendente ? "rgba(184,137,46,.12)" : "rgba(201,169,110,.1)",
-                              color: isPendente ? "#B8892E" : AURA.gold,
+                              background: isPendente ? "rgba(200,162,90,.12)" : "rgba(200,162,90,.1)",
+                              color: isPendente ? PORTAL.gold : PORTAL.gold,
                               fontSize: 14, fontWeight: 700,
                             }}>
                               {isPendente ? numeroPendente : <User size={15} />}
@@ -451,7 +451,7 @@ export default function FichasConvertido({ isDark }) {
                                 </button>
                             )}
                           </div>
-                        </motion.div>
+                        </Motion.div>
                     );
                   });
                 })()}

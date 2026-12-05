@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import api from "../../services/api.js";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -10,7 +10,8 @@ import {
     Star, Droplets, Heart, FileDown, Loader2,
 } from "lucide-react";
 import TelaCarregando from "../../components/TelaCarregando.jsx";
-import { AURA, theme } from "../heroTheme";
+import { AURA } from "../heroTheme";
+import { PT as PORTAL, pastorTheme } from "../../theme/portalTheme";
 
 /* ─── Tokens AURA (mesma paleta do Dashboard) ─────────────────────────── */
 
@@ -31,8 +32,8 @@ function fmtDate(str) {
 
 // ─── STATUS CONFIG ────────────────────────────────────────────────────────────
 const STATUS_CFG = {
-    EM_ANDAMENTO: { label: "Em Andamento", color: AURA.teal,     bg: "rgba(93,202,165,.12)",  border: "rgba(93,202,165,.3)",  Icon: Clock       },
-    CONCLUIDA:    { label: "Concluída",    color: AURA.blueFade, bg: "rgba(0,61,165,.12)",    border: "rgba(0,61,165,.3)",    Icon: CheckCircle  },
+    EM_ANDAMENTO: { label: "Em Andamento", color: PORTAL.goldInk,     bg: "rgba(200,162,90,.12)",  border: "rgba(200,162,90,.3)",  Icon: Clock       },
+    CONCLUIDA:    { label: "Concluída",    color: PORTAL.gold, bg: "rgba(200,162,90,.12)",    border: "rgba(200,162,90,.3)",    Icon: CheckCircle  },
     CANCELADA:    { label: "Cancelada",    color: AURA.redLight, bg: "rgba(200,16,46,.1)",    border: "rgba(200,16,46,.25)",  Icon: XCircle      },
 };
 
@@ -62,11 +63,11 @@ function ProgressBar({ realizados = 0, total = 0, t }) {
                 </span>
             </div>
             <div style={{ height: 5, borderRadius: 99, background: t.progressTrack, overflow: "hidden" }}>
-                <motion.div
+                <Motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${p}%` }}
                     transition={{ duration: 0.8, ease: "easeOut" }}
-                    style={{ height: "100%", borderRadius: 99, background: `linear-gradient(90deg,${AURA.redDark},${AURA.red})` }}
+                    style={{ height: "100%", borderRadius: 99, background: `linear-gradient(90deg,${PORTAL.goldInk},${PORTAL.gold})` }}
                 />
             </div>
         </div>
@@ -77,7 +78,7 @@ function MiniStat({ label, value, sub, color, t }) {
     return (
         <div style={{ background: t.miniStatBg, border: `1px solid ${t.border}`, borderRadius: 10, padding: "10px 12px" }}>
             <div className="rdcp-eyebrow" style={{ color: t.textMuted, marginBottom: 5 }}>{label}</div>
-            <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 18, fontWeight: 700, lineHeight: 1, color: color || t.text }}>{value}</div>
+            <div style={{ fontFamily: "'Fraunces',serif", fontSize: 18, fontWeight: 700, lineHeight: 1, color: color || t.text }}>{value}</div>
             {sub && <div style={{ fontFamily: "'Inter',sans-serif", fontWeight: 300, fontSize: 11, color: t.textSec, marginTop: 3 }}>{sub}</div>}
         </div>
     );
@@ -87,11 +88,11 @@ function Avatar({ name, blue = false }) {
     return (
         <div style={{
             width: 30, height: 30, borderRadius: 8, flexShrink: 0,
-            background: blue ? "rgba(0,61,165,.12)" : "rgba(201,169,110,.14)",
-            border: `1px solid ${blue ? "rgba(0,61,165,.25)" : "rgba(201,169,110,.28)"}`,
+            background: blue ? "rgba(200,162,90,.12)" : "rgba(200,162,90,.14)",
+            border: `1px solid ${blue ? "rgba(200,162,90,.25)" : "rgba(200,162,90,.28)"}`,
             display: "flex", alignItems: "center", justifyContent: "center",
-            fontFamily: "'Playfair Display',serif", fontSize: 12, fontWeight: 700,
-            color: blue ? AURA.blueFade : t.gold,
+            fontFamily: "'Fraunces',serif", fontSize: 12, fontWeight: 700,
+            color: blue ? PORTAL.gold : PORTAL.goldInk,
         }}>
             {initials(name)}
         </div>
@@ -377,7 +378,7 @@ function CasaCard({ casa, t }) {
     const numVis = uniq.length || casa.totalVisitantes || 0;
 
     return (
-        <motion.div
+        <Motion.div
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25 }}
@@ -389,7 +390,7 @@ function CasaCard({ casa, t }) {
         >
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
                 <div style={{ minWidth: 0 }}>
-                    <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 15, fontWeight: 600, color: t.text, letterSpacing: ".01em", wordBreak: "break-word" }}>
+                    <div style={{ fontFamily: "'Fraunces',serif", fontSize: 15, fontWeight: 600, color: t.text, letterSpacing: ".01em", wordBreak: "break-word" }}>
                         {casa.nome || "?"}
                     </div>
                     {casa.endereco && <div style={{ fontFamily: "'Inter',sans-serif", fontWeight: 300, fontSize: 12, color: t.textSec, marginTop: 3, wordBreak: "break-word" }}>{casa.endereco}</div>}
@@ -404,7 +405,7 @@ function CasaCard({ casa, t }) {
                 <MiniStat label="REALIZADOS" value={realizados} sub="encontros" t={t} />
                 <MiniStat label="RESTANTES"  value={restantes}  sub="encontros" t={t} />
                 <MiniStat label="VISITANTES" value={numVis}     sub="únicos" t={t} />
-                <MiniStat label="DECISÕES"   value={totalDec}   sub="total" color={AURA.yellow} t={t} />
+                <MiniStat label="DECISÕES"   value={totalDec}   sub="total" color={PORTAL.goldStrong} t={t} />
             </div>
 
             {(lider || auxiliar) && (
@@ -436,11 +437,11 @@ function CasaCard({ casa, t }) {
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                         {uniq.map((v, i) => (
                             <span key={i} title={v.decisao || ""} style={{
-                                background: v.decisao ? "rgba(253,184,19,.1)" : t.tagBg,
-                                border: `1px solid ${v.decisao ? "rgba(253,184,19,.28)" : t.border}`,
+                                background: v.decisao ? "rgba(200,162,90,.1)" : t.tagBg,
+                                border: `1px solid ${v.decisao ? "rgba(200,162,90,.28)" : t.border}`,
                                 borderRadius: 99, padding: "4px 11px",
                                 fontFamily: "'Inter',sans-serif", fontSize: 12, fontWeight: 400,
-                                color: v.decisao ? AURA.yellow : t.textSec,
+                                color: v.decisao ? PORTAL.goldStrong : t.textSec,
                             }}>
                                 {v.nome}{v.decisao ? " ★" : ""}
                             </span>
@@ -462,17 +463,17 @@ function CasaCard({ casa, t }) {
                         <div className="rdcp-eyebrow" style={{ color: t.textMuted, marginBottom: 9 }}>DECISÕES REGISTRADAS</div>
                         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                             {aceitacoes > 0 && (
-                                <span className="rdcp-decisao" style={{ background: "rgba(93,202,165,.1)", color: AURA.teal }}>
+                                <span className="rdcp-decisao" style={{ background: "rgba(200,162,90,.1)", color: PORTAL.goldInk }}>
                                     <Heart size={11} /> {aceitacoes} ACEITAÇÃO{aceitacoes !== 1 ? "ES" : ""}
                                 </span>
                             )}
                             {reconcil > 0 && (
-                                <span className="rdcp-decisao" style={{ background: "rgba(253,184,19,.1)", color: AURA.yellow }}>
+                                <span className="rdcp-decisao" style={{ background: "rgba(200,162,90,.1)", color: PORTAL.goldStrong }}>
                                     <Star size={11} /> {reconcil} RECONCILIAÇÃO{reconcil !== 1 ? "ÕES" : ""}
                                 </span>
                             )}
                             {batismos > 0 && (
-                                <span className="rdcp-decisao" style={{ background: "rgba(0,61,165,.12)", color: AURA.blueFade }}>
+                                <span className="rdcp-decisao" style={{ background: "rgba(200,162,90,.12)", color: PORTAL.gold }}>
                                     <Droplets size={11} /> {batismos} BATISMO{batismos !== 1 ? "S" : ""}
                                 </span>
                             )}
@@ -480,7 +481,7 @@ function CasaCard({ casa, t }) {
                     </div>
                 </>
             )}
-        </motion.div>
+        </Motion.div>
     );
 }
 
@@ -518,14 +519,14 @@ function CelulaSection({ grupo, t, isDark }) {
                 <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
                     <div style={{
                         width: 38, height: 38, borderRadius: 10, flexShrink: 0,
-                        background: "rgba(201,169,110,.1)", border: "1px solid rgba(201,169,110,.25)",
+                        background: "rgba(200,162,90,.1)", border: "1px solid rgba(200,162,90,.25)",
                         display: "flex", alignItems: "center", justifyContent: "center",
-                        fontFamily: "'Playfair Display',serif", fontSize: 13, fontWeight: 700, color: t.gold,
+                        fontFamily: "'Fraunces',serif", fontSize: 13, fontWeight: 700, color: t.gold,
                     }}>
                         {initials(grupo.celulaName)}
                     </div>
                     <div style={{ minWidth: 0 }}>
-                        <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 15, fontWeight: 600, color: t.text, letterSpacing: ".01em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        <div style={{ fontFamily: "'Fraunces',serif", fontSize: 15, fontWeight: 600, color: t.text, letterSpacing: ".01em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                             {grupo.celulaName}
                         </div>
                         <div style={{ fontFamily: "'Inter',sans-serif", fontWeight: 300, fontSize: 12, color: t.textSec, marginTop: 2 }}>
@@ -538,12 +539,12 @@ function CelulaSection({ grupo, t, isDark }) {
                     <div className="rdcp-stats-row">
                         {[
                             { val: grupo.casas.length, lbl: "CASAS",      color: t.text },
-                            { val: concl,              lbl: "CONCLUÍDAS", color: AURA.teal     },
-                            { val: andamento,          lbl: "ANDAMENTO",  color: AURA.yellow   },
-                            { val: totalDec,           lbl: "DECISÕES",   color: AURA.blueFade },
+                            { val: concl,              lbl: "CONCLUÍDAS", color: PORTAL.goldInk     },
+                            { val: andamento,          lbl: "ANDAMENTO",  color: PORTAL.goldStrong   },
+                            { val: totalDec,           lbl: "DECISÕES",   color: PORTAL.gold },
                         ].map(({ val, lbl, color }) => (
                             <div key={lbl} style={{ textAlign: "center" }}>
-                                <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 16, fontWeight: 700, color }}>{val}</div>
+                                <div style={{ fontFamily: "'Fraunces',serif", fontSize: 16, fontWeight: 700, color }}>{val}</div>
                                 <div className="rdcp-eyebrow" style={{ color: t.textMuted }}>{lbl}</div>
                             </div>
                         ))}
@@ -566,7 +567,7 @@ function CelulaSection({ grupo, t, isDark }) {
 
             <AnimatePresence initial={false}>
                 {aberta && (
-                    <motion.div
+                    <Motion.div
                         key="body"
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
@@ -583,7 +584,7 @@ function CelulaSection({ grupo, t, isDark }) {
                                 grupo.casas.map((c) => <CasaCard key={c.id} casa={c} t={t} />)
                             )}
                         </div>
-                    </motion.div>
+                    </Motion.div>
                 )}
             </AnimatePresence>
         </div>
@@ -600,7 +601,7 @@ export default function RelatorioCasasDePaz({ isDark = true }) {
     const [fDini,   setFDini]   = useState("");
     const [fDfim,   setFDfim]   = useState("");
 
-    const t = theme(isDark);
+    const t = pastorTheme(isDark);
 
     const kpiTotal = dados.reduce((a, g) => a + g.casas.length, 0);
     const kpiCon   = dados.reduce((a, g) => a + g.casas.filter((c) => c.status === "CONCLUIDA").length, 0);
@@ -664,7 +665,7 @@ export default function RelatorioCasasDePaz({ isDark = true }) {
     }
 
     const globalStyles = `
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
 
         @keyframes rdcp-spin { to { transform: rotate(360deg); } }
         .rdcp-spin { animation: rdcp-spin 1s linear infinite; }
@@ -684,11 +685,11 @@ export default function RelatorioCasasDePaz({ isDark = true }) {
 
         .rdcp-title-eyebrow {
             font-size: 9px; font-weight: 500; letter-spacing: .2em;
-            text-transform: uppercase; color: rgba(201,169,110,.6);
+            text-transform: uppercase; color: rgba(200,162,90,.6);
             margin: 0 0 4px;
         }
         .rdcp-title {
-            font-family: 'Playfair Display', serif;
+            font-family: 'Fraunces', serif;
             font-size: clamp(18px, 4.4vw, 24px);
             font-weight: 500; color: ${t.text};
             margin: 0; line-height: 1.2; letter-spacing: .02em;
@@ -721,7 +722,7 @@ export default function RelatorioCasasDePaz({ isDark = true }) {
             text-transform: uppercase; color: ${t.textMuted}; margin-bottom: 8px;
         }
         .rdcp-kpi-value {
-            font-family: 'Playfair Display', serif;
+            font-family: 'Fraunces', serif;
             font-size: clamp(22px, 5vw, 28px); font-weight: 700;
             line-height: 1; color: ${t.text};
         }
@@ -757,8 +758,8 @@ export default function RelatorioCasasDePaz({ isDark = true }) {
             transition: all .25s; box-sizing: border-box;
         }
         .rdcp-select:focus, .rdcp-input:focus {
-            border-color: rgba(201,169,110,.5);
-            box-shadow: 0 0 0 3px rgba(201,169,110,.08);
+            border-color: rgba(200,162,90,.5);
+            box-shadow: 0 0 0 3px rgba(200,162,90,.08);
         }
         .rdcp-select option { background: ${t.optionBg}; color: ${t.text}; }
         input[type="date"].rdcp-input::-webkit-calendar-picker-indicator {
@@ -774,12 +775,12 @@ export default function RelatorioCasasDePaz({ isDark = true }) {
         .rdcp-btn-filter {
             flex: 1;
             display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            background: linear-gradient(135deg, ${AURA.redDark}, ${AURA.red});
-            color: #fff; border: none; border-radius: 100px;
+            background: linear-gradient(135deg, ${PORTAL.goldInk}, ${PORTAL.goldStrong});
+            color: ${PORTAL.black}; border: none; border-radius: 100px;
             font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: .14em;
             text-transform: uppercase; cursor: pointer; transition: all .3s;
             padding: 12px 20px; white-space: nowrap;
-            box-shadow: 0 6px 20px rgba(200,16,46,.25);
+            box-shadow: 0 6px 20px rgba(200,162,90,.25);
         }
         .rdcp-btn-filter:hover { opacity: .9; transform: translateY(-1px); }
         .rdcp-btn-clear {
@@ -800,7 +801,7 @@ export default function RelatorioCasasDePaz({ isDark = true }) {
         }
         .rdcp-card::before {
             content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(201,169,110,.25), transparent);
+            background: linear-gradient(90deg, transparent, rgba(200,162,90,.25), transparent);
         }
         .rdcp-card-head {
             display: flex; align-items: center; justify-content: space-between;
@@ -826,13 +827,13 @@ export default function RelatorioCasasDePaz({ isDark = true }) {
 
         .rdcp-pdf-btn {
             display: inline-flex; align-items: center; gap: 6px;
-            background: rgba(200,16,46,.12); color: ${AURA.redLight};
-            border: 1px solid rgba(200,16,46,.3); border-radius: 100px;
+            background: rgba(200,162,90,.12); color: ${PORTAL.goldInk};
+            border: 1px solid rgba(200,162,90,.3); border-radius: 100px;
             font-family: 'Inter', sans-serif; font-size: 9.5px; font-weight: 600; letter-spacing: .14em;
             text-transform: uppercase; cursor: pointer; transition: all .25s;
             padding: 9px 14px; flex-shrink: 0;
         }
-        .rdcp-pdf-btn:hover { background: rgba(200,16,46,.22); }
+        .rdcp-pdf-btn:hover { background: rgba(200,162,90,.22); }
         @media (max-width: 380px) {
             .rdcp-pdf-label { display: none; }
             .rdcp-pdf-btn { padding: 9px 10px; }
@@ -869,7 +870,7 @@ export default function RelatorioCasasDePaz({ isDark = true }) {
 
         .rdcp-footer-divider {
             height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(201,169,110,.2), transparent);
+            background: linear-gradient(90deg, transparent, rgba(200,162,90,.2), transparent);
             margin-top: 28px;
         }
         .rdcp-footer-text {
@@ -882,11 +883,11 @@ export default function RelatorioCasasDePaz({ isDark = true }) {
     `;
 
     const kpis = [
-        { lbl: "TOTAL CASAS",    val: kpiTotal, color: AURA.red,      sub: "no período"                },
-        { lbl: "CONCLUÍDAS",     val: kpiCon,   color: AURA.teal,     sub: "encerradas"                },
-        { lbl: "EM ANDAMENTO",   val: kpiAnd,   color: AURA.yellow,   sub: "ativas"                    },
-        { lbl: "TOTAL DECISÕES", val: kpiDec,   color: AURA.blueFade, sub: "aceit. + reconc. + batis." },
-        { lbl: "VISITANTES",     val: kpiVis,   color: AURA.gray,     sub: "únicos registrados"        },
+        { lbl: "TOTAL CASAS",    val: kpiTotal, color: PORTAL.gold,      sub: "no período"                },
+        { lbl: "CONCLUÍDAS",     val: kpiCon,   color: PORTAL.goldInk,     sub: "encerradas"                },
+        { lbl: "EM ANDAMENTO",   val: kpiAnd,   color: PORTAL.goldStrong,   sub: "ativas"                    },
+        { lbl: "TOTAL DECISÕES", val: kpiDec,   color: PORTAL.gold, sub: "aceit. + reconc. + batis." },
+        { lbl: "VISITANTES",     val: kpiVis,   color: PORTAL.muted,     sub: "únicos registrados"        },
     ];
 
     return (

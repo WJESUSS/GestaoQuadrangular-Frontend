@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import api from "../../services/api.js";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -12,32 +12,20 @@ import {
   Download,
 } from "lucide-react";
 import TelaCarregando from "../../components/TelaCarregando.jsx";
-import { AURA, theme } from "../heroTheme";
+import { AURA } from "../heroTheme";
+import { PT as PORTAL, pastorTheme } from "../../theme/portalTheme";
 
 /* ─── AURA Design Tokens (igual ao Dashboard) ─────────────────────── */
 
 function themeMembers(isDark) {
-  return {
-    bg:          isDark ? "#0A0A0F"               : "#F5F0E8",
-    bgEl:        isDark ? "rgba(18,18,26,.95)"     : "rgba(255,255,255,.95)",
-    bgInput:     isDark ? "rgba(255,255,255,.04)"  : "rgba(0,0,0,.04)",
-    border:      isDark ? "rgba(201,169,110,.1)"   : "rgba(201,169,110,.2)",
-    borderInput: isDark ? "rgba(201,169,110,.15)"  : "rgba(201,169,110,.28)",
-    text:        isDark ? "#F5F0E8"                : "#1A1008",
-    textSec:     isDark ? "#9A9588"                : "#6B5E4A",
-    textMuted:   isDark ? "#6B6658"                : "#9A9080",
-    glow1:       isDark ? "rgba(201,169,110,.05)"  : "rgba(201,169,110,.08)",
-    glow2:       isDark ? "rgba(201,169,110,.04)"  : "rgba(201,169,110,.06)",
-    cardHover:   isDark ? "rgba(201,169,110,.2)"   : "rgba(201,169,110,.35)",
-    placeholder: isDark ? "rgba(154,149,136,.35)"  : "rgba(107,94,74,.35)",
-  };
+  return pastorTheme(isDark);
 }
 
 const STATUS_COLORS = {
   ATIVO:       { bg: "rgba(5,150,105,.12)",  text: "#059669", border: "rgba(5,150,105,.3)"   },
   INATIVO:     { bg: "rgba(200,16,46,.1)",   text: AURA.red,   border: "rgba(200,16,46,.3)"   },
-  AFASTADO:    { bg: "rgba(253,184,19,.12)", text: "#C48C00", border: "rgba(253,184,19,.35)" },
-  TRANSFERIDO: { bg: "rgba(0,61,165,.1)",    text: AURA.blue,  border: "rgba(0,61,165,.3)"    },
+  AFASTADO:    { bg: "rgba(200,162,90,.12)", text: PORTAL.goldInk, border: "rgba(200,162,90,.35)" },
+  TRANSFERIDO: { bg: "rgba(200,162,90,.1)",  text: PORTAL.goldInk, border: "rgba(200,162,90,.3)"    },
   FALECIDO:    { bg: "rgba(100,100,100,.1)", text: "#666",    border: "rgba(100,100,100,.3)" },
 };
 
@@ -334,7 +322,7 @@ function gerarPdfMembros(lista, tipo) {
 }
 
 /* ─── DateInput ──────────────────────────────────────────────────── */
-function DateInput({ value, onChange, className = "", isDark = false, ...rest }) {
+function DateInput({ value, onChange, className = "", ...rest }) {
   const [texto, setTexto] = useState(isoParaBr(value));
   const nativeRef = useRef(null);
 
@@ -374,7 +362,7 @@ function DateInput({ value, onChange, className = "", isDark = false, ...rest })
               transform: "translateY(-50%)",
               background: "none", border: "none", cursor: "pointer",
               padding: 0, display: "flex", alignItems: "center", justifyContent: "center",
-              color: AURA.gold,
+              color: PORTAL.gold,
             }}
         >
           <CalendarDays size={16} />
@@ -398,7 +386,7 @@ function DateInput({ value, onChange, className = "", isDark = false, ...rest })
 function GlobalStylesMembers({ t, isDark }) {
   return (
       <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600&display=swap');
 
       @keyframes dl-spin   { to { transform: rotate(360deg); } }
       @keyframes dl-pulse  { 0%,100%{opacity:.2;} 50%{opacity:.05;} }
@@ -449,25 +437,25 @@ function GlobalStylesMembers({ t, isDark }) {
       
       .mem-eyebrow {
         font-size: 9px; font-weight: 500; letter-spacing: .2em;
-        text-transform: uppercase; color: rgba(201,169,110,.55);
+        text-transform: uppercase; color: rgba(200,162,90,.55);
         margin: 0 0 3px;
       }
       
       .mem-title {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', Georgia, serif;
         font-size: clamp(17px, 4vw, 22px);
         font-weight: 500; color: ${t.text};
         margin: 0; line-height: 1.2;
       }
       
       .mem-btn-ico {
-        background: ${isDark ? "rgba(255,255,255,.04)" : "rgba(201,169,110,.06)"};
+        background: ${isDark ? "rgba(255,255,255,.04)" : "rgba(200,162,90,.06)"};
         border: 1px solid ${t.border};
         border-radius: 12px; width: 38px; height: 38px;
         cursor: pointer; display: flex; align-items: center; justify-content: center;
         color: ${t.textMuted}; transition: all .25s; flex-shrink: 0;
       }
-      .mem-btn-ico:hover { border-color: ${AURA.gold}; color: ${AURA.gold}; }
+      .mem-btn-ico:hover { border-color: ${PORTAL.gold}; color: ${PORTAL.gold}; }
 
       .mem-search-row {
         display: flex; align-items: flex-start; gap: 8px;
@@ -487,8 +475,8 @@ function GlobalStylesMembers({ t, isDark }) {
         display: flex; align-items: center; justify-content: center;
         transition: all .25s;
       }
-      .mem-filter-btn:hover { border-color: ${AURA.gold}; color: ${AURA.gold}; }
-      .mem-filter-btn.active { border-color: ${AURA.gold}; color: ${AURA.gold}; background: rgba(201,169,110,.08); }
+      .mem-filter-btn:hover { border-color: ${PORTAL.gold}; color: ${PORTAL.gold}; }
+      .mem-filter-btn.active { border-color: ${PORTAL.gold}; color: ${PORTAL.gold}; background: rgba(200,162,90,.08); }
 
       .mem-filter-dot {
         position: absolute; top: 7px; right: 7px;
@@ -523,7 +511,7 @@ function GlobalStylesMembers({ t, isDark }) {
         background: ${t.bgInput};
         cursor: pointer; transition: all .2s;
       }
-      .mem-filter-pill:hover { border-color: rgba(201,169,110,.4); }
+      .mem-filter-pill:hover { border-color: rgba(200,162,90,.4); }
 
       .mem-filter-pill-label {
         display: flex; align-items: center; gap: 10px;
@@ -537,7 +525,7 @@ function GlobalStylesMembers({ t, isDark }) {
 
       .mem-search-icon {
         position: absolute; left: 14px; top: 50%;
-        transform: translateY(-50%); color: ${AURA.gold}; opacity: .5;
+        transform: translateY(-50%); color: ${PORTAL.gold}; opacity: .5;
         pointer-events: none;
       }
       
@@ -550,22 +538,22 @@ function GlobalStylesMembers({ t, isDark }) {
         transition: all .25s; -webkit-appearance: none; appearance: none;
       }
       .mem-input:focus {
-        border-color: rgba(201,169,110,.5);
-        background: rgba(201,169,110,.04);
-        box-shadow: 0 0 0 3px rgba(201,169,110,.08);
+        border-color: rgba(200,162,90,.5);
+        background: rgba(200,162,90,.04);
+        box-shadow: 0 0 0 3px rgba(200,162,90,.08);
       }
       .mem-input::placeholder { color: ${t.placeholder}; }
 
       .mem-btn-gold {
         display: flex; align-items: center; gap: 7px;
         padding: 11px 20px; border-radius: 100px; border: none; cursor: pointer;
-        background: linear-gradient(135deg, ${AURA.gold}, ${AURA.goldLight});
+        background: linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldStrong});
         color: #0A0A0F; font-family: 'Inter', sans-serif;
         font-size: 10px; font-weight: 600; letter-spacing: .14em;
         text-transform: uppercase; transition: all .35s;
-        box-shadow: 0 6px 22px rgba(201,169,110,.22); flex-shrink: 0;
+        box-shadow: 0 6px 22px rgba(200,162,90,.22); flex-shrink: 0;
       }
-      .mem-btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(201,169,110,.32); }
+      .mem-btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(200,162,90,.32); }
 
       .mem-btn-gold:disabled {
         opacity: .5; cursor: not-allowed; transform: none;
@@ -581,7 +569,7 @@ function GlobalStylesMembers({ t, isDark }) {
         text-transform: uppercase; cursor: pointer; transition: all .25s;
         margin-top: 12px;
       }
-      .mem-btn-outline:hover { border-color: ${AURA.gold}; color: ${AURA.gold}; }
+      .mem-btn-outline:hover { border-color: ${PORTAL.gold}; color: ${PORTAL.gold}; }
       .mem-btn-outline:disabled { opacity: .5; cursor: not-allowed; }
 
       /* ── Sentinela do scroll infinito ── */
@@ -602,7 +590,7 @@ function GlobalStylesMembers({ t, isDark }) {
       }
       .mem-card::before {
         content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-        background: linear-gradient(90deg, transparent, rgba(201,169,110,.2), transparent);
+        background: linear-gradient(90deg, transparent, rgba(200,162,90,.2), transparent);
       }
       .mem-card:active {
         transform: scale(.98);
@@ -617,9 +605,9 @@ function GlobalStylesMembers({ t, isDark }) {
 
       .mem-card-avatar {
         width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
-        background: linear-gradient(135deg, ${AURA.blue}, ${AURA.blueDark});
+        background: linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldInk});
         display: flex; align-items: center; justify-content: center;
-        color: #fff; font-family: 'Playfair Display', serif;
+        color: #0A0A0F; font-family: 'Fraunces', Georgia, serif;
         font-weight: 600; font-size: 18px;
         transition: background .35s;
       }
@@ -650,9 +638,9 @@ function GlobalStylesMembers({ t, isDark }) {
         padding: 4px 10px; border-radius: 6px;
         font-size: 9px; font-weight: 600; letter-spacing: .06em;
         text-transform: uppercase;
-        background: rgba(0,61,165,.1);
-        color: ${AURA.blue};
-        border: 1px solid rgba(0,61,165,.28);
+        background: rgba(200,162,90,.1);
+        color: ${PORTAL.gold};
+        border: 1px solid rgba(200,162,90,.28);
       }
 
       .mem-card-obs {
@@ -662,8 +650,8 @@ function GlobalStylesMembers({ t, isDark }) {
         white-space: nowrap;
         max-width: 100%;
         padding: 4px 8px;
-        background: rgba(201,169,110,.08);
-        border-left: 2px solid ${AURA.gold};
+        background: rgba(200,162,90,.08);
+        border-left: 2px solid ${PORTAL.gold};
         border-radius: 0 4px 4px 0;
       }
 
@@ -681,10 +669,10 @@ function GlobalStylesMembers({ t, isDark }) {
 
       .mem-empty-icon {
         width: 64px; height: 64px; border-radius: 16px;
-        background: rgba(201,169,110,.1);
+        background: rgba(200,162,90,.1);
         display: flex; align-items: center; justify-content: center;
         margin: 0 auto 16px;
-        color: ${AURA.gold};
+        color: ${PORTAL.gold};
       }
 
       .mem-empty-text {
@@ -754,14 +742,14 @@ function GlobalStylesMembers({ t, isDark }) {
       }
 
       .mem-modal-title {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', Georgia, serif;
         font-size: 18px; font-weight: 500; color: ${t.text};
         margin: 0;
       }
 
       .mem-modal-eyebrow {
         font-size: 9px; font-weight: 600; letter-spacing: .18em;
-        text-transform: uppercase; color: rgba(0,61,165,.6);
+        text-transform: uppercase; color: rgba(200,162,90,.6);
         margin: 0 0 3px;
       }
 
@@ -798,8 +786,8 @@ function GlobalStylesMembers({ t, isDark }) {
         transition: all .25s; -webkit-appearance: none; appearance: none;
       }
       .mem-form-field:focus {
-        border-color: rgba(201,169,110,.5);
-        box-shadow: 0 0 0 3px rgba(201,169,110,.08);
+        border-color: rgba(200,162,90,.5);
+        box-shadow: 0 0 0 3px rgba(200,162,90,.08);
       }
       .mem-form-field::placeholder { color: ${t.placeholder}; }
       select.mem-form-field { color: ${t.text}; }
@@ -823,8 +811,8 @@ function GlobalStylesMembers({ t, isDark }) {
         transition: all .25s;
       }
       .mem-form-textarea:focus {
-        border-color: rgba(201,169,110,.5);
-        box-shadow: 0 0 0 3px rgba(201,169,110,.08);
+        border-color: rgba(200,162,90,.5);
+        box-shadow: 0 0 0 3px rgba(200,162,90,.08);
       }
       .mem-form-textarea::placeholder { color: ${t.placeholder}; }
       .mem-form-textarea:disabled { opacity: .6; cursor: not-allowed; }
@@ -835,8 +823,8 @@ function GlobalStylesMembers({ t, isDark }) {
 
       .mem-btn-save {
         flex: 1; padding: 13px; border-radius: 10px; border: none;
-        background: linear-gradient(135deg, ${AURA.blue}, ${AURA.blueDark});
-        color: #fff; font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldInk});
+        color: #0A0A0F; font-family: 'Inter', sans-serif;
         font-size: 10px; font-weight: 600; letter-spacing: .14em;
         text-transform: uppercase; cursor: pointer; transition: all .3s;
         display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -856,7 +844,7 @@ function GlobalStylesMembers({ t, isDark }) {
       .mem-btn-delete:disabled { opacity: .6; cursor: not-allowed; }
 
       .mem-section-title {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', Georgia, serif;
         font-size: 13px; font-weight: 500; color: ${t.text};
         margin: 8px 0 0;
       }
@@ -873,9 +861,9 @@ function GlobalStylesMembers({ t, isDark }) {
         cursor: pointer; transition: all .2s;
       }
       .mem-checkbox.checked {
-        background: ${AURA.blue};
-        border-color: ${AURA.blue};
-        color: #fff;
+        background: ${PORTAL.gold};
+        border-color: ${PORTAL.gold};
+        color: #0A0A0F;
       }
 
       .mem-checkbox-label {
@@ -896,20 +884,20 @@ function GlobalStylesMembers({ t, isDark }) {
       .mem-cargo-chip {
         display: inline-flex; align-items: center; gap: 6px;
         padding: 6px 8px 6px 12px; border-radius: 100px;
-        background: rgba(0,61,165,.1);
-        border: 1px solid rgba(0,61,165,.3);
-        color: ${AURA.blue};
+        background: rgba(200,162,90,.1);
+        border: 1px solid rgba(200,162,90,.3);
+        color: ${PORTAL.gold};
         font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 500;
       }
 
       .mem-cargo-chip button {
-        background: rgba(0,61,165,.14);
+        background: rgba(200,162,90,.14);
         border: none; border-radius: 50%;
         width: 17px; height: 17px; flex-shrink: 0;
         display: flex; align-items: center; justify-content: center;
         cursor: pointer; color: inherit; padding: 0;
       }
-      .mem-cargo-chip button:hover { background: rgba(0,61,165,.25); }
+      .mem-cargo-chip button:hover { background: rgba(200,162,90,.25); }
 
       .mem-cargo-select-trigger {
         width: 100%; box-sizing: border-box;
@@ -923,10 +911,10 @@ function GlobalStylesMembers({ t, isDark }) {
       }
       .mem-cargo-select-trigger:hover,
       .mem-cargo-select-trigger.open {
-        border-color: rgba(0,61,165,.45);
+        border-color: rgba(200,162,90,.45);
       }
       .mem-cargo-select-trigger .chevron {
-        flex-shrink: 0; transition: transform .2s; color: ${AURA.blue};
+        flex-shrink: 0; transition: transform .2s; color: ${PORTAL.gold};
       }
       .mem-cargo-select-trigger.open .chevron { transform: rotate(180deg); }
 
@@ -935,7 +923,7 @@ function GlobalStylesMembers({ t, isDark }) {
         top: calc(100% + 6px); left: 0; right: 0;
         max-height: 240px; overflow-y: auto;
         background: ${t.bgEl};
-        border: 1px solid rgba(0,61,165,.3);
+        border: 1px solid rgba(200,162,90,.3);
         border-radius: 12px;
         box-shadow: 0 14px 34px rgba(0,0,0,${isDark ? ".45" : ".18"});
         padding: 6px;
@@ -950,7 +938,7 @@ function GlobalStylesMembers({ t, isDark }) {
         color: ${t.text};
       }
       .mem-cargo-option:hover { background: ${isDark ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.04)"}; }
-      .mem-cargo-option.selected { color: ${AURA.blue}; font-weight: 500; }
+      .mem-cargo-option.selected { color: ${PORTAL.gold}; font-weight: 500; }
 
       .mem-cargo-option-check {
         width: 18px; height: 18px; border-radius: 5px; flex-shrink: 0;
@@ -959,7 +947,7 @@ function GlobalStylesMembers({ t, isDark }) {
         color: #fff; transition: all .15s;
       }
       .mem-cargo-option.selected .mem-cargo-option-check {
-        background: ${AURA.blue}; border-color: ${AURA.blue};
+        background: ${PORTAL.gold}; border-color: ${PORTAL.gold};
       }
 
       /* ── Modal de Confirmação de Exclusão ── */
@@ -992,7 +980,7 @@ function GlobalStylesMembers({ t, isDark }) {
       }
 
       .mem-confirm-title {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', Georgia, serif;
         font-size: 17px; font-weight: 500; color: ${t.text};
         margin: 0 0 8px;
       }
@@ -1043,7 +1031,7 @@ function GlobalStylesMembers({ t, isDark }) {
         font-size: 10px; font-weight: 600; letter-spacing: .12em;
         text-transform: uppercase; cursor: pointer; transition: all .25s;
       }
-      .mem-confirm-btn-cancel:hover { border-color: ${AURA.gold}; color: ${AURA.gold}; }
+      .mem-confirm-btn-cancel:hover { border-color: ${PORTAL.gold}; color: ${PORTAL.gold}; }
       .mem-confirm-btn-cancel:disabled { opacity: .5; cursor: not-allowed; }
 
       .mem-confirm-btn-delete {
@@ -1078,7 +1066,7 @@ function GlobalStylesMembers({ t, isDark }) {
         font-size: 10px; font-weight: 600; letter-spacing: .1em;
         text-transform: uppercase; transition: all .25s; flex-shrink: 0;
       }
-      .mem-btn-pdf:hover { border-color: ${AURA.blue}; color: ${AURA.blue}; }
+      .mem-btn-pdf:hover { border-color: ${PORTAL.gold}; color: ${PORTAL.gold}; }
       .mem-btn-pdf:disabled { opacity: .55; cursor: not-allowed; }
 
       /* ── Opções do modal "Baixar PDF" ── */
@@ -1090,12 +1078,12 @@ function GlobalStylesMembers({ t, isDark }) {
         background: ${t.bgInput};
         cursor: pointer; transition: all .2s; text-align: left;
       }
-      .mem-export-option:hover { border-color: ${AURA.blue}; background: rgba(0,61,165,.06); }
+      .mem-export-option:hover { border-color: ${PORTAL.gold}; background: rgba(200,162,90,.06); }
       .mem-export-option:disabled { opacity: .55; cursor: not-allowed; }
 
       .mem-export-option-icon {
         width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
-        background: rgba(0,61,165,.12); color: ${AURA.blue};
+        background: rgba(200,162,90,.12); color: ${PORTAL.gold};
         display: flex; align-items: center; justify-content: center;
       }
 
@@ -1200,21 +1188,21 @@ function MembroModalRefatorado({
   const temObservacaoStatus = Boolean(editandoId) && Boolean((form.observacaoStatus || "").trim());
 
   const content = (
-      <motion.div
+      <Motion.div
           className="mem-modal-backdrop"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onFechar}
       >
-        <motion.div
+        <Motion.div
             className="mem-modal-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onFechar}
         />
-        <motion.div
+        <Motion.div
             className="mem-modal-box"
             initial={{ y: 60, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -1253,7 +1241,7 @@ function MembroModalRefatorado({
             {/* ── NOVO: Observação do status atual (motivo do afastamento,
                 transferência, etc.) — sempre visível ao abrir a ficha ── */}
             {temObservacaoStatus && (
-                <motion.div
+                <Motion.div
                     className="mem-status-obs-box"
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -1278,26 +1266,26 @@ function MembroModalRefatorado({
                         </p>
                     )}
                   </div>
-                </motion.div>
+                </Motion.div>
             )}
 
             {nomeCelula && editandoId && (
-                <motion.div
+                <Motion.div
                     className="mem-form-section"
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     style={{
-                      background: `linear-gradient(135deg, ${AURA.gold}12, ${AURA.gold}08)`,
-                      border: `1px solid ${AURA.gold}40`,
+                      background: `linear-gradient(135deg, ${PORTAL.gold}12, ${PORTAL.gold}08)`,
+                      border: `1px solid ${PORTAL.gold}40`,
                     }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <Users size={16} style={{ color: AURA.gold, flexShrink: 0 }} />
+                    <Users size={16} style={{ color: PORTAL.gold, flexShrink: 0 }} />
                     <div style={{ flex: 1 }}>
-                      <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 10, fontWeight: 600, letterSpacing: ".1em", textTransform: "uppercase", color: AURA.gold, margin: "0 0 2px" }}>
+                      <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 10, fontWeight: 600, letterSpacing: ".1em", textTransform: "uppercase", color: PORTAL.gold, margin: "0 0 2px" }}>
                         CÉLULA VINCULADA
                       </p>
-                      <p style={{ fontFamily: "'Playfair Display', serif", fontSize: 14, fontWeight: 500, color: t.text, margin: 0 }}>
+                      <p style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: 14, fontWeight: 500, color: t.text, margin: 0 }}>
                         {nomeCelula}
                       </p>
                       {nomeLider && (
@@ -1307,7 +1295,7 @@ function MembroModalRefatorado({
                       )}
                     </div>
                   </div>
-                </motion.div>
+                </Motion.div>
             )}
 
             {/* ── Identificação ── */}
@@ -1516,7 +1504,7 @@ function MembroModalRefatorado({
 
                 <AnimatePresence>
                   {form.pertenceOutraReligiao && (
-                      <motion.div
+                      <Motion.div
                           initial={{ opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: "auto" }}
                           exit={{ opacity: 0, height: 0 }}
@@ -1525,7 +1513,7 @@ function MembroModalRefatorado({
                         <label className="mem-form-label">QUAL RELIGIÃO?</label>
                         <input className="mem-form-field"
                                value={form.qualReligiao} onChange={e => f({ qualReligiao: e.target.value })} />
-                      </motion.div>
+                      </Motion.div>
                   )}
                 </AnimatePresence>
 
@@ -1543,7 +1531,7 @@ function MembroModalRefatorado({
 
                 <AnimatePresence>
                   {form.batizadoNasAguas && (
-                      <motion.div
+                      <Motion.div
                           initial={{ opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: "auto" }}
                           exit={{ opacity: 0, height: 0 }}
@@ -1559,7 +1547,7 @@ function MembroModalRefatorado({
                           <input className="mem-form-field"
                                  value={form.igrejaBatizadoNasAguas} onChange={e => f({ igrejaBatizadoNasAguas: e.target.value })} />
                         </div>
-                      </motion.div>
+                      </Motion.div>
                   )}
                 </AnimatePresence>
 
@@ -1637,7 +1625,7 @@ function MembroModalRefatorado({
 
                   <AnimatePresence>
                     {cargoDropdownAberto && (
-                        <motion.div
+                        <Motion.div
                             className="mem-cargo-select-panel"
                             initial={{ opacity: 0, y: -6 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -1659,7 +1647,7 @@ function MembroModalRefatorado({
                                 </div>
                             );
                           })}
-                        </motion.div>
+                        </Motion.div>
                     )}
                   </AnimatePresence>
                 </div>
@@ -1670,16 +1658,16 @@ function MembroModalRefatorado({
             <div>
               <p className="mem-section-title">Observações</p>
               <div className="mem-form-section" style={form.observacoes ? {
-                border: `1px solid ${AURA.gold}50`,
-                background: `linear-gradient(135deg, ${AURA.gold}12, ${AURA.gold}06)`,
+                border: `1px solid ${PORTAL.gold}50`,
+                background: `linear-gradient(135deg, ${PORTAL.gold}12, ${PORTAL.gold}06)`,
                 position: 'relative',
                 overflow: 'hidden'
               } : {}}>
                 {form.observacoes && (
                   <div style={{
                     position: 'absolute', top: 8, right: 8,
-                    background: `${AURA.gold}20`,
-                    color: AURA.gold,
+                    background: `${PORTAL.gold}20`,
+                    color: PORTAL.gold,
                     padding: '2px 6px',
                     borderRadius: 4,
                     fontSize: 9,
@@ -1714,8 +1702,8 @@ function MembroModalRefatorado({
             </div>
 
           </form>
-        </motion.div>
-      </motion.div>
+        </Motion.div>
+      </Motion.div>
   );
 
   return createPortal(content, document.body);
@@ -1724,20 +1712,20 @@ function MembroModalRefatorado({
 /* ─── Modal de Confirmação de Exclusão ──────────────────────────── */
 function ConfirmarExclusaoModal({ nomeMembro, onConfirmar, onCancelar, loading, erro }) {
   const content = (
-      <motion.div
+      <Motion.div
           className="mem-confirm-backdrop"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onCancelar}
       >
-        <motion.div
+        <Motion.div
             className="mem-confirm-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
         />
-        <motion.div
+        <Motion.div
             className="mem-confirm-box"
             initial={{ scale: .92, opacity: 0, y: 10 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -1796,8 +1784,8 @@ function ConfirmarExclusaoModal({ nomeMembro, onConfirmar, onCancelar, loading, 
                 </button>
             )}
           </div>
-        </motion.div>
-      </motion.div>
+        </Motion.div>
+      </Motion.div>
   );
 
   return createPortal(content, document.body);
@@ -1813,20 +1801,20 @@ function ConfirmarStatusModal({ status, nome, onConfirmar, onCancelar, loading }
   const [observacao, setObservacao] = useState("");
 
   const content = (
-      <motion.div
+      <Motion.div
           className="mem-confirm-backdrop"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onCancelar}
       >
-        <motion.div
+        <Motion.div
             className="mem-confirm-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
         />
-        <motion.div
+        <Motion.div
             className="mem-confirm-box"
             initial={{ scale: .92, opacity: 0, y: 10 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -1884,44 +1872,44 @@ function ConfirmarStatusModal({ status, nome, onConfirmar, onCancelar, loading }
               )}
             </button>
           </div>
-        </motion.div>
-      </motion.div>
+        </Motion.div>
+      </Motion.div>
   );
 
   return createPortal(content, document.body);
 }
 
 /* ─── Modal de Filtro por Status ─────────────────────────── */
-function FiltroStatusModal({ t, filtroAtual, onSelecionar, onFechar }) {
+function FiltroStatusModal({ filtroAtual, onSelecionar, onFechar }) {
   const opcoes = [
     { value: null, label: "Todos os membros" },
     ...statusOptions.map(s => ({ value: s, label: STATUS_LABELS[s] })),
   ];
 
   const content = (
-      <motion.div
+      <Motion.div
           className="mem-confirm-backdrop"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onFechar}
       >
-        <motion.div
+        <Motion.div
             className="mem-confirm-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
         />
-        <motion.div
+        <Motion.div
             className="mem-confirm-box"
             initial={{ scale: .92, opacity: 0, y: 10 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: .92, opacity: 0, y: 10 }}
             transition={{ type: "tween", duration: 0.22 }}
             onClick={e => e.stopPropagation()}
-            style={{ maxWidth: 380, borderColor: `${AURA.gold}30` }}
+            style={{ maxWidth: 380, borderColor: `${PORTAL.gold}30` }}
         >
-          <div className="mem-status-icon" style={{ background: "rgba(201,169,110,.12)", color: AURA.gold }}>
+          <div className="mem-status-icon" style={{ background: "rgba(200,162,90,.12)", color: PORTAL.gold }}>
             <Filter size={22} />
           </div>
 
@@ -1940,19 +1928,19 @@ function FiltroStatusModal({ t, filtroAtual, onSelecionar, onFechar }) {
                       className="mem-filter-pill"
                       onClick={() => { onSelecionar(o.value); onFechar(); }}
                       style={ativo ? {
-                        borderColor: sc ? sc.border : `${AURA.gold}60`,
-                        background: sc ? sc.bg : "rgba(201,169,110,.1)",
+                        borderColor: sc ? sc.border : `${PORTAL.gold}60`,
+                        background: sc ? sc.bg : "rgba(200,162,90,.1)",
                       } : {}}
                   >
                     <span className="mem-filter-pill-label">
                       {sc
                           ? <span className="mem-filter-dot-lg" style={{ background: sc.text }} />
-                          : <Users size={14} style={{ color: AURA.gold }} />
+                          : <Users size={14} style={{ color: PORTAL.gold }} />
                       }
                       {o.label}
                     </span>
                     {ativo && (
-                        <CheckCircle2 size={17} style={{ color: sc ? sc.text : AURA.gold }} />
+                        <CheckCircle2 size={17} style={{ color: sc ? sc.text : PORTAL.gold }} />
                     )}
                   </div>
               );
@@ -1962,8 +1950,8 @@ function FiltroStatusModal({ t, filtroAtual, onSelecionar, onFechar }) {
           <button type="button" className="mem-confirm-btn-cancel" style={{ width: "100%" }} onClick={onFechar}>
             Fechar
           </button>
-        </motion.div>
-      </motion.div>
+        </Motion.div>
+      </Motion.div>
   );
 
   return createPortal(content, document.body);
@@ -1978,29 +1966,29 @@ function FiltroCargoModal({ selecionados, onAplicar, onFechar }) {
   };
 
   const content = (
-      <motion.div
+      <Motion.div
           className="mem-confirm-backdrop"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onFechar}
       >
-        <motion.div
+        <Motion.div
             className="mem-confirm-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
         />
-        <motion.div
+        <Motion.div
             className="mem-confirm-box"
             initial={{ scale: .92, opacity: 0, y: 10 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: .92, opacity: 0, y: 10 }}
             transition={{ type: "tween", duration: 0.22 }}
             onClick={e => e.stopPropagation()}
-            style={{ maxWidth: 400, borderColor: "rgba(0,61,165,.3)" }}
+            style={{ maxWidth: 400, borderColor: "rgba(200,162,90,.3)" }}
         >
-          <div className="mem-status-icon" style={{ background: "rgba(0,61,165,.12)", color: AURA.blue }}>
+          <div className="mem-status-icon" style={{ background: "rgba(200,162,90,.12)", color: PORTAL.gold }}>
             <Briefcase size={22} />
           </div>
 
@@ -2044,14 +2032,14 @@ function FiltroCargoModal({ selecionados, onAplicar, onFechar }) {
             <button
                 type="button"
                 className="mem-confirm-btn-delete"
-                style={{ background: `linear-gradient(135deg, ${AURA.blue}, ${AURA.blueDark})` }}
+                style={{ background: `linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldInk})`, color: "#0A0A0F" }}
                 onClick={() => { onAplicar(locais); onFechar(); }}
             >
               <CheckCircle2 size={13} /> Aplicar
             </button>
           </div>
-        </motion.div>
-      </motion.div>
+        </Motion.div>
+      </Motion.div>
   );
 
   return createPortal(content, document.body);
@@ -2060,29 +2048,29 @@ function FiltroCargoModal({ selecionados, onAplicar, onFechar }) {
 /* ─── Modal de Exportação em PDF ───────────────────────────── */
 function ExportarPdfModal({ onExportar, onFechar, exportando, quantidadeAtual }) {
   const content = (
-      <motion.div
+      <Motion.div
           className="mem-confirm-backdrop"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={exportando ? undefined : onFechar}
       >
-        <motion.div
+        <Motion.div
             className="mem-confirm-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
         />
-        <motion.div
+        <Motion.div
             className="mem-confirm-box"
             initial={{ scale: .92, opacity: 0, y: 10 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: .92, opacity: 0, y: 10 }}
             transition={{ type: "tween", duration: 0.22 }}
             onClick={e => e.stopPropagation()}
-            style={{ maxWidth: 400, borderColor: "rgba(0,61,165,.3)" }}
+            style={{ maxWidth: 400, borderColor: "rgba(200,162,90,.3)" }}
         >
-          <div className="mem-status-icon" style={{ background: "rgba(0,61,165,.12)", color: AURA.blue }}>
+          <div className="mem-status-icon" style={{ background: "rgba(200,162,90,.12)", color: PORTAL.gold }}>
             <Download size={22} />
           </div>
 
@@ -2122,7 +2110,7 @@ function ExportarPdfModal({ onExportar, onFechar, exportando, quantidadeAtual })
 
           {exportando && (
               <p className="mem-confirm-text" style={{ display: "flex", alignItems: "center", gap: 8, justifyContent: "center", marginBottom: 12 }}>
-                <Loader2 size={14} className="dl-spin" style={{ color: AURA.blue }} />
+                <Loader2 size={14} className="dl-spin" style={{ color: PORTAL.gold }} />
                 Preparando o PDF...
               </p>
           )}
@@ -2136,8 +2124,8 @@ function ExportarPdfModal({ onExportar, onFechar, exportando, quantidadeAtual })
           >
             Cancelar
           </button>
-        </motion.div>
-      </motion.div>
+        </Motion.div>
+      </Motion.div>
   );
 
   return createPortal(content, document.body);
@@ -2148,7 +2136,7 @@ function ToastStatus({ toast }) {
   if (!toast) return null;
   const sc = STATUS_COLORS[toast.status] || STATUS_COLORS.INATIVO;
   const content = (
-      <motion.div
+      <Motion.div
           className="mem-toast"
           initial={{ opacity: 0, y: 30, scale: .95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -2158,7 +2146,7 @@ function ToastStatus({ toast }) {
       >
         <span className="mem-toast-dot" style={{ background: sc.text }} />
         {toast.message}
-      </motion.div>
+      </Motion.div>
   );
   return createPortal(content, document.body);
 }
@@ -2557,7 +2545,7 @@ export default function MembrosRefatorado({ isDark = false }) {
         <div className="mem-content">
 
           {/* ── Header ── */}
-          <motion.header
+          <Motion.header
               className="mem-header"
               initial={{ opacity: 0, y: -18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -2566,9 +2554,9 @@ export default function MembrosRefatorado({ isDark = false }) {
             <div className="mem-header-left">
               <div style={{
                 width: 44, height: 44, borderRadius: 12, flexShrink: 0,
-                background: `linear-gradient(135deg, ${AURA.blue}, ${AURA.blueDark})`,
+                background: `linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldInk})`,
                 display: "flex", alignItems: "center", justifyContent: "center",
-                color: "#fff", fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 16,
+                color: "#0A0A0F", fontFamily: "'Fraunces', Georgia, serif", fontWeight: 600, fontSize: 16,
               }}>
                 <User size={20} />
               </div>
@@ -2589,10 +2577,10 @@ export default function MembrosRefatorado({ isDark = false }) {
                 <Plus size={13} /> Novo
               </button>
             </div>
-          </motion.header>
+          </Motion.header>
 
           {/* ── Busca + Filtro por Status + Filtro por Cargo ── */}
-          <motion.div
+          <Motion.div
               className="mem-search-row"
               initial={{ opacity: 0, y: -14 }}
               animate={{ opacity: 1, y: 0 }}
@@ -2612,7 +2600,7 @@ export default function MembrosRefatorado({ isDark = false }) {
                       className="dl-spin"
                       style={{
                         position: "absolute", right: 14, top: "50%",
-                        transform: "translateY(-50%)", color: AURA.gold,
+                        transform: "translateY(-50%)", color: PORTAL.gold,
                       }}
                   />
               )}
@@ -2639,10 +2627,10 @@ export default function MembrosRefatorado({ isDark = false }) {
             >
               <Briefcase size={16} />
               {filtroCargos.length > 0 && (
-                  <span className="mem-filter-dot" style={{ background: AURA.blue }} />
+                  <span className="mem-filter-dot" style={{ background: PORTAL.gold }} />
               )}
             </button>
-          </motion.div>
+          </Motion.div>
 
           {/* ── Chip do filtro ativo (status) ── */}
           {filtroStatus && (
@@ -2661,7 +2649,7 @@ export default function MembrosRefatorado({ isDark = false }) {
 
           {/* ── Chip do filtro ativo (cargo) ── */}
           {filtroCargos.length > 0 && (
-              <div className="mem-filter-chip" style={{ background: "rgba(0,61,165,.1)", color: AURA.blue, border: "1px solid rgba(0,61,165,.3)" }}>
+              <div className="mem-filter-chip" style={{ background: "rgba(200,162,90,.1)", color: PORTAL.gold, border: "1px solid rgba(200,162,90,.3)" }}>
                 Cargos: {filtroCargos.map(c => CARGO_LABELS[c] || c).join(", ")}
                 <button onClick={() => setFiltroCargos([])} title="Remover filtro">
                   <X size={12} />
@@ -2674,7 +2662,7 @@ export default function MembrosRefatorado({ isDark = false }) {
               <TelaCarregando isDark={isDark} minHeight="40vh" background="transparent" />
           ) : membrosFiltrados.length > 0 ? (
               <>
-                <motion.div
+                <Motion.div
                     className="mem-grid"
                     initial="hidden" animate="visible"
                     variants={{ hidden: {}, visible: { transition: { staggerChildren: .04 } } }}
@@ -2690,7 +2678,7 @@ export default function MembrosRefatorado({ isDark = false }) {
                         ? m.observacaoStatus
                         : (m.observacoes || "");
                     return (
-                        <motion.div
+                        <Motion.div
                             key={m.id}
                             className="mem-card"
                             variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }}
@@ -2719,7 +2707,7 @@ export default function MembrosRefatorado({ isDark = false }) {
                                   {m.status}
                                 </span>
                                 {m.profissao && (
-                                    <span className="mem-badge" style={{ background: `${AURA.gold}12`, color: AURA.gold, border: `1px solid ${AURA.gold}30` }}>
+                                    <span className="mem-badge" style={{ background: `${PORTAL.gold}12`, color: PORTAL.gold, border: `1px solid ${PORTAL.gold}30` }}>
                                       {m.profissao.slice(0, 12)}
                                     </span>
                                 )}
@@ -2737,24 +2725,24 @@ export default function MembrosRefatorado({ isDark = false }) {
                               {/* ✅ NOVO: prévia da observação diretamente no card */}
                               {observacaoPreview && (
                                   <div className="mem-card-obs" title={observacaoPreview} style={{ display: 'flex', alignItems: 'flex-start', gap: 4 }}>
-                                    <span style={{ color: AURA.gold, flexShrink: 0, marginTop: 1 }}>●</span>
+                                    <span style={{ color: PORTAL.gold, flexShrink: 0, marginTop: 1 }}>●</span>
                                     <span>{observacaoPreview}</span>
                                   </div>
                               )}
                             </div>
                             <ChevronRight className="mem-card-arrow" size={18} />
                           </div>
-                        </motion.div>
+                        </Motion.div>
                     );
                   })}
-                </motion.div>
+                </Motion.div>
 
                 {/* ── Scroll infinito ── */}
                 {temMais && (
                     <div ref={sentinelRef} className="mem-scroll-sentinel">
                       {(carregandoMais || buscandoTudo) && (
                           <>
-                            <Loader2 size={14} className="dl-spin" style={{ color: AURA.gold }} />
+                            <Loader2 size={14} className="dl-spin" style={{ color: PORTAL.gold }} />
                             Carregando mais membros...
                           </>
                       )}
@@ -2768,7 +2756,7 @@ export default function MembrosRefatorado({ isDark = false }) {
                 </p>
               </>
           ) : (
-              <motion.div
+              <Motion.div
                   className="mem-empty"
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -2787,13 +2775,13 @@ export default function MembrosRefatorado({ isDark = false }) {
                 </p>
                 {buscandoTudo && (
                     <div style={{ marginTop: 12, display: "flex", justifyContent: "center" }}>
-                      <Loader2 size={18} className="dl-spin" style={{ color: AURA.gold }} />
+                      <Loader2 size={18} className="dl-spin" style={{ color: PORTAL.gold }} />
                     </div>
                 )}
                 <button className="mem-btn-gold" style={{ marginTop: 16 }} onClick={abrirNovo}>
                   <Plus size={13} /> Adicionar Membro
                 </button>
-              </motion.div>
+              </Motion.div>
           )}
 
         </div>
@@ -2820,7 +2808,6 @@ export default function MembrosRefatorado({ isDark = false }) {
         <AnimatePresence>
           {filtroModalAberto && (
               <FiltroStatusModal
-                  t={t}
                   filtroAtual={filtroStatus}
                   onSelecionar={setFiltroStatus}
                   onFechar={() => setFiltroModalAberto(false)}

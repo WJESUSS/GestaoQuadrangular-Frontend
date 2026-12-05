@@ -24,7 +24,7 @@ function tk(isDark) {
   };
 }
 
-function GlobalStyles({ t, isDark }) {
+function GlobalStyles({ t, isDark, embedded = false }) {
   return (
       <style>{`
       @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap');
@@ -36,7 +36,8 @@ function GlobalStyles({ t, isDark }) {
       @keyframes tl-blink  { 0%,100%{opacity:1} 50%{opacity:.3} }
       @keyframes tl-shine  { from{transform:translateX(-100%)} to{transform:translateX(100%)} }
 
-      .tl-root { animation: tl-fadeUp .45s ease; }
+      .tl-root { animation: tl-fadeUp .45s ease; background: ${embedded ? "transparent" : "transparent"}; }
+      .tl-page { min-height: ${embedded ? "auto" : "auto"}; }
       .tl-spin { animation: tl-spin 1s linear infinite; }
 
       /* ── Inputs ── */
@@ -71,7 +72,7 @@ function GlobalStyles({ t, isDark }) {
         transition: all .25s;
       }
       .tl-tipo-btn.active {
-        background: linear-gradient(135deg, ${AURA.redDark}, ${AURA.red});
+        background: linear-gradient(135deg, #232327, #0B0B0D);
         color: #fff; box-shadow: 0 4px 16px rgba(200,16,46,.28);
       }
       .tl-tipo-btn.inactive {
@@ -94,9 +95,9 @@ function GlobalStyles({ t, isDark }) {
         color: ${isDark ? "#F87171" : AURA.redDark};
       }
       .tl-alert.success {
-        background: rgba(0,61,165,.08);
-        border: 1px solid rgba(0,61,165,.22);
-        color: ${isDark ? "#93C5FD" : AURA.blueDark};
+        background: ${isDark ? "rgba(200,162,90,.12)" : "rgba(200,162,90,.10)"};
+        border: 1px solid ${isDark ? "rgba(230,197,131,.28)" : "rgba(200,162,90,.30)"};
+        color: ${isDark ? AURA.goldLight : AURA.goldDim};
       }
 
       /* ── Form grid ── */
@@ -111,11 +112,11 @@ function GlobalStyles({ t, isDark }) {
 
       /* ── Save button ── */
       .tl-btn-save {
-        width: 100%; padding: 16px 24px; border: none; border-radius: 100px;
+        width: 100%; padding: 16px 24px; border: none; border-radius: 13px;
         cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
         font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600;
         letter-spacing: .16em; text-transform: uppercase;
-        background: linear-gradient(135deg, ${AURA.redDark}, ${AURA.red});
+        background: linear-gradient(135deg, #232327, #0B0B0D);
         color: #fff; position: relative; overflow: hidden;
         transition: all .3s; box-shadow: 0 6px 22px rgba(200,16,46,.28);
       }
@@ -151,7 +152,7 @@ function GlobalStyles({ t, isDark }) {
   );
 }
 
-export default function TesourariaLancamento({ isDark = false }) {
+export default function TesourariaLancamento({ isDark = false, embedded = false }) {
   const t = tk(isDark);
   const [membros, setMembros] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -200,8 +201,8 @@ export default function TesourariaLancamento({ isDark = false }) {
 
   return (
       <>
-        <GlobalStyles t={t} isDark={isDark} />
-        <div className="tl-root" style={{ maxWidth: 680, margin: "0 auto", padding: "4px 0 24px" }}>
+        <GlobalStyles t={t} isDark={isDark} embedded={embedded} />
+        <div className="tl-root" style={{ maxWidth: 680, margin: "0 auto", padding: embedded ? "0" : "4px 0 24px" }}>
 
           {/* ── Header ── */}
           <div style={{ marginBottom: 24 }}>
@@ -217,7 +218,7 @@ export default function TesourariaLancamento({ isDark = false }) {
             Registro de entrada
           </span>
             <h2 style={{
-              fontFamily: "'Playfair Display',serif",
+              fontFamily: "'Fraunces',serif",
               fontSize: "clamp(1.5rem,4vw,2rem)",
               fontWeight: 500, color: t.text,
               margin: 0, letterSpacing: ".02em",

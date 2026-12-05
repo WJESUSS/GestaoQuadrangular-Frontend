@@ -12,10 +12,10 @@ import { AURA, theme } from "../heroTheme";
 /* ─── Tokens AURA (Mesmo do Dashboard) ──────────────────────────────── */
 
 
-function GlobalStyles({ t, isDark }) {
+function GlobalStyles({ t, isDark, embedded = false }) {
     return (
         <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600&display=swap');
 
       @keyframes dl-spin   { to { transform: rotate(360deg); } }
       @keyframes dl-pulse  { 0%,100%{opacity:.2;} 50%{opacity:.05;} }
@@ -29,14 +29,15 @@ function GlobalStyles({ t, isDark }) {
 
       .tc-root {
         font-family: 'Inter', sans-serif;
-        background: ${t.bg};
+        background: ${embedded ? "transparent" : t.bg};
         color: ${t.text};
-        padding-bottom: 40px;
+        padding-bottom: ${embedded ? "0" : "40px"};
+        min-height: ${embedded ? "auto" : "100vh"};
         transition: background .3s, color .3s;
       }
 
       .tc-glow {
-        position: fixed; inset: 0; pointer-events: none; z-index: 0;
+        position: ${embedded ? "absolute" : "fixed"}; inset: 0; pointer-events: none; z-index: 0; display:${embedded ? "none" : "block"};
         background:
           radial-gradient(ellipse at 15% 0%, ${t.glow1} 0%, transparent 50%),
           radial-gradient(ellipse at 85% 100%, ${t.glow2} 0%, transparent 50%);
@@ -46,9 +47,9 @@ function GlobalStyles({ t, isDark }) {
       .tc-content {
         position: relative; z-index: 1;
         max-width: 1140px; margin: 0 auto;
-        padding: 0 18px;
+        padding: ${embedded ? "0" : "0 18px"};
       }
-      @media(max-width: 420px) { .tc-content { padding: 0 14px; } }
+      @media(max-width: 420px) { .tc-content { padding: ${embedded ? "0" : "0 14px"}; } }
 
       .tc-header {
         display: flex; flex-direction: column; gap: 18px;
@@ -60,7 +61,7 @@ function GlobalStyles({ t, isDark }) {
       }
 
       .tc-header-left h2 {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', serif;
         font-size: clamp(24px, 5vw, 32px);
         font-weight: 500; color: ${t.text};
         margin: 0 0 4px; letter-spacing: .02em;
@@ -80,7 +81,7 @@ function GlobalStyles({ t, isDark }) {
 
       .tc-year-input {
         background: transparent; border: none; outline: none;
-        font-family: 'Playfair Display', serif; font-weight: 500; font-size: 14px;
+        font-family: 'Fraunces', serif; font-weight: 500; font-size: 14px;
         color: ${t.text}; width: 64px; text-align: center;
         border-right: 1px solid ${t.border}; padding-right: 10px; margin-right: 6px;
         -moz-appearance: textfield;
@@ -120,7 +121,7 @@ function GlobalStyles({ t, isDark }) {
       .tc-card-icon {
         width: 44px; height: 44px; border-radius: 12px; display: flex;
         align-items: center; justify-content: center; margin-bottom: 12px;
-        background: var(--icon-bg, rgba(201,169,110,.08));
+        background: var(--icon-bg, rgba(200,162,90,.08));
         color: var(--icon-color, ${AURA.gold});
       }
 
@@ -131,7 +132,7 @@ function GlobalStyles({ t, isDark }) {
       }
 
       .tc-card-value {
-        font-family: 'Playfair Display', serif; font-size: 24px;
+        font-family: 'Fraunces', serif; font-size: 24px;
         font-weight: 600; color: var(--value-color, ${AURA.gold});
         margin: 0; word-break: break-word;
       }
@@ -143,7 +144,7 @@ function GlobalStyles({ t, isDark }) {
       }
       .tc-panel::before {
         content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-        background: linear-gradient(90deg, transparent, rgba(201,169,110,.2), transparent);
+        background: linear-gradient(90deg, transparent, rgba(200,162,90,.2), transparent);
       }
 
       .tc-panel-header {
@@ -153,13 +154,13 @@ function GlobalStyles({ t, isDark }) {
 
       .tc-panel-icon {
         width: 40px; height: 40px; border-radius: 11px;
-        background: rgba(201,169,110,.08); display: flex;
+        background: rgba(200,162,90,.08); display: flex;
         align-items: center; justify-content: center;
         color: ${AURA.gold}; flex-shrink: 0;
       }
 
       .tc-panel-title {
-        font-family: 'Playfair Display', serif; font-weight: 500;
+        font-family: 'Fraunces', serif; font-weight: 500;
         font-size: 13px; letter-spacing: .02em; color: ${t.text}; margin: 0;
       }
 
@@ -175,7 +176,7 @@ function GlobalStyles({ t, isDark }) {
         width: 100%; border-collapse: collapse; min-width: 500px;
       }
 
-      .tc-table thead tr { background: ${isDark ? "rgba(255,255,255,.02)" : "rgba(201,169,110,.03)"}; }
+      .tc-table thead tr { background: ${isDark ? "rgba(255,255,255,.02)" : "rgba(200,162,90,.03)"}; }
 
       .tc-table th {
         padding: 16px 18px; font-family: 'Inter', sans-serif;
@@ -191,14 +192,14 @@ function GlobalStyles({ t, isDark }) {
       @media(min-width: 768px) { .tc-table th, .tc-table td { padding: 16px 22px; } }
 
       .tc-table tbody tr { transition: background .15s; }
-      .tc-table tbody tr:hover { background: ${isDark ? "rgba(255,255,255,.03)" : "rgba(201,169,110,.04)"}; }
+      .tc-table tbody tr:hover { background: ${isDark ? "rgba(255,255,255,.03)" : "rgba(200,162,90,.04)"}; }
 
       .tc-month-cell {
-        font-family: 'Playfair Display', serif; font-weight: 500;
+        font-family: 'Fraunces', serif; font-weight: 500;
         font-size: 13px; color: ${t.text}; text-transform: capitalize;
       }
 
-      .tc-value-blue { color: ${AURA.blue}; font-weight: 600; }
+      .tc-value-gold { color: ${AURA.goldDim}; font-weight: 600; }
       .tc-value-yellow { color: ${AURA.yellow}; font-weight: 600; }
 
       .tc-bar-wrap {
@@ -208,17 +209,17 @@ function GlobalStyles({ t, isDark }) {
 
       .tc-bar-track {
         width: 60px; height: 3px;
-        background: ${isDark ? "rgba(201,169,110,.1)" : "rgba(201,169,110,.08)"};
+        background: ${isDark ? "rgba(200,162,90,.1)" : "rgba(200,162,90,.08)"};
         border-radius: 99px; overflow: hidden;
       }
 
       .tc-bar-fill {
-        height: 100%; background: linear-gradient(90deg, ${AURA.blue}, ${AURA.blueDark});
+        height: 100%; background: linear-gradient(90deg, ${AURA.gold}, ${AURA.goldDim});
         border-radius: 99px; transition: width .8s cubic-bezier(.4,0,.2,1);
       }
 
       .tc-bar-percent {
-        font-family: 'Playfair Display', serif; font-size: 11px;
+        font-family: 'Fraunces', serif; font-size: 11px;
         font-weight: 600; color: ${t.textMuted}; min-width: 32px; text-align: right;
       }
 
@@ -229,7 +230,7 @@ function GlobalStyles({ t, isDark }) {
       }
 
       .tc-skel { animation: dl-pulse 1.5s ease infinite; }
-      .tc-skel-block { background: ${isDark ? "rgba(201,169,110,.1)" : "rgba(201,169,110,.08)"}; border-radius: 12px; }
+      .tc-skel-block { background: ${isDark ? "rgba(200,162,90,.1)" : "rgba(200,162,90,.08)"}; border-radius: 12px; }
     `}</style>
     );
 }
@@ -237,7 +238,7 @@ function GlobalStyles({ t, isDark }) {
 const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho",
     "Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 
-export default function TesourariaComparativo({ isDark = false }) {
+export default function TesourariaComparativo({ isDark = false, embedded = false }) {
     const [comparativo, setComparativo] = useState([]);
     const [ano, setAno] = useState(new Date().getFullYear());
     const [loading, setLoading] = useState(true);
@@ -320,7 +321,7 @@ export default function TesourariaComparativo({ isDark = false }) {
                         isDark={isDark}
                         label="Total Dízimos"
                         valor={totais.dizimo}
-                        color={AURA.blue}
+                        color={AURA.gold}
                         icon={<Wallet size={18} />}
                     />
                     <MetricCard
@@ -357,8 +358,8 @@ export default function TesourariaComparativo({ isDark = false }) {
                             <BarChart data={comparativo} margin={{ top: 8, right: 4, left: -14, bottom: 0 }}>
                                 <defs>
                                     <linearGradient id="gD" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stopColor={AURA.blue} stopOpacity={1} />
-                                        <stop offset="100%" stopColor={AURA.blueDark} stopOpacity={0.25} />
+                                        <stop offset="0%" stopColor={AURA.gold} stopOpacity={1} />
+                                        <stop offset="100%" stopColor={AURA.goldDim} stopOpacity={0.2} />
                                     </linearGradient>
                                     <linearGradient id="gO" x1="0" y1="0" x2="0" y2="1">
                                         <stop offset="0%" stopColor={AURA.yellow} stopOpacity={1} />
@@ -368,7 +369,7 @@ export default function TesourariaComparativo({ isDark = false }) {
                                 <CartesianGrid
                                     strokeDasharray="3 3"
                                     vertical={false}
-                                    stroke={isDark ? "rgba(201,169,110,.08)" : "rgba(201,169,110,.1)"}
+                                    stroke={isDark ? "rgba(200,162,90,.08)" : "rgba(200,162,90,.1)"}
                                 />
                                 <XAxis
                                     dataKey="mes"
@@ -399,7 +400,7 @@ export default function TesourariaComparativo({ isDark = false }) {
                                 />
                                 <Tooltip
                                     cursor={{
-                                        fill: isDark ? "rgba(201,169,110,.07)" : "rgba(201,169,110,.04)",
+                                        fill: isDark ? "rgba(200,162,90,.07)" : "rgba(200,162,90,.04)",
                                         rx: 8,
                                     }}
                                     contentStyle={{
@@ -479,7 +480,7 @@ export default function TesourariaComparativo({ isDark = false }) {
                                         <td className="tc-month-cell">
                                             {MESES[c.mes - 1]}
                                         </td>
-                                        <td className="tc-value-blue">
+                                        <td className="tc-value-gold">
                                             R$ {fmt(c.totalDizimo)}
                                         </td>
                                         <td className="tc-value-yellow">
@@ -513,8 +514,6 @@ export default function TesourariaComparativo({ isDark = false }) {
 }
 
 function MetricCard({ isDark, label, valor, color, icon }) {
-    const t = theme(isDark);
-
     return (
         <motion.div
             className="tc-card"

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import {
     Search, Filter, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, X,
     Shield, RefreshCw, AlertTriangle,
@@ -8,7 +8,8 @@ import {
 } from "lucide-react";
 import api from "../../services/api.js";
 import TelaCarregando from "../../components/TelaCarregando.jsx";
-import { AURA, theme } from "../heroTheme";
+import { AURA } from "../heroTheme";
+import { ADM, adminTheme } from "./adminTheme";
 
 /* ─── Tokens AURA ─────────────────────────────────────────────────────── */
 
@@ -16,7 +17,7 @@ import { AURA, theme } from "../heroTheme";
 function GlobalStyles({ t, isDark }) {
     return (
         <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600&display=swap');
 
       @keyframes dl-spin   { to { transform: rotate(360deg); } }
       @keyframes dl-pulse  { 0%,100%{opacity:.2;} 50%{opacity:.05;} }
@@ -64,13 +65,13 @@ function GlobalStyles({ t, isDark }) {
 
       .aud-header-icon {
         width: 48px; height: 48px; border-radius: 14px;
-        background: linear-gradient(135deg, ${AURA.redDark}, ${AURA.red});
+        background: linear-gradient(135deg, ${ADM.goldInk}, ${ADM.gold});
         display: flex; align-items: center; justify-content: center;
-        color: #fff; flex-shrink: 0;
+        color: ${ADM.black}; flex-shrink: 0;
       }
 
       .aud-header-text h1 {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', serif;
         font-size: clamp(24px, 5vw, 32px);
         font-weight: 500; color: ${t.text};
         margin: 0 0 4px; letter-spacing: .02em;
@@ -78,7 +79,7 @@ function GlobalStyles({ t, isDark }) {
 
       .aud-header-text p {
         font-size: 10px; font-weight: 500; letter-spacing: .16em;
-        text-transform: uppercase; color: ${AURA.red}; margin: 0 0 8px;
+        text-transform: uppercase; color: ${t.gold}; margin: 0 0 8px;
         display: flex; align-items: center; gap: 6px;
       }
 
@@ -97,8 +98,8 @@ function GlobalStyles({ t, isDark }) {
       }
 
       .aud-btn-primary {
-        background: linear-gradient(135deg, ${AURA.blueDark}, ${AURA.blue});
-        color: #fff; box-shadow: 0 6px 20px rgba(0,61,165,.25);
+        background: linear-gradient(135deg, ${ADM.goldStrong}, ${ADM.gold});
+        color: ${ADM.black}; box-shadow: 0 6px 20px rgba(200,162,90,.25);
       }
       .aud-btn-primary:hover { opacity: .88; transform: translateY(-1px); }
 
@@ -106,7 +107,7 @@ function GlobalStyles({ t, isDark }) {
         background: none; border: 1px solid ${t.border};
         color: ${t.textMuted}; transition: all .25s;
       }
-      .aud-btn-ghost:hover { border-color: ${AURA.gold}; color: ${AURA.gold}; }
+      .aud-btn-ghost:hover { border-color: ${ADM.gold}; color: ${t.gold}; }
 
       .aud-card {
         background: ${t.bgEl}; border: 1px solid ${t.border};
@@ -140,7 +141,7 @@ function GlobalStyles({ t, isDark }) {
         outline: none; font-family: 'Inter', sans-serif; font-size: 13px;
         transition: all .25s;
       }
-      .aud-input:focus { border-color: ${AURA.gold}; box-shadow: 0 0 0 3px rgba(201,169,110,.08); }
+      .aud-input:focus { border-color: ${ADM.gold}; box-shadow: 0 0 0 3px rgba(200,162,90,.08); }
       .aud-input::placeholder { color: ${t.placeholder}; }
 
       .aud-select {
@@ -152,7 +153,7 @@ function GlobalStyles({ t, isDark }) {
         outline: none; font-family: 'Inter', sans-serif; font-size: 13px;
         cursor: pointer; transition: all .25s; appearance: none; -webkit-appearance: none;
       }
-      .aud-select:focus { border-color: ${AURA.gold}; box-shadow: 0 0 0 3px rgba(201,169,110,.08); }
+      .aud-select:focus { border-color: ${ADM.gold}; box-shadow: 0 0 0 3px rgba(200,162,90,.08); }
 
       /* ✅ Força cor das options no tema escuro (Chrome/Edge/Firefox) */
       .aud-select option {
@@ -213,9 +214,9 @@ function GlobalStyles({ t, isDark }) {
 
       .aud-avatar {
         width: 28px; height: 28px; border-radius: 8px;
-        background: linear-gradient(135deg, ${AURA.redDark}, ${AURA.blue});
+        background: linear-gradient(135deg, ${ADM.goldInk}, ${ADM.gold});
         display: flex; align-items: center; justify-content: center;
-        color: #fff; font-family: 'Playfair Display', serif;
+        color: ${ADM.black}; font-family: 'Fraunces', serif;
         font-weight: 600; font-size: 11px; flex-shrink: 0;
       }
 
@@ -285,10 +286,10 @@ function GlobalStyles({ t, isDark }) {
         align-items: center; justify-content: center; transition: all .25s;
         font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 600;
       }
-      .aud-page-btn:hover:not(:disabled) { border-color: ${AURA.gold}; color: ${AURA.gold}; }
+      .aud-page-btn:hover:not(:disabled) { border-color: ${ADM.gold}; color: ${t.gold}; }
       .aud-page-btn.active {
-        background: linear-gradient(135deg, ${AURA.blueDark}, ${AURA.blue});
-        color: #fff; border-color: transparent;
+        background: linear-gradient(135deg, ${ADM.goldStrong}, ${ADM.gold});
+        color: ${ADM.black}; border-color: transparent;
       }
       .aud-page-btn:disabled { opacity: .35; cursor: not-allowed; }
 
@@ -351,12 +352,12 @@ function AcaoBadge({ acao }) {
 
 function EntidadeTag({ entidade }) {
     const colors = {
-        MEMBRO:     { c: AURA.blue,   b: "rgba(15,42,74,.12)"   },
-        VISITANTE:  { c: AURA.gold,   b: "rgba(184,137,46,.12)" },
-        CELULA:     { c: "#1E7A46",   b: "rgba(30,122,70,.12)"  },
-        FICHA:      { c: AURA.goldLight, b: "rgba(217,174,94,.12)" },
-        USUARIO:    { c: AURA.blueDark, b: "rgba(10,29,51,.12)" },
-        SECRETARIA: { c: AURA.yellow, b: "rgba(184,137,46,.12)" },
+        MEMBRO:     { c: ADM.gold,       b: "rgba(200,162,90,.12)" },
+        VISITANTE:  { c: ADM.goldStrong, b: "rgba(230,197,131,.12)" },
+        CELULA:     { c: "#1E7A46",      b: "rgba(30,122,70,.12)"  },
+        FICHA:      { c: ADM.gold,       b: "rgba(200,162,90,.12)" },
+        USUARIO:    { c: ADM.goldInk,    b: "rgba(138,106,47,.12)" },
+        SECRETARIA: { c: ADM.goldStrong, b: "rgba(230,197,131,.12)" },
     };
     const s = colors[entidade] || { c: "#888", b: "rgba(128,128,128,.1)" };
     return (
@@ -411,7 +412,7 @@ function AuditoriaRow({ reg, isDark, t }) {
             <tr onClick={() => setOpen(o => !o)}>
                 <td className="aud-expand-icon">
                     {open
-                        ? <ChevronUp   size={16} style={{ color: AURA.red }} />
+                        ? <ChevronUp   size={16} style={{ color: t.gold }} />
                         : <ChevronDown size={16} style={{ color: t.textMuted }} />}
                 </td>
                 <td className="aud-date">{formatDate(reg.dataHora)}</td>
@@ -442,7 +443,7 @@ function AuditoriaRow({ reg, isDark, t }) {
                 {open && (
                     <tr className="aud-detail-panel">
                         <td colSpan={7}>
-                            <motion.div
+                            <Motion.div
                                 initial={{ height: 0, opacity: 0 }}
                                 animate={{ height: "auto", opacity: 1 }}
                                 exit={{ height: 0, opacity: 0 }}
@@ -472,7 +473,7 @@ function AuditoriaRow({ reg, isDark, t }) {
                                     <p className="aud-detail-label" style={{ marginBottom: 10 }}>Campos Alterados</p>
                                     <DetalhesDiff detalhes={reg.detalhes} />
                                 </div>
-                            </motion.div>
+                            </Motion.div>
                         </td>
                     </tr>
                 )}
@@ -597,7 +598,7 @@ function Paginacao({ page, totalPages, irPara }) {
     }
 
     return (
-        <motion.div className="aud-pagination" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+        <Motion.div className="aud-pagination" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
             <button className="aud-page-btn" disabled={page === 0} onClick={() => irPara(0)} title="Primeira página">
                 <ChevronsLeft size={14} />
             </button>
@@ -619,7 +620,7 @@ function Paginacao({ page, totalPages, irPara }) {
             <button className="aud-page-btn" disabled={page >= tp - 1} onClick={() => irPara(tp - 1)} title="Última página">
                 <ChevronsRight size={14} />
             </button>
-        </motion.div>
+        </Motion.div>
     );
 }
 
@@ -632,7 +633,7 @@ export default function HistoricoAuditoria({ isDark = false, embedded = false })
     const [totalItems,  setTotalItems]  = useState(0);
     const [showFiltros, setShowFiltros] = useState(false);
 
-    const t = theme(isDark);
+    const t = adminTheme(isDark);
 
     const [filtros, setFiltros] = useState({
         entidade: "", acao: "", usuario: "", entidadeId: "",
@@ -758,9 +759,9 @@ export default function HistoricoAuditoria({ isDark = false, embedded = false })
 
                     <AnimatePresence>
                         {showFiltros && (
-                            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }} style={{ overflow: "hidden", marginBottom: 16 }}>
+                            <Motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }} style={{ overflow: "hidden", marginBottom: 16 }}>
                                 <FiltrosPanel filtros={filtros} setFiltro={setFiltro} aplicar={aplicar} limpar={limpar} t={t} />
-                            </motion.div>
+                            </Motion.div>
                         )}
                     </AnimatePresence>
 
@@ -783,7 +784,7 @@ export default function HistoricoAuditoria({ isDark = false, embedded = false })
             <div className="aud-glow" />
 
             <div className="aud-content">
-                <motion.div className="aud-header" initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+                <Motion.div className="aud-header" initial={{ opacity: 0, y: -18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
                     <div className="aud-header-left">
                         <div className="aud-header-icon"><Shield size={24} /></div>
                         <div className="aud-header-text">
@@ -800,27 +801,27 @@ export default function HistoricoAuditoria({ isDark = false, embedded = false })
                             <RefreshCw size={14} className={loading ? "dl-spin" : ""} />
                         </button>
                     </div>
-                </motion.div>
+                </Motion.div>
 
                 <AnimatePresence>
                     {showFiltros && (
-                        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }} style={{ overflow: "hidden", marginBottom: 20 }}>
+                        <Motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }} style={{ overflow: "hidden", marginBottom: 20 }}>
                             <FiltrosPanel filtros={filtros} setFiltro={setFiltro} aplicar={aplicar} limpar={limpar} t={t} />
-                        </motion.div>
+                        </Motion.div>
                     )}
                 </AnimatePresence>
 
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4, delay: 0.1 }}>
+                <Motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4, delay: 0.1 }}>
                     {statsEl}
-                </motion.div>
+                </Motion.div>
 
-                <motion.div className="aud-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.2 }}>
+                <Motion.div className="aud-card" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.2 }}>
                     <TabelaAuditoria registros={registros} loading={loading} erro={erro} isDark={isDark} t={t} onRetry={() => buscar()} />
-                </motion.div>
+                </Motion.div>
 
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4, delay: 0.3 }}>
+                <Motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4, delay: 0.3 }}>
                     <Paginacao page={filtros.page} totalPages={totalPages} irPara={irPara} />
-                </motion.div>
+                </Motion.div>
 
                 <div className="aud-footer">
                     © IEQ Pituaçu · Sistema de Auditoria · {new Date().getFullYear()}

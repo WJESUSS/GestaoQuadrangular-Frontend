@@ -1,15 +1,15 @@
 import React, { useEffect, useState } from "react";
 import api from "../../services/api.js";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import {
   Send, CheckCircle2, Search, MessageCircle, Sparkles, Gift
 } from "lucide-react";
 import TelaCarregando from "../../components/TelaCarregando.jsx";
 
 const IEQ = {
-  red: "#C8102E", redDark: "#8B0B1F", redLight: "#E8294A",
-  yellow: "#FDB813", yellowDark: "#C48C00",
-  blue: "#003DA5", blueDark: "#002470", blueLight: "#1A56C4",
+  red: "#C8A25A", redDark: "#8A6A2F", redLight: "#E6C583",
+  yellow: "#C8A25A", yellowDark: "#8A6A2F",
+  blue: "#C8A25A", blueDark: "#8A6A2F", blueLight: "#E6C583",
   white: "#FFFFFF", offWhite: "#F5F0E8",
   dark: "#0A0608", darkCard: "#110A0D",
 };
@@ -35,7 +35,7 @@ function QuadrangularCross({ size = 28 }) {
         <rect x="38" y="4"  width="24" height="92" rx="3" fill="url(#gVB)" filter="url(#glowB)" />
         <rect x="4"  y="38" width="92" height="24" rx="3" fill="url(#gHB)" filter="url(#glowB)" />
         <rect x="38" y="38" width="24" height="24" rx="2" fill={IEQ.yellow} filter="url(#glowB)" />
-        <rect x="43" y="43" width="14" height="14" rx="1" fill="#FFE066" opacity="0.55" />
+        <rect x="43" y="43" width="14" height="14" rx="1" fill="#E6C583" opacity="0.55" />
       </svg>
   );
 }
@@ -79,7 +79,7 @@ export default function AniversariantesPremium({ isDark = false }) {
   const textSecondary = isDark ? "rgba(245,240,232,.45)" : "rgba(26,10,13,.45)";
 
   const globalStyles = `
-    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600&display=swap');
     * { box-sizing: border-box; }
     @keyframes stripe {
       0%   { background-position: 0 0; }
@@ -91,9 +91,9 @@ export default function AniversariantesPremium({ isDark = false }) {
       position:fixed; inset:0; pointer-events:none; z-index:0;
       background: repeating-linear-gradient(
         -55deg,
-        ${isDark ? "rgba(200,16,46,.04)" : "rgba(253,184,19,.06)"} 0 10px,
+        ${isDark ? "rgba(200,162,90,.04)" : "rgba(200,162,90,.06)"} 0 10px,
         transparent 10px 20px,
-        ${isDark ? "rgba(253,184,19,.03)" : "rgba(200,16,46,.04)"} 20px 30px,
+        ${isDark ? "rgba(200,162,90,.03)" : "rgba(200,162,90,.04)"} 20px 30px,
         transparent 30px 40px
       );
       background-size:60px 60px;
@@ -101,17 +101,17 @@ export default function AniversariantesPremium({ isDark = false }) {
     .ieq-input-aniv {
       width:100%;
       background:${isDark ? "rgba(255,255,255,.04)" : "rgba(0,0,0,.03)"};
-      border:1px solid ${isDark ? "rgba(200,16,46,.2)" : "rgba(200,16,46,.18)"};
+      border:1px solid ${isDark ? "rgba(200,162,90,.2)" : "rgba(200,162,90,.18)"};
       color:${isDark ? IEQ.offWhite : "#1A0A0D"};
       padding:14px 14px 14px 44px; border-radius:12px; outline:none;
-      font-family:'EB Garamond',serif; font-size:15px;
+      font-family:'Inter',sans-serif; font-size:15px;
       transition: all .25s;
     }
-    .ieq-input-aniv:focus { border-color:${IEQ.red}; box-shadow:0 0 0 3px rgba(200,16,46,.12); }
+    .ieq-input-aniv:focus { border-color:${IEQ.red}; box-shadow:0 0 0 3px rgba(200,162,90,.12); }
     .ieq-input-aniv::placeholder { color:${isDark ? "rgba(245,240,232,.25)" : "rgba(26,10,13,.3)"}; }
     .aniv-member-card {
       background: ${isDark ? "rgba(17,10,13,.97)" : "rgba(255,255,255,.92)"};
-      border: 1px solid ${isDark ? "rgba(200,16,46,.12)" : "rgba(200,16,46,.1)"};
+      border: 1px solid ${isDark ? "rgba(200,162,90,.12)" : "rgba(200,162,90,.1)"};
       border-radius:16px; padding:14px 16px;
       display:flex; align-items:center; gap:14px;
       transition: all .25s;
@@ -125,15 +125,15 @@ export default function AniversariantesPremium({ isDark = false }) {
     .aniv-member-card.no-phone {
       opacity:.5;
     }
-    .pulse-ring-b { position:absolute; border-radius:50%; border:1px solid rgba(253,184,19,.4); animation: pulse 3s ease-in-out infinite; }
-    .divider-b { height:1px; background: linear-gradient(90deg, transparent, ${isDark ? "rgba(253,184,19,.25)" : "rgba(200,16,46,.2)"}, transparent); margin:8px 0; }
+    .pulse-ring-b { position:absolute; border-radius:50%; border:1px solid rgba(200,162,90,.4); animation: pulse 3s ease-in-out infinite; }
+    .divider-b { height:1px; background: linear-gradient(90deg, transparent, ${isDark ? "rgba(200,162,90,.25)" : "rgba(200,162,90,.2)"}, transparent); margin:8px 0; }
     .send-all-btn {
       position:fixed; bottom:28px; left:50%; transform:translateX(-50%);
       background: linear-gradient(135deg, ${IEQ.yellowDark}, ${IEQ.yellow});
       color: ${IEQ.dark}; border:none; border-radius:99px;
-      font-family:'Cinzel',serif; font-size:10px; font-weight:700; letter-spacing:.16em;
+      font-family:'Fraunces',serif; font-size:10px; font-weight:700; letter-spacing:.16em;
       padding:18px 40px; cursor:pointer; display:flex; align-items:center; gap:10px;
-      box-shadow: 0 12px 32px rgba(253,184,19,.4);
+      box-shadow: 0 12px 32px rgba(200,162,90,.4);
       transition: all .3s; white-space:nowrap; z-index:100;
     }
     .send-all-btn:hover { filter:brightness(1.08); transform:translateX(-50%) translateY(-3px); }
@@ -167,58 +167,58 @@ export default function AniversariantesPremium({ isDark = false }) {
   );
 
   return (
-      <div style={{ minHeight:"100vh", background:bg, color:textPrimary, fontFamily:"'EB Garamond',serif", position:"relative", paddingBottom:100 }}>
+      <div style={{ minHeight:"100vh", background:bg, color:textPrimary, fontFamily:"'Inter',sans-serif", position:"relative", paddingBottom:100 }}>
         <style>{globalStyles}</style>
         <div className="ieq-bg-aniv" />
 
         <div style={{ position:"relative", zIndex:10, maxWidth:640, margin:"0 auto", padding:"32px 16px 0" }}>
 
           {/* Header */}
-          <motion.header initial={{ opacity:0, y:-20 }} animate={{ opacity:1, y:0 }}
+          <Motion.header initial={{ opacity:0, y:-20 }} animate={{ opacity:1, y:0 }}
                          style={{ display:"flex", alignItems:"center", gap:18, marginBottom:36 }}>
             <div style={{ position:"relative", display:"inline-flex", alignItems:"center", justifyContent:"center" }}>
               <div className="pulse-ring-b" style={{ width:68, height:68 }} />
-              <div style={{ width:50, height:50, borderRadius:"50%", background:isDark ? "#1A0A0D" : "#fff", border:`1px solid rgba(253,184,19,.4)`, display:"flex", alignItems:"center", justifyContent:"center" }}>
+              <div style={{ width:50, height:50, borderRadius:"50%", background:isDark ? "#1A0A0D" : "#fff", border:`1px solid rgba(200,162,90,.4)`, display:"flex", alignItems:"center", justifyContent:"center" }}>
                 <QuadrangularCross size={28} />
               </div>
             </div>
             <div>
-              <p style={{ fontFamily:"'Cinzel',serif", fontSize:9, letterSpacing:".2em", color:textSecondary, margin:0 }}>
+              <p style={{ fontFamily:"'Fraunces',serif", fontSize:9, letterSpacing:".2em", color:textSecondary, margin:0 }}>
                 IGREJA UNIÃO E PODER
               </p>
-              <h1 style={{ fontFamily:"'Cinzel',serif", fontSize:20, fontWeight:700, letterSpacing:".14em", margin:0,
+              <h1 style={{ fontFamily:"'Fraunces',serif", fontSize:20, fontWeight:700, letterSpacing:".14em", margin:0,
                 background:`linear-gradient(90deg, ${IEQ.yellowDark}, ${IEQ.yellow}, ${IEQ.red})`,
                 WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", backgroundClip:"text" }}>
                 CELEBRAÇÕES
               </h1>
             </div>
             <Sparkles size={20} style={{ color:IEQ.yellow, marginLeft:"auto" }} />
-          </motion.header>
+          </Motion.header>
 
           {/* Hero Card */}
-          <motion.div initial={{ opacity:0, y:24 }} animate={{ opacity:1, y:0 }} transition={{ delay:.1 }}
-                      style={{ borderRadius:20, padding:"32px 28px", marginBottom:28, background:`linear-gradient(135deg, ${IEQ.dark}, #1A0A0D)`, border:`1px solid rgba(253,184,19,.2)`, position:"relative", overflow:"hidden" }}>
-            <div style={{ position:"absolute", inset:0, backgroundImage:`repeating-linear-gradient(-55deg,rgba(253,184,19,.04) 0 10px,transparent 10px 20px)`, backgroundSize:"40px 40px" }} />
+          <Motion.div initial={{ opacity:0, y:24 }} animate={{ opacity:1, y:0 }} transition={{ delay:.1 }}
+                      style={{ borderRadius:20, padding:"32px 28px", marginBottom:28, background:`linear-gradient(135deg, ${IEQ.dark}, #1A0A0D)`, border:`1px solid rgba(200,162,90,.2)`, position:"relative", overflow:"hidden" }}>
+            <div style={{ position:"absolute", inset:0, backgroundImage:`repeating-linear-gradient(-55deg,rgba(200,162,90,.04) 0 10px,transparent 10px 20px)`, backgroundSize:"40px 40px" }} />
             <div style={{ position:"relative", zIndex:1 }}>
               <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:10 }}>
                 <Gift size={16} style={{ color:IEQ.yellow }} />
-                <span style={{ fontFamily:"'Cinzel',serif", fontSize:9, letterSpacing:".2em", color:"rgba(253,184,19,.6)" }}>
+                <span style={{ fontFamily:"'Fraunces',serif", fontSize:9, letterSpacing:".2em", color:"rgba(200,162,90,.6)" }}>
                   ANIVERSARIANTES DE HOJE
                 </span>
               </div>
-              <p style={{ fontFamily:"'Cinzel',serif", fontSize:56, fontWeight:700, color:"#fff", margin:"0 0 20px", lineHeight:1 }}>
+              <p style={{ fontFamily:"'Fraunces',serif", fontSize:56, fontWeight:700, color:"#fff", margin:"0 0 20px", lineHeight:1 }}>
                 {lista.length}
               </p>
-              <div style={{ display:"flex", justifyContent:"space-between", fontFamily:"'Cinzel',serif", fontSize:9, letterSpacing:".15em", color:"rgba(255,255,255,.4)", marginBottom:8 }}>
+              <div style={{ display:"flex", justifyContent:"space-between", fontFamily:"'Fraunces',serif", fontSize:9, letterSpacing:".15em", color:"rgba(255,255,255,.4)", marginBottom:8 }}>
                 <span>PROGRESSO DE ENVIOS</span>
                 <span>{Math.round(progresso)}%</span>
               </div>
               <div style={{ height:6, borderRadius:99, background:"rgba(255,255,255,.08)", overflow:"hidden" }}>
-                <motion.div initial={{ width:0 }} animate={{ width:`${progresso}%` }} transition={{ duration:1.2, ease:"easeOut" }}
+                <Motion.div initial={{ width:0 }} animate={{ width:`${progresso}%` }} transition={{ duration:1.2, ease:"easeOut" }}
                             style={{ height:"100%", borderRadius:99, background:`linear-gradient(90deg, ${IEQ.red}, ${IEQ.yellow})` }} />
               </div>
             </div>
-          </motion.div>
+          </Motion.div>
 
           {/* Busca */}
           <div style={{ position:"relative", marginBottom:24 }}>
@@ -229,7 +229,7 @@ export default function AniversariantesPremium({ isDark = false }) {
           <div className="divider-b" style={{ marginBottom:20 }} />
 
           {/* Lista */}
-          <motion.div initial="hidden" animate="visible" variants={{ visible:{ transition:{ staggerChildren:.06 } } }}
+          <Motion.div initial="hidden" animate="visible" variants={{ visible:{ transition:{ staggerChildren:.06 } } }}
                       style={{ display:"flex", flexDirection:"column", gap:10 }}>
             <AnimatePresence>
               {filtrados.map(m => {
@@ -238,7 +238,7 @@ export default function AniversariantesPremium({ isDark = false }) {
                 const temFone   = !!link;
 
                 return (
-                    <motion.div key={m.id} variants={itemVariants} layout
+                    <Motion.div key={m.id} variants={itemVariants} layout
                                 className={`aniv-member-card${jaEnviado ? " sent" : ""}${!temFone ? " no-phone" : ""}`}>
 
                       {/* Avatar */}
@@ -248,16 +248,16 @@ export default function AniversariantesPremium({ isDark = false }) {
                             : `linear-gradient(135deg, ${IEQ.redDark}, ${IEQ.yellow})`,
                         display:"flex", alignItems:"center", justifyContent:"center",
                         color: jaEnviado || !temFone ? textSecondary : "#fff",
-                        fontFamily:"'Cinzel',serif", fontWeight:700, fontSize:16 }}>
+                        fontFamily:"'Fraunces',serif", fontWeight:700, fontSize:16 }}>
                         {m.nome?.charAt(0).toUpperCase()}
                       </div>
 
                       {/* Info */}
                       <div style={{ flex:1, minWidth:0 }}>
-                        <p style={{ fontFamily:"'Cinzel',serif", fontSize:12, fontWeight:700, letterSpacing:".1em", color:textPrimary, margin:"0 0 2px", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
+                        <p style={{ fontFamily:"'Fraunces',serif", fontSize:12, fontWeight:700, letterSpacing:".1em", color:textPrimary, margin:"0 0 2px", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
                           {m.nome}
                         </p>
-                        <p style={{ fontFamily:"'EB Garamond',serif", fontSize:13, color:textSecondary, margin:0 }}>
+                        <p style={{ fontFamily:"'Inter',sans-serif", fontSize:13, color:textSecondary, margin:0 }}>
                           {temFone ? m.telefone : "📵 Sem telefone cadastrado"}
                         </p>
                       </div>
@@ -279,21 +279,21 @@ export default function AniversariantesPremium({ isDark = false }) {
                             flexShrink:0, transition:"all .2s",
                             background: !temFone
                                 ? (isDark ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.05)")
-                                : jaEnviado ? "rgba(0,61,165,.1)" : `linear-gradient(135deg, ${IEQ.redDark}, ${IEQ.red})`,
+                                : jaEnviado ? "rgba(200,162,90,.1)" : `linear-gradient(135deg, ${IEQ.redDark}, ${IEQ.red})`,
                             color: !temFone ? "#888" : jaEnviado ? IEQ.blue : "#fff",
                           }}>
                         {jaEnviado ? <CheckCircle2 size={18} /> : <MessageCircle size={18} />}
                       </button>
-                    </motion.div>
+                    </Motion.div>
                 );
               })}
             </AnimatePresence>
-          </motion.div>
+          </Motion.div>
         </div>
 
         {/* Botão flutuante — só aparece se há pendentes COM telefone */}
         {!loading && progresso < 100 && pendentes.length > 0 && (
-            <motion.button initial={{ y:100 }} animate={{ y:0 }} className="send-all-btn"
+            <Motion.button initial={{ y:100 }} animate={{ y:0 }} className="send-all-btn"
                            onClick={() => {
                              pendentes.forEach(p => {
                                const l = obterLink(p);
@@ -302,7 +302,7 @@ export default function AniversariantesPremium({ isDark = false }) {
                              setEnviados(new Set(lista.map(l => l.id)));
                            }}>
               <Send size={16} /> ENVIAR PARA TODOS ({pendentes.length})
-            </motion.button>
+            </Motion.button>
         )}
       </div>
   );

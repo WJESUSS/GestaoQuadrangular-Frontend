@@ -140,7 +140,7 @@ function Coluna({ isDark, t, titulo, lista, tipo, icon, iconBg, accentColor, acc
                         {isFiel ? "Contribuintes" : "Pendentes"}
                     </p>
                     <p style={{
-                        fontFamily: "'Playfair Display',serif", fontSize: 15,
+                        fontFamily: "'Fraunces',serif", fontSize: 15,
                         fontWeight: 500, color: t.text, margin: 0,
                     }}>
                         {titulo}
@@ -190,7 +190,7 @@ function Coluna({ isDark, t, titulo, lista, tipo, icon, iconBg, accentColor, acc
                                     : (isDark ? "rgba(200,16,46,.12)"  : "rgba(200,16,46,.08)"),
                                 border: `1px solid ${isFiel ? "rgba(16,185,129,.22)" : "rgba(200,16,46,.2)"}`,
                                 display: "flex", alignItems: "center", justifyContent: "center",
-                                fontFamily: "'Playfair Display',serif", fontWeight: 600,
+                                fontFamily: "'Fraunces',serif", fontWeight: 600,
                                 fontSize: 15, color: isFiel ? "#059669" : AURA.red,
                             }}>
                                 {m.nome?.charAt(0).toUpperCase()}
@@ -236,7 +236,7 @@ function Coluna({ isDark, t, titulo, lista, tipo, icon, iconBg, accentColor, acc
 /* ─── Componente Principal ──────────────────────────────────────────── */
 let _cache = null;
 
-export default function TesourariaDizimistas({ isDark = false }) {
+export default function TesourariaDizimistas({ isDark = false, embedded = false }) {
     const t = theme(isDark);
     const [fieis,   setFieis]   = useState(_cache?.fieis   || []);
     const [infieis, setInfieis] = useState(_cache?.infieis || []);
@@ -273,7 +273,7 @@ export default function TesourariaDizimistas({ isDark = false }) {
     return (
         <>
             <style>{`
-                @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap');
+                @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap');
                 @keyframes dz-fade  { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
                 @keyframes dz-pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
                 @keyframes dz-blink { 0%,100%{opacity:1} 50%{opacity:.3} }
@@ -301,7 +301,7 @@ export default function TesourariaDizimistas({ isDark = false }) {
                         Monitoramento Mensal
                     </span>
                     <h2 style={{
-                        fontFamily: "'Playfair Display',serif",
+                        fontFamily: "'Fraunces',serif",
                         fontSize: "clamp(1.5rem,4vw,2rem)",
                         fontWeight: 500, color: t.text, margin: 0, letterSpacing: ".02em",
                     }}>
@@ -351,7 +351,7 @@ export default function TesourariaDizimistas({ isDark = false }) {
                                             Contribuintes
                                         </p>
                                         <p style={{
-                                            fontFamily: "'Playfair Display',serif", fontSize: 28,
+                                            fontFamily: "'Fraunces',serif", fontSize: 28,
                                             fontWeight: 600, color: t.text, margin: 0, lineHeight: 1,
                                         }}>
                                             {fieis.length}
@@ -397,7 +397,7 @@ export default function TesourariaDizimistas({ isDark = false }) {
                                             Pendentes
                                         </p>
                                         <p style={{
-                                            fontFamily: "'Playfair Display',serif", fontSize: 28,
+                                            fontFamily: "'Fraunces',serif", fontSize: 28,
                                             fontWeight: 600, color: t.text, margin: 0, lineHeight: 1,
                                         }}>
                                             {infieis.length}

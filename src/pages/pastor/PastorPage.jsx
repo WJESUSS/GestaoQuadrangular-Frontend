@@ -1,8 +1,8 @@
-import React, { useEffect, useState, useMemo, useRef } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { createPortal } from "react-dom";
 import api from "../../services/api.js";
 import { getFotoUrl } from "../../utils/foto.js";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 
 import PainelPastor               from "./PainelPastor";
 import RelatorioCelula            from "./RelatorioCelula";
@@ -25,22 +25,23 @@ import {
 } from "lucide-react";
 import TelaCarregando from "../../components/TelaCarregando.jsx";
 import BoasVindas     from "../../components/BoasVindas.jsx";
-import { AURA, theme } from "../heroTheme";
+import { AURA } from "../heroTheme";
+import { PT as PORTAL, pastorTheme } from "../../theme/portalTheme";
 
 /* ─── Menu items ─────────────────────────────────────────────────── */
 const MENU_ITEMS = [
-  { icon: LayoutDashboard,           name: "Dashboard",     desc: "Visão Geral",    aba: "dashboard",              color: AURA.blue },
-  { icon: Contact,                   name: "Células",       desc: "Visita Pastoral", aba: "celulas",                color: AURA.gold },
-  { icon: FileText,                  name: "Relatórios",    desc: "Células",         aba: "relatorio-celulas",      color: AURA.goldLight },
-  { icon: Users,                     name: "Secretaria",    desc: "Discipulado",     aba: "discipulado",            color: AURA.blueLight },
-  { icon: UserCheck,                 name: "Discipulado",   desc: "Relatórios Cel.",  aba: "acompanhamento-discipulado", color: AURA.blue },
-  { icon: Share2,                    name: "Multiplicação", desc: "Novas Células",   aba: "multiplicacoes",         color: AURA.gold },
-  { icon: Trophy,                    name: "Ranking",       desc: "Desempenho",      aba: "ranking-celulas",        color: AURA.yellow },
-  { icon: Flame,                     name: "Missão 70",     desc: "Evangelismo",     aba: "missao70",               color: AURA.goldLight },
-  { icon: ClipboardList,             name: "Pendências",    desc: "Itens Abertos",   aba: "pendencias",             color: AURA.blueDark },
-  { icon: AlertTriangle,             name: "Alertas",       desc: "Notificações",    aba: "alertas",                color: AURA.gold },
-  { icon: Church,                    name: "Cultos",        desc: "Relatórios",      aba: "cultos",                 color: AURA.goldLight },
-  { icon: Activity,                  name: "Painel",        desc: "Pastoral",        aba: "painel-pastoral",        color: AURA.gold, modal: true },
+  { icon: LayoutDashboard,           name: "Dashboard",     desc: "Visão Geral",    aba: "dashboard",              color: PORTAL.goldStrong },
+  { icon: Contact,                   name: "Células",       desc: "Visita Pastoral", aba: "celulas",                color: PORTAL.gold },
+  { icon: FileText,                  name: "Relatórios",    desc: "Células",         aba: "relatorio-celulas",      color: PORTAL.goldStrong },
+  { icon: Users,                     name: "Secretaria",    desc: "Discipulado",     aba: "discipulado",            color: PORTAL.gold },
+  { icon: UserCheck,                 name: "Discipulado",   desc: "Relatórios Cel.",  aba: "acompanhamento-discipulado", color: PORTAL.goldStrong },
+  { icon: Share2,                    name: "Multiplicação", desc: "Novas Células",   aba: "multiplicacoes",         color: PORTAL.gold },
+  { icon: Trophy,                    name: "Ranking",       desc: "Desempenho",      aba: "ranking-celulas",        color: PORTAL.goldStrong },
+  { icon: Flame,                     name: "Missão 70",     desc: "Evangelismo",     aba: "missao70",               color: PORTAL.gold },
+  { icon: ClipboardList,             name: "Pendências",    desc: "Itens Abertos",   aba: "pendencias",             color: PORTAL.goldInk },
+  { icon: AlertTriangle,             name: "Alertas",       desc: "Notificações",    aba: "alertas",                color: PORTAL.gold },
+  { icon: Church,                    name: "Cultos",        desc: "Relatórios",      aba: "cultos",                 color: PORTAL.goldStrong },
+  { icon: Activity,                  name: "Painel",        desc: "Pastoral",        aba: "painel-pastoral",        color: PORTAL.gold, modal: true },
 ];
 
 const PAGE_TITLES = {
@@ -72,7 +73,7 @@ function IEQCross({ size = 36 }) {
 function GlobalStyles({ t, isDark }) {
   return (
       <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600&display=swap');
 
       *, *::before, *::after { box-sizing: border-box; }
 
@@ -138,7 +139,7 @@ function GlobalStyles({ t, isDark }) {
 
       .pp-header-line {
         height: 2px; position: sticky; top: 60px; z-index: 49;
-        background: linear-gradient(90deg, ${AURA.redDark}, ${AURA.red}, ${AURA.yellow}, ${AURA.blue}, transparent);
+        background: linear-gradient(90deg, transparent 0%, ${PORTAL.goldInk} 18%, ${PORTAL.goldStrong} 50%, ${PORTAL.goldInk} 82%, transparent 100%);
         flex-shrink: 0;
         opacity: .85;
       }
@@ -160,7 +161,7 @@ function GlobalStyles({ t, isDark }) {
         background: ${isDark ? "rgba(14,14,22,.98)" : "#fff"};
         display: flex; align-items: center; justify-content: center; overflow: hidden;
         position: relative; z-index: 1;
-        font-family: 'Playfair Display', serif; font-weight: 600; font-size: 15px; color: ${t.gold};
+        font-family: 'Fraunces', serif; font-weight: 600; font-size: 15px; color: ${t.gold};
         flex-shrink: 0;
         box-shadow: 0 2px 10px ${isDark ? "rgba(201,169,110,.12)" : "rgba(201,169,110,.15)"};
       }
@@ -175,7 +176,7 @@ function GlobalStyles({ t, isDark }) {
       }
       @media(min-width:480px) { .pp-eyebrow { font-size: 9px; margin-bottom: 2px; } }
       .pp-title {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', serif;
         font-size: clamp(14px, 3.5vw, 20px);
         font-weight: 500; color: ${t.text}; margin: 0; line-height: 1.2;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -206,7 +207,7 @@ function GlobalStyles({ t, isDark }) {
         text-transform: uppercase; color: ${isDark ? "rgba(201,169,110,.6)" : "#8B7A50"}; line-height: 1;
       }
       .pp-stat-chip-val {
-        font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 600;
+        font-family: 'Fraunces', serif; font-size: 16px; font-weight: 600;
         color: ${t.text}; line-height: 1.2;
       }
 
@@ -222,7 +223,7 @@ function GlobalStyles({ t, isDark }) {
       @media(min-width:480px) { .pp-btn-ico { width: 38px; height: 38px; border-radius: 12px; } }
 
       .pp-btn-back {
-        background: ${isDark ? "rgba(255,255,255,.03)" : "rgba(30,63,102,.05)"};
+        background: ${isDark ? "rgba(255,255,255,.03)" : "rgba(200,162,90,.05)"};
         border: 1px solid ${isDark ? "rgba(201,169,110,.08)" : "rgba(201,169,110,.14)"};
         border-radius: 10px; width: 34px; height: 34px;
         cursor: pointer; display: flex; align-items: center; justify-content: center;
@@ -235,14 +236,14 @@ function GlobalStyles({ t, isDark }) {
       .pp-btn-exit {
         display: flex; align-items: center; gap: 6px;
         padding: 0 12px; height: 34px; border-radius: 100px; border: none; cursor: pointer;
-        background: linear-gradient(135deg, ${AURA.redDark}, ${AURA.red});
-        color: #fff; font-family: 'Inter', sans-serif;
-        font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+        background: linear-gradient(135deg, ${PORTAL.goldStrong}, ${PORTAL.gold});
+        color: ${PORTAL.black}; font-family: 'Inter', sans-serif;
+        font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
         transition: all .3s cubic-bezier(.4,0,.2,1);
-        box-shadow: 0 4px 16px rgba(200,16,46,.22), 0 1px 3px rgba(200,16,46,.15);
+        box-shadow: 0 4px 16px rgba(200,162,90,.24), 0 1px 3px rgba(200,162,90,.16);
         white-space: nowrap; flex-shrink: 0;
       }
-      .pp-btn-exit:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(200,16,46,.30), 0 2px 4px rgba(200,16,46,.18); }
+      .pp-btn-exit:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(200,162,90,.32), 0 2px 4px rgba(200,162,90,.18); }
       @media(min-width:480px) { .pp-btn-exit { padding: 0 14px; height: 38px; } }
       .pp-btn-exit-label { display: none; }
       @media(min-width:400px) { .pp-btn-exit-label { display: inline; } }
@@ -358,11 +359,11 @@ function GlobalStyles({ t, isDark }) {
 
 /* ─── Sino de Aniversariantes ─────────────────────────────────────── */
 const CORES_SINO = [
-  { bg: "rgba(200,16,46,.12)",   text: "#9B0B1E" },
-  { bg: "rgba(0,61,165,.10)",    text: "#002470" },
-  { bg: "rgba(253,184,19,.15)",  text: "#C48C00" },
-  { bg: "rgba(201,169,110,.15)", text: "#8B6F3E" },
-  { bg: "rgba(139,92,246,.12)",  text: "#5B21B6" },
+  { bg: "rgba(200,162,90,.16)", text: "#8A6A2F" },
+  { bg: "rgba(230,197,131,.18)", text: "#6E5424" },
+  { bg: "rgba(21,21,23,.08)", text: "#151517" },
+  { bg: "rgba(200,162,90,.12)", text: "#A07C38" },
+  { bg: "rgba(138,106,47,.14)", text: "#6B5324" },
 ];
 
 function sinoInitials(nome = "") {
@@ -526,7 +527,7 @@ function SinoPastor({ isDark, t }) {
                     width: 38, height: 38, borderRadius: "50%", flexShrink: 0,
                     display: "flex", alignItems: "center", justifyContent: "center",
                     background: cor.bg, color: cor.text,
-                    fontFamily: "'Playfair Display',serif", fontSize: 13, fontWeight: 600,
+                    fontFamily: "'Fraunces',serif", fontSize: 13, fontWeight: 600,
                     border: `2px solid ${isToday ? "rgba(201,169,110,.4)" : "rgba(128,128,128,.18)"}`,
                   }}>
                     {sinoInitials(m.nome)}
@@ -605,10 +606,10 @@ function SinoPastor({ isDark, t }) {
                 <span className="pp-badge" style={{
                   position: "absolute", top: -5, right: -5,
                   minWidth: 17, height: 17, borderRadius: 9,
-                  background: AURA.red, color: "#fff",
+                  background: t.gold, color: PORTAL.black,
                   fontSize: 9, fontWeight: 700,
                   display: "flex", alignItems: "center", justifyContent: "center",
-                  padding: "0 4px", border: `2px solid ${isDark ? AURA.dark : AURA.light}`,
+                  padding: "0 4px", border: `2px solid ${isDark ? PORTAL.black : PORTAL.paper}`,
                   fontFamily: "'Inter', sans-serif",
                 }}>
               {hoje.length}
@@ -684,7 +685,7 @@ export default function PastorPage() {
   const [loading,       setLoading]       = useState(true);
   const [isDark,        setIsDark]        = useState(() => localStorage.getItem("theme") === "dark");
 
-  const t = theme(isDark);
+  const t = pastorTheme(isDark);
 
   useEffect(() => { localStorage.setItem("theme", isDark ? "dark" : "light"); }, [isDark]);
 
@@ -785,7 +786,7 @@ export default function PastorPage() {
 
             <button className="pp-btn-ico" onClick={() => setIsDark(d => !d)} aria-label="Tema">
               <AnimatePresence mode="wait" initial={false}>
-                <motion.span
+                <Motion.span
                     key={isDark ? "sun" : "moon"}
                     initial={{ opacity: 0, rotate: -90, scale: .5 }}
                     animate={{ opacity: 1, rotate: 0,   scale: 1   }}
@@ -794,7 +795,7 @@ export default function PastorPage() {
                     style={{ display: "inline-flex", position: "absolute" }}
                 >
                   {isDark ? <Sun size={15} /> : <Moon size={15} />}
-                </motion.span>
+                </Motion.span>
               </AnimatePresence>
             </button>
 
@@ -819,7 +820,7 @@ export default function PastorPage() {
             <AnimatePresence mode="sync">
               {abaAtiva === "dashboard" ? (
 
-                  <motion.div
+                  <Motion.div
                       key="dashboard"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1, transition: { duration: .3 } }}
@@ -828,30 +829,33 @@ export default function PastorPage() {
                   >
                     {/* ════ MENU GRID ════ */}
                     <div className="pp-menu-grid">
-                      {MENU_ITEMS.map(({ icon: Icon, name, desc, aba, color, modal }) => (
-                          <motion.div
-                              key={aba}
+                      {MENU_ITEMS.map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <Motion.div
+                              key={item.aba}
                               className="pp-menu-card"
                               whileHover={{ y: -5 }}
                               whileTap={{ scale: .96 }}
-                              onClick={() => modal ? setShowPainel(true) : setAbaAtiva(aba)}
+                              onClick={() => item.modal ? setShowPainel(true) : setAbaAtiva(item.aba)}
                           >
-                            <style>{`.pp-menu-card:hover::before{ background: linear-gradient(135deg,${color}66,${color}); }`}</style>
-                            <div className="pp-menu-icon" style={{ background: `${color}18`, color }}>
+                            <style>{`.pp-menu-card:hover::before{ background: linear-gradient(135deg,${item.color}66,${item.color}); }`}</style>
+                            <div className="pp-menu-icon" style={{ background: `${item.color}18`, color: item.color }}>
                               <Icon size={20} />
                             </div>
                             <div>
-                              <p className="pp-menu-name">{name}</p>
-                              <p className="pp-menu-desc">{desc}</p>
+                              <p className="pp-menu-name">{item.name}</p>
+                              <p className="pp-menu-desc">{item.desc}</p>
                             </div>
-                          </motion.div>
-                      ))}
+                          </Motion.div>
+                        );
+                      })}
                     </div>
-                  </motion.div>
+                  </Motion.div>
 
               ) : (
 
-                  <motion.div
+                  <Motion.div
                       key={abaAtiva}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1, transition: { duration: .3 } }}
@@ -867,7 +871,7 @@ export default function PastorPage() {
                     {abaAtiva === "cultos"                  && <RelatorioCultos           isDark={isDark} />}
                     {abaAtiva === "pendencias"              && <TelaPendencias            isDark={isDark} />}
                     {abaAtiva === "missao70"                && <RelatorioMissao70Pastor   isDark={isDark} />}
-                  </motion.div>
+                  </Motion.div>
 
               )}
             </AnimatePresence>
@@ -893,12 +897,12 @@ export default function PastorPage() {
         {/* ════ MODAL PASTOR ════ */}
         {showPainel && createPortal(
             <div style={{ position: "fixed", inset: 0, zIndex: 999, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-              <motion.div
+              <Motion.div
                   initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                   style={{ position: "fixed", inset: 0, background: isDark ? "rgba(10,10,15,.88)" : "rgba(245,240,232,.88)", backdropFilter: "blur(4px)" }}
                   onClick={() => setShowPainel(false)}
               />
-              <motion.div
+              <Motion.div
                   initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
                   transition={{ type: "tween", duration: .28 }}
                   style={{
@@ -966,7 +970,7 @@ export default function PastorPage() {
                 <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "20px 16px" }}>
                   <PainelPastor isDark={isDark} />
                 </div>
-              </motion.div>
+              </Motion.div>
             </div>,
             document.body
         )}

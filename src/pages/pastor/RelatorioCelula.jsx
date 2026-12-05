@@ -6,12 +6,13 @@ import {
     UserCheck, MessageSquare, TrendingUp, UserPlus, Ban, AlertTriangle,
     Bell, BellRing, CheckCheck, Clock, Briefcase, Plane, HeartPulse, HelpCircle, UserX,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import { createPortal } from "react-dom";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import TelaCarregando from "../../components/TelaCarregando.jsx";
-import { AURA, theme } from "../heroTheme";
+import { AURA } from "../heroTheme";
+import { PT as PORTAL, pastorTheme } from "../../theme/portalTheme";
 
 
 
@@ -27,10 +28,10 @@ const MOTIVO_LABELS = {
 };
 
 const JUSTIFICATIVAS = {
-    TRABALHO: { label: "Trabalho",  icon: <Briefcase  size={11} />, cor: "#1E4571", bg: "rgba(30,69,113,.10)", borda: "rgba(30,69,113,.28)" },
-    VIAGEM:   { label: "Viagem",    icon: <Plane      size={11} />, cor: "#0F2A4A", bg: "rgba(15,42,74,.10)",  borda: "rgba(15,42,74,.28)" },
-    DOENCA:   { label: "Doença",    icon: <HeartPulse size={11} />, cor: "#B8892E", bg: "rgba(184,137,46,.12)", borda: "rgba(184,137,46,.30)" },
-    OUTROS:   { label: "Outros",    icon: <HelpCircle size={11} />, cor: "#D9AE5E", bg: "rgba(217,174,94,.14)", borda: "rgba(217,174,94,.32)" },
+    TRABALHO: { label: "Trabalho",  icon: <Briefcase  size={11} />, cor: "#8A6A2F", bg: "rgba(200,162,90,.10)", borda: "rgba(200,162,90,.28)" },
+    VIAGEM:   { label: "Viagem",    icon: <Plane      size={11} />, cor: "#8A6A2F", bg: "rgba(138,106,47,.10)",  borda: "rgba(138,106,47,.28)" },
+    DOENCA:   { label: "Doença",    icon: <HeartPulse size={11} />, cor: PORTAL.gold, bg: "rgba(138,106,47,.12)", borda: "rgba(138,106,47,.30)" },
+    OUTROS:   { label: "Outros",    icon: <HelpCircle size={11} />, cor: PORTAL.goldStrong, bg: "rgba(230,197,131,.14)", borda: "rgba(230,197,131,.32)" },
 };
 
 function getMotivoLabel(m) { return MOTIVO_LABELS[m] || { label: m || "Não informado", icone: "📋" }; }
@@ -61,7 +62,7 @@ function marcarTodasLidas(ids) { localStorage.setItem(NOTIF_KEY, JSON.stringify(
 function GlobalStylesRel({ t, isDark }) {
     return (
         <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
 
       *, *::before, *::after { box-sizing: border-box; }
 
@@ -109,7 +110,7 @@ function GlobalStylesRel({ t, isDark }) {
         background: linear-gradient(135deg, ${t.gold}, ${t.goldLight});
         color: #0A0A0F; font-family: 'Inter', sans-serif;
         font-size: 10px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase;
-        transition: all .25s; box-shadow: 0 4px 18px rgba(201,169,110,.25);
+        transition: all .25s; box-shadow: 0 4px 18px rgba(200,162,90,.25);
         -webkit-user-select: none; user-select: none; touch-action: manipulation;
         min-height: 44px;
       }
@@ -120,7 +121,7 @@ function GlobalStylesRel({ t, isDark }) {
         display: flex; align-items: center; gap: 6px;
         padding: 12px 16px; border-radius: 100px;
         border: 1px solid ${t.border}; cursor: pointer;
-        background: ${isDark ? "rgba(255,255,255,.04)" : "rgba(201,169,110,.06)"};
+        background: ${isDark ? "rgba(255,255,255,.04)" : "rgba(200,162,90,.06)"};
         color: ${t.textSec}; font-family: 'Inter', sans-serif;
         font-size: 10px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase;
         transition: all .25s; -webkit-user-select: none; user-select: none;
@@ -134,10 +135,10 @@ function GlobalStylesRel({ t, isDark }) {
         padding: 12px 14px; border-radius: 100px; cursor: pointer; transition: all .2s;
         -webkit-user-select: none; user-select: none; touch-action: manipulation;
       }
-      .rl-bell-btn.active  { background: linear-gradient(135deg, ${AURA.yellow}, ${t.yellow}); border: none; color: #1A1008; box-shadow: 0 4px 18px rgba(253,184,19,.28); }
-      .rl-bell-btn.inactive { background: ${isDark ? "rgba(255,255,255,.04)" : "rgba(201,169,110,.06)"}; border: 1px solid ${t.border}; color: ${t.textSec}; }
+      .rl-bell-btn.active  { background: linear-gradient(135deg, ${PORTAL.goldStrong}, ${t.gold}); border: none; color: #1A1008; box-shadow: 0 4px 18px rgba(200,162,90,.28); }
+      .rl-bell-btn.inactive { background: ${isDark ? "rgba(255,255,255,.04)" : "rgba(200,162,90,.06)"}; border: 1px solid ${t.border}; color: ${t.textSec}; }
       .rl-bell-btn.active:active, .rl-bell-btn.inactive:active { transform: scale(.94); }
-      .rl-bell-count { background: #fff; color: ${t.yellow}; border-radius: 99px; font-family:'Inter',sans-serif; font-size:10px; font-weight:700; padding:1px 7px; min-width:20px; text-align:center; }
+      .rl-bell-count { background: #fff; color: ${t.gold}; border-radius: 99px; font-family:'Inter',sans-serif; font-size:10px; font-weight:700; padding:1px 7px; min-width:20px; text-align:center; }
 
       /* ── Divider ── */
       .rl-divider { display:flex; align-items:center; gap:10px; margin:0 0 16px; }
@@ -162,7 +163,7 @@ function GlobalStylesRel({ t, isDark }) {
         color-scheme: ${isDark ? "dark" : "light"};
         min-height: 48px;
       }
-      .rl-input:focus { border-color: rgba(201,169,110,.5); box-shadow: 0 0 0 3px rgba(201,169,110,.1); }
+      .rl-input:focus { border-color: rgba(200,162,90,.5); box-shadow: 0 0 0 3px rgba(200,162,90,.1); }
       @media(max-width: 520px) { .rl-filters { flex-direction:column; align-items:stretch; } .rl-input { width:100%; } }
 
       /* ── KPI Grid ── */
@@ -179,14 +180,14 @@ function GlobalStylesRel({ t, isDark }) {
         flex-direction: column; gap: 10px; backdrop-filter: blur(24px);
         position: relative; overflow: hidden;
       }
-      .rl-kpi-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(201,169,110,.2),transparent); }
+      .rl-kpi-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(200,162,90,.2),transparent); }
       .rl-kpi-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
       .rl-kpi-label { font-size:8px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:${t.textMuted}; margin:0 0 1px; }
-      .rl-kpi-value { font-family:'Playfair Display',serif; font-size:clamp(20px,4vw,26px); font-weight:600; color:${t.text}; margin:0; line-height:1; }
-      .rl-kpi-card.hero { background:linear-gradient(135deg,${AURA.blue},${AURA.blueDark}); border:1px solid rgba(201,169,110,.12); }
+      .rl-kpi-value { font-family:'Fraunces',serif; font-size:clamp(20px,4vw,26px); font-weight:600; color:${t.text}; margin:0; line-height:1; }
+      .rl-kpi-card.hero { background:linear-gradient(135deg,${PORTAL.gold},${PORTAL.goldInk}); border:1px solid rgba(200,162,90,.12); }
       .rl-kpi-card.hero .rl-kpi-label { color:rgba(255,255,255,.6); }
       .rl-kpi-card.hero .rl-kpi-value { color:#fff; }
-      .rl-kpi-card.alert { background:linear-gradient(135deg,${AURA.yellow},${t.yellow}); border:none; }
+      .rl-kpi-card.alert { background:linear-gradient(135deg,${PORTAL.goldStrong},${t.gold}); border:none; }
       .rl-kpi-card.alert .rl-kpi-label { color:rgba(26,16,8,.65); }
       .rl-kpi-card.alert .rl-kpi-value { color:#1A1008; }
 
@@ -211,29 +212,29 @@ function GlobalStylesRel({ t, isDark }) {
         position: relative; display: flex; flex-direction: column;
         -webkit-user-select: none; user-select: none; touch-action: manipulation;
       }
-      .rl-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(201,169,110,.2),transparent); z-index:1; }
+      .rl-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(200,162,90,.2),transparent); z-index:1; }
       @media(hover:hover) { .rl-card:hover { transform:translateY(-4px); border-color:${t.cardHover}; box-shadow:0 14px 36px rgba(0,0,0,${isDark?".45":".1"}); } }
       .rl-card:active { opacity:.88; }
       .rl-card-strip { height:4px; flex-shrink:0; }
       .rl-card-body { padding:16px 18px; flex:1; }
       .rl-card-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-      .rl-card-title { font-family:'Playfair Display',serif; font-size:15px; font-weight:500; letter-spacing:.02em; color:${t.text}; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .rl-card-title { font-family:'Fraunces',serif; font-size:15px; font-weight:500; letter-spacing:.02em; color:${t.text}; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
       .rl-card-date { font-size:12px; color:${t.textSec}; margin:0; font-family:'Inter',sans-serif; }
       .rl-card-lider { font-size:11.5px; color:${t.gold}; margin:0; font-family:'Inter',sans-serif; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
       .rl-card-tag { display:flex; align-items:center; gap:7px; padding:8px 11px; border-radius:10px; font-size:9px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; }
       .rl-card-stats { display:grid; grid-template-columns:1fr 1fr 1fr; border-top:1px solid ${t.border}; }
       .rl-card-stat { padding:12px 8px; text-align:center; }
       .rl-card-stat+.rl-card-stat { border-left:1px solid ${t.border}; }
-      .rl-card-stat-value { font-family:'Playfair Display',serif; font-size:18px; font-weight:600; margin:0; }
+      .rl-card-stat-value { font-family:'Fraunces',serif; font-size:18px; font-weight:600; margin:0; }
       .rl-card-stat-label { font-size:7.5px; letter-spacing:.13em; text-transform:uppercase; color:${t.textMuted}; margin:3px 0 0; }
       .rl-card-footer { padding:12px 18px; display:flex; align-items:center; justify-content:space-between; font-size:9px; font-weight:600; letter-spacing:.13em; text-transform:uppercase; border-top:1px solid ${t.border}; min-height:44px; }
 
       /* ── Empty ── */
       .rl-empty { text-align:center; padding:48px 24px; background:${t.bgEl}; border:1.5px dashed ${t.border}; border-radius:18px; margin-top:6px; backdrop-filter:blur(24px); }
-      .rl-empty p { font-family:'Playfair Display',serif; font-size:14px; font-weight:500; letter-spacing:.04em; color:${t.textSec}; margin:12px 0 0; }
-      .rl-empty-alert { text-align:center; padding:56px 24px; background:${isDark?"rgba(253,184,19,.04)":"rgba(253,184,19,.07)"}; border:1.5px dashed rgba(253,184,19,.35); border-radius:18px; margin-top:6px; backdrop-filter:blur(24px); }
-      .rl-empty-alert .rl-empty-icon { width:64px; height:64px; margin:0 auto 16px; border-radius:50%; background:rgba(253,184,19,.13); display:flex; align-items:center; justify-content:center; animation:rl-pulse 3s ease-in-out infinite; }
-      .rl-empty-alert h3 { font-family:'Playfair Display',serif; font-size:18px; font-weight:500; color:${t.text}; margin:0 0 6px; }
+      .rl-empty p { font-family:'Fraunces',serif; font-size:14px; font-weight:500; letter-spacing:.04em; color:${t.textSec}; margin:12px 0 0; }
+      .rl-empty-alert { text-align:center; padding:56px 24px; background:${isDark?"rgba(200,162,90,.04)":"rgba(200,162,90,.07)"}; border:1.5px dashed rgba(200,162,90,.35); border-radius:18px; margin-top:6px; backdrop-filter:blur(24px); }
+      .rl-empty-alert .rl-empty-icon { width:64px; height:64px; margin:0 auto 16px; border-radius:50%; background:rgba(200,162,90,.13); display:flex; align-items:center; justify-content:center; animation:rl-pulse 3s ease-in-out infinite; }
+      .rl-empty-alert h3 { font-family:'Fraunces',serif; font-size:18px; font-weight:500; color:${t.text}; margin:0 0 6px; }
       .rl-empty-alert p { font-family:'Inter',sans-serif; font-size:13px; color:${t.textSec}; margin:0 0 18px; line-height:1.5; }
       @media(max-width:420px) { .rl-empty-alert { padding:40px 18px; } .rl-empty-alert .rl-empty-icon { width:52px; height:52px; } .rl-empty-alert h3 { font-size:16px; } .rl-empty-alert p { font-size:12px; } }
 
@@ -272,7 +273,7 @@ function GlobalStylesRel({ t, isDark }) {
       /* Handle do bottom sheet */
       .rl-sheet-handle {
         width: 40px; height: 4px; border-radius: 2px;
-        background: rgba(201,169,110,.3);
+        background: rgba(200,162,90,.3);
         margin: 10px auto 0; flex-shrink: 0;
       }
       @media(min-width: 640px) { .rl-sheet-handle { display: none; } }
@@ -316,7 +317,7 @@ function GlobalStylesRel({ t, isDark }) {
         .rl-stat-cell:nth-child(odd) { border-left:none; }
         .rl-stat-cell:nth-child(n+3) { border-top:1px solid ${t.border}; }
       }
-      .rl-stat-num { font-family:'Playfair Display',serif; font-size:clamp(18px,5vw,22px); font-weight:600; margin:0; }
+      .rl-stat-num { font-family:'Fraunces',serif; font-size:clamp(18px,5vw,22px); font-weight:600; margin:0; }
       .rl-stat-lbl { font-size:8px; letter-spacing:.12em; text-transform:uppercase; color:${t.textMuted}; margin:3px 0 0; font-family:'Inter',sans-serif; }
 
       /* ── Tab Panel ── */
@@ -327,11 +328,11 @@ function GlobalStylesRel({ t, isDark }) {
       .rl-person-row {
         display: flex; align-items: center; gap: 12px;
         padding: 13px 14px; border-radius: 14px;
-        border: 1px solid ${isDark ? "rgba(201,169,110,.08)" : "rgba(201,169,110,.14)"};
-        background: ${isDark ? "rgba(255,255,255,.02)" : "rgba(201,169,110,.03)"};
+        border: 1px solid ${isDark ? "rgba(200,162,90,.08)" : "rgba(200,162,90,.14)"};
+        background: ${isDark ? "rgba(255,255,255,.02)" : "rgba(200,162,90,.03)"};
         min-height: 64px;
       }
-      .rl-avatar { width:42px; height:42px; border-radius:12px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-family:'Playfair Display',serif; font-weight:600; font-size:16px; }
+      .rl-avatar { width:42px; height:42px; border-radius:12px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-weight:600; font-size:16px; }
       .rl-person-name { font-family:'Inter',sans-serif; font-size:14px; font-weight:400; color:${t.text}; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
       .rl-person-sub { font-size:11px; color:${t.textMuted}; margin-top:2px; font-family:'Inter',sans-serif; }
 
@@ -527,7 +528,7 @@ function NotificacaoPanel({ naoRealizadas, isDark, t, onVerDetalhes, semRelatori
                     <>
                         <div className="rl-notif-overlay" onClick={() => setAberto(false)} />
 
-                        <motion.div
+                        <Motion.div
                             className="rl-notif-panel"
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -536,7 +537,7 @@ function NotificacaoPanel({ naoRealizadas, isDark, t, onVerDetalhes, semRelatori
                         >
                             <div className="rl-sheet-handle" />
 
-                            <div style={{ padding:"14px 18px 12px", background:`linear-gradient(135deg,${AURA.yellow},${t.yellow})`, display:"flex", alignItems:"center", justifyContent:"space-between", gap:8, flexWrap:"wrap" }}>
+                            <div style={{ padding:"14px 18px 12px", background:`linear-gradient(135deg,${PORTAL.goldStrong},${t.gold})`, display:"flex", alignItems:"center", justifyContent:"space-between", gap:8, flexWrap:"wrap" }}>
                                 <div style={{ display:"flex", alignItems:"center", gap:10 }}>
                                     <BellRing size={16} style={{ color:"#1A1008" }} />
                                     <span style={{ fontFamily:"'Inter',sans-serif", fontSize:10, letterSpacing:".15em", fontWeight:700, color:"#1A1008", textTransform:"uppercase" }}>{semRelatorios ? "Sem células" : "Células não realizadas"}</span>
@@ -561,8 +562,8 @@ function NotificacaoPanel({ naoRealizadas, isDark, t, onVerDetalhes, semRelatori
                                     <div style={{ padding:"32px 20px", textAlign:"center" }}>
                                         {semRelatorios ? (
                                             <>
-                                                <AlertTriangle size={28} style={{ color: t.yellow, margin:"0 auto 10px" }} />
-                                                <p style={{ fontFamily:"'Inter',sans-serif", fontSize:11, color: t.yellow, margin:"0 0 6px", textTransform:"uppercase", letterSpacing:".12em", fontWeight:600 }}>Nenhuma célula cadastrada</p>
+                                                <AlertTriangle size={28} style={{ color: t.gold, margin:"0 auto 10px" }} />
+                                                <p style={{ fontFamily:"'Inter',sans-serif", fontSize:11, color: t.gold, margin:"0 0 6px", textTransform:"uppercase", letterSpacing:".12em", fontWeight:600 }}>Nenhuma célula cadastrada</p>
                                                 <p style={{ fontFamily:"'Inter',sans-serif", fontSize:10, color:t.textSec, margin:0 }}>Não há células no período selecionado</p>
                                             </>
                                         ) : (
@@ -578,21 +579,21 @@ function NotificacaoPanel({ naoRealizadas, isDark, t, onVerDetalhes, semRelatori
                                     return (
                                         <div key={rel.id}
                                              onClick={() => { onVerDetalhes(rel); setAberto(false); }}
-                                             style={{ padding:"14px 18px", borderBottom:`1px solid ${t.border}`, cursor:"pointer", display:"flex", alignItems:"center", gap:12, background: isLida ? "transparent" : (isDark?"rgba(253,184,19,.05)":"rgba(253,184,19,.07)"), position:"relative", minHeight:72 }}
+                                             style={{ padding:"14px 18px", borderBottom:`1px solid ${t.border}`, cursor:"pointer", display:"flex", alignItems:"center", gap:12, background: isLida ? "transparent" : (isDark?"rgba(200,162,90,.05)":"rgba(200,162,90,.07)"), position:"relative", minHeight:72 }}
                                         >
-                                            {!isLida && <div style={{ position:"absolute", left:0, top:0, bottom:0, width:3, background:`linear-gradient(180deg,${AURA.yellow},${t.yellow})`, borderRadius:"0 2px 2px 0" }} />}
-                                            <div style={{ width:44, height:44, borderRadius:12, flexShrink:0, background: isLida?(isDark?"rgba(255,255,255,.04)":"rgba(0,0,0,.04)"):"rgba(253,184,19,.14)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:22 }}>{mot.icone}</div>
+                                            {!isLida && <div style={{ position:"absolute", left:0, top:0, bottom:0, width:3, background:`linear-gradient(180deg,${PORTAL.goldStrong},${t.gold})`, borderRadius:"0 2px 2px 0" }} />}
+                                            <div style={{ width:44, height:44, borderRadius:12, flexShrink:0, background: isLida?(isDark?"rgba(255,255,255,.04)":"rgba(0,0,0,.04)"):"rgba(200,162,90,.14)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:22 }}>{mot.icone}</div>
                                             <div style={{ flex:1, minWidth:0 }}>
-                                                <p style={{ fontFamily:"'Playfair Display',serif", fontSize:14, fontWeight:500, color:t.text, margin:"0 0 3px", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{rel.nomeCelula}</p>
-                                                <p style={{ fontFamily:"'Inter',sans-serif", fontSize:9, letterSpacing:".08em", color: t.yellow, margin:"0 0 4px", textTransform:"uppercase" }}>{mot.label}</p>
+                                                <p style={{ fontFamily:"'Fraunces',serif", fontSize:14, fontWeight:500, color:t.text, margin:"0 0 3px", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{rel.nomeCelula}</p>
+                                                <p style={{ fontFamily:"'Inter',sans-serif", fontSize:9, letterSpacing:".08em", color: t.gold, margin:"0 0 4px", textTransform:"uppercase" }}>{mot.label}</p>
                                                 <div style={{ display:"flex", alignItems:"center", gap:5 }}>
                                                     <Clock size={10} style={{ color:t.textMuted }} />
                                                     <span style={{ fontFamily:"'Inter',sans-serif", fontSize:11, color:t.textMuted }}>{fmt(rel.dataReuniao)}</span>
                                                 </div>
                                             </div>
                                             {!isLida && (
-                                                <button onClick={(e)=>handleMarcarLida(rel.id,e)} style={{ background:"rgba(253,184,19,.15)", border:"1px solid rgba(253,184,19,.3)", borderRadius:8, padding:"8px 10px", cursor:"pointer", flexShrink:0, minHeight:40, minWidth:40, display:"flex", alignItems:"center", justifyContent:"center" }}>
-                                                    <CheckCheck size={14} style={{ color: t.yellow }} />
+                                                <button onClick={(e)=>handleMarcarLida(rel.id,e)} style={{ background:"rgba(200,162,90,.15)", border:"1px solid rgba(200,162,90,.3)", borderRadius:8, padding:"8px 10px", cursor:"pointer", flexShrink:0, minHeight:40, minWidth:40, display:"flex", alignItems:"center", justifyContent:"center" }}>
+                                                    <CheckCheck size={14} style={{ color: t.gold }} />
                                                 </button>
                                             )}
                                         </div>
@@ -605,7 +606,7 @@ function NotificacaoPanel({ naoRealizadas, isDark, t, onVerDetalhes, semRelatori
                                     <span style={{ fontFamily:"'Inter',sans-serif", fontSize:9, letterSpacing:".13em", color:t.textMuted, textTransform:"uppercase" }}>{naoRealizadas.length - count} de {naoRealizadas.length} visualizadas</span>
                                 </div>
                             )}
-                        </motion.div>
+                        </Motion.div>
                     </>
                 )}
             </AnimatePresence>
@@ -635,9 +636,9 @@ function ModalDetalhes({ rel, isDark, t, onClose }) {
 
     const getDecisaoCor = (d) => {
         if (d==="ACEITOU_JESUS") return {background:"rgba(22,163,74,.12)",  color:"#16a34a", borderColor:"rgba(22,163,74,.3)"};
-        if (d==="RECONCILIOU")   return {background:"rgba(14,165,233,.12)", color:"#D9AE5E", borderColor:"rgba(14,165,233,.3)"};
-        if (d==="BATISMO_AGUAS") return {background:"rgba(139,92,246,.12)", color:"#8b5cf6", borderColor:"rgba(139,92,246,.3)"};
-        return {background:"rgba(201,169,110,.1)", color:t.gold, borderColor:"rgba(201,169,110,.3)"};
+        if (d==="RECONCILIOU")   return {background:"rgba(200,162,90,.12)", color:PORTAL.goldStrong, borderColor:"rgba(200,162,90,.3)"};
+        if (d==="BATISMO_AGUAS") return {background:"rgba(138,106,47,.12)", color:"#C8A25A", borderColor:"rgba(138,106,47,.3)"};
+        return {background:"rgba(200,162,90,.1)", color:t.gold, borderColor:"rgba(200,162,90,.3)"};
     };
 
     const naoRealizada        = rel.realizada === false;
@@ -658,8 +659,8 @@ function ModalDetalhes({ rel, isDark, t, onClose }) {
         ...(comDecisao.length>0?[{id:"decisoes",label:"Decisões",count:comDecisao.length}]:[]),
     ];
 
-    const TAB_COLORS = { info:t.gold, membros:"#1E7A46", visitantes:"#D9AE5E", ausentes:"#1E4571", decisoes:t.yellow };
-    const hGrad  = naoRealizada ? `linear-gradient(135deg,${AURA.yellow},${t.yellow})` : `linear-gradient(135deg,${AURA.blue},${AURA.blueDark})`;
+    const TAB_COLORS = { info:t.gold, membros:"#1E7A46", visitantes:PORTAL.goldStrong, ausentes:"#8A6A2F", decisoes:t.gold };
+    const hGrad  = naoRealizada ? `linear-gradient(135deg,${PORTAL.goldStrong},${t.gold})` : `linear-gradient(135deg,${PORTAL.gold},${PORTAL.goldInk})`;
     const hText  = naoRealizada ? "#1A1008" : "#fff";
     const hSub   = naoRealizada ? "rgba(26,16,8,.7)" : "rgba(255,255,255,.7)";
 
@@ -672,8 +673,8 @@ function ModalDetalhes({ rel, isDark, t, onClose }) {
 
     return createPortal((
         <div className="rl-modal-backdrop">
-            <motion.div className="rl-modal-overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={onClose} />
-            <motion.div
+            <Motion.div className="rl-modal-overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={onClose} />
+            <Motion.div
                 className="rl-modal-box"
                 initial={{y:"100%",opacity:.5}}
                 animate={{y:0,opacity:1}}
@@ -689,7 +690,7 @@ function ModalDetalhes({ rel, isDark, t, onClose }) {
                             {naoRealizada ? <span>{motivo.icone}</span> : <UserCheck size={22} style={{color:"#fff"}} />}
                         </div>
                         <div style={{ minWidth:0 }}>
-                            <h3 style={{ fontFamily:"'Playfair Display',serif", fontSize:16, fontWeight:500, color:hText, margin:"0 0 3px", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
+                            <h3 style={{ fontFamily:"'Fraunces',serif", fontSize:16, fontWeight:500, color:hText, margin:"0 0 3px", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
                                 {rel.nomeCelula}
                             </h3>
                             <div style={{ display:"flex", alignItems:"center", gap:6, flexWrap:"wrap" }}>
@@ -710,7 +711,7 @@ function ModalDetalhes({ rel, isDark, t, onClose }) {
                         {[
                             {num:membrosPresentes.length,                                             lbl:"Membros",    cor:t.text},
                             {num:visitantesPresentes.length+(rel.quantidadeVisitantes||0),            lbl:"Visitantes", cor:t.gold},
-                            {num:totalGeral,                                                          lbl:"Total",      cor:AURA.blue},
+                            {num:totalGeral,                                                          lbl:"Total",      cor:PORTAL.gold},
                         ].map((s,i) => (
                             <div key={i} className="rl-stat-cell">
                                 <p className="rl-stat-num" style={{color:s.cor}}>{s.num}</p>
@@ -744,7 +745,7 @@ function ModalDetalhes({ rel, isDark, t, onClose }) {
                 {/* Body */}
                 <div className="rl-modal-body rl-modal-safe-bottom" ref={bodyRef}>
                     <AnimatePresence mode="wait">
-                        <motion.div
+                        <Motion.div
                             key={naoRealizada?"nr":aba}
                             initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0}}
                             transition={{duration:.14}}
@@ -752,16 +753,16 @@ function ModalDetalhes({ rel, isDark, t, onClose }) {
                             {/* NÃO REALIZADA */}
                             {naoRealizada && (
                                 <div className="rl-tab-panel">
-                                    <div style={{ padding:24, background:isDark?"rgba(253,184,19,.06)":"rgba(253,184,19,.08)", border:"1px solid rgba(253,184,19,.25)", borderRadius:18, textAlign:"center" }}>
+                                    <div style={{ padding:24, background:isDark?"rgba(200,162,90,.06)":"rgba(200,162,90,.08)", border:"1px solid rgba(200,162,90,.25)", borderRadius:18, textAlign:"center" }}>
                                         <div style={{fontSize:54,marginBottom:14}}>{motivo.icone}</div>
-                                        <p style={{fontFamily:"'Inter',sans-serif",fontSize:10,letterSpacing:".2em",color: t.yellow,fontWeight:700,margin:"0 0 6px",textTransform:"uppercase"}}>Motivo da Não Realização</p>
-                                        <p style={{fontFamily:"'Playfair Display',serif",fontSize:20,color:t.text,margin:"0 0 18px",fontWeight:500}}>{motivo.label}</p>
-                                        <div style={{display:"inline-flex",alignItems:"center",gap:8,padding:"10px 18px",background:"rgba(253,184,19,.12)",border:"1px solid rgba(253,184,19,.3)",borderRadius:99,fontFamily:"'Inter',sans-serif",fontSize:9,letterSpacing:".14em",color: t.yellow,textTransform:"uppercase",fontWeight:600}}>
+                                        <p style={{fontFamily:"'Inter',sans-serif",fontSize:10,letterSpacing:".2em",color: t.gold,fontWeight:700,margin:"0 0 6px",textTransform:"uppercase"}}>Motivo da Não Realização</p>
+                                        <p style={{fontFamily:"'Fraunces',serif",fontSize:20,color:t.text,margin:"0 0 18px",fontWeight:500}}>{motivo.label}</p>
+                                        <div style={{display:"inline-flex",alignItems:"center",gap:8,padding:"10px 18px",background:"rgba(200,162,90,.12)",border:"1px solid rgba(200,162,90,.3)",borderRadius:99,fontFamily:"'Inter',sans-serif",fontSize:9,letterSpacing:".14em",color: t.gold,textTransform:"uppercase",fontWeight:600}}>
                                             <Ban size={12} /> Célula não realizada
                                         </div>
                                     </div>
                                     {rel.observacoes && (
-                                        <div style={{padding:"16px 18px",background:isDark?"rgba(255,255,255,.03)":"rgba(201,169,110,.05)",border:`1px solid ${t.border}`,borderRadius:14}}>
+                                        <div style={{padding:"16px 18px",background:isDark?"rgba(255,255,255,.03)":"rgba(200,162,90,.05)",border:`1px solid ${t.border}`,borderRadius:14}}>
                                             <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
                                                 <MessageSquare size={14} style={{color:t.gold}} />
                                                 <span style={{fontFamily:"'Inter',sans-serif",fontSize:9,letterSpacing:".14em",color:t.gold,textTransform:"uppercase",fontWeight:600}}>Observações</span>
@@ -775,7 +776,7 @@ function ModalDetalhes({ rel, isDark, t, onClose }) {
                             {/* ABA: INFO */}
                             {!naoRealizada && aba==="info" && (
                                 <div className="rl-tab-panel">
-                                    <div className="rl-info-box" style={{background:isDark?"rgba(255,255,255,.02)":"rgba(201,169,110,.04)",border:`1px solid ${t.border}`}}>
+                                    <div className="rl-info-box" style={{background:isDark?"rgba(255,255,255,.02)":"rgba(200,162,90,.04)",border:`1px solid ${t.border}`}}>
                                         <div className="rl-info-row"><span className="rl-info-label">Data</span><span className="rl-info-value">{fmtLong(rel.dataReuniao)}</span></div>
                                         <div className="rl-info-row">
                                             <span className="rl-info-label">Estudo</span>
@@ -790,7 +791,7 @@ function ModalDetalhes({ rel, isDark, t, onClose }) {
                                         </div>
                                     </div>
                                     {rel.observacoes && (
-                                        <div style={{padding:"16px 18px",background:isDark?"rgba(255,255,255,.03)":"rgba(201,169,110,.05)",border:`1px solid ${t.border}`,borderRadius:14}}>
+                                        <div style={{padding:"16px 18px",background:isDark?"rgba(255,255,255,.03)":"rgba(200,162,90,.05)",border:`1px solid ${t.border}`,borderRadius:14}}>
                                             <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
                                                 <MessageSquare size={14} style={{color:t.gold}} />
                                                 <span style={{fontFamily:"'Inter',sans-serif",fontSize:9,letterSpacing:".14em",color:t.gold,textTransform:"uppercase",fontWeight:600}}>Observações do Líder</span>
@@ -799,10 +800,10 @@ function ModalDetalhes({ rel, isDark, t, onClose }) {
                                         </div>
                                     )}
                                     {comDecisao.length > 0 && (
-                                        <div style={{padding:"14px 16px",background:isDark?"rgba(253,184,19,.06)":"rgba(253,184,19,.08)",border:"1px solid rgba(253,184,19,.25)",borderRadius:14,display:"flex",alignItems:"center",gap:10}}>
-                                            <Sparkles size={16} style={{color: t.yellow,flexShrink:0}} />
+                                        <div style={{padding:"14px 16px",background:isDark?"rgba(200,162,90,.06)":"rgba(200,162,90,.08)",border:"1px solid rgba(200,162,90,.25)",borderRadius:14,display:"flex",alignItems:"center",gap:10}}>
+                                            <Sparkles size={16} style={{color: t.gold,flexShrink:0}} />
                                             <p style={{fontFamily:"'Inter',sans-serif",fontSize:12,color:t.textSec,margin:0}}>
-                                                <strong style={{color: t.yellow}}>{comDecisao.length} decisão{comDecisao.length>1?"ões":""} espiritual{comDecisao.length>1?"is":""}</strong> — veja a aba <strong style={{color: t.yellow}}>Decisões</strong>
+                                                <strong style={{color: t.gold}}>{comDecisao.length} decisão{comDecisao.length>1?"ões":""} espiritual{comDecisao.length>1?"is":""}</strong> — veja a aba <strong style={{color: t.gold}}>Decisões</strong>
                                             </p>
                                         </div>
                                     )}
@@ -838,10 +839,10 @@ function ModalDetalhes({ rel, isDark, t, onClose }) {
                                     ) : (
                                         <>
                                             {rel.quantidadeVisitantes>0 && visitantesPresentes.length===0 && (
-                                                <div style={{padding:"14px 16px",background:isDark?"rgba(255,255,255,.03)":"rgba(14,165,233,.05)",border:"1px solid rgba(14,165,233,.2)",borderRadius:14,display:"flex",alignItems:"center",gap:10}}>
-                                                    <Users size={16} style={{color:"#D9AE5E",flexShrink:0}} />
+                                                <div style={{padding:"14px 16px",background:isDark?"rgba(255,255,255,.03)":"rgba(200,162,90,.05)",border:"1px solid rgba(200,162,90,.2)",borderRadius:14,display:"flex",alignItems:"center",gap:10}}>
+                                                    <Users size={16} style={{color:PORTAL.goldStrong,flexShrink:0}} />
                                                     <span style={{fontFamily:"'Inter',sans-serif",fontSize:13,color:t.textSec}}>
-                                                        <strong style={{color:"#D9AE5E"}}>{rel.quantidadeVisitantes}</strong> visitante{rel.quantidadeVisitantes>1?"s":""} sem cadastro individual
+                                                        <strong style={{color:PORTAL.goldStrong}}>{rel.quantidadeVisitantes}</strong> visitante{rel.quantidadeVisitantes>1?"s":""} sem cadastro individual
                                                     </span>
                                                 </div>
                                             )}
@@ -872,7 +873,7 @@ function ModalDetalhes({ rel, isDark, t, onClose }) {
                                         <>
                                             {ausentesJustif.length > 0 && (
                                                 <>
-                                                    <p style={{fontFamily:"'Inter',sans-serif",fontSize:9,fontWeight:600,letterSpacing:".15em",textTransform:"uppercase",color:"#1E4571",margin:"0 0 6px"}}>Justificados ({ausentesJustif.length})</p>
+                                                    <p style={{fontFamily:"'Inter',sans-serif",fontSize:9,fontWeight:600,letterSpacing:".15em",textTransform:"uppercase",color:"#8A6A2F",margin:"0 0 6px"}}>Justificados ({ausentesJustif.length})</p>
                                                     {ausentesJustif.map((a,i) => (
                                                         <div key={i} className="rl-person-row" style={{border:`1px solid ${getJustificativaInfo(a.justificativaFalta).borda}`}}>
                                                             <div className="rl-avatar" style={{background:`${getJustificativaInfo(a.justificativaFalta).cor}18`,color:getJustificativaInfo(a.justificativaFalta).cor}}>{(a.nome||a.membroNome||"?").charAt(0).toUpperCase()}</div>
@@ -926,10 +927,10 @@ function ModalDetalhes({ rel, isDark, t, onClose }) {
                                 </div>
                             )}
 
-                        </motion.div>
+                        </Motion.div>
                     </AnimatePresence>
                 </div>
-            </motion.div>
+            </Motion.div>
         </div>
     ), document.body);
 }
@@ -946,7 +947,7 @@ export default function RelatorioCelula({ isDark = false }) {
     const [dataInicio,  setDataInicio]  = useState(new Date().toISOString().split("T")[0]);
     const [dataFim,     setDataFim]     = useState(new Date().toISOString().split("T")[0]);
 
-    const t = theme(isDark);
+    const t = pastorTheme(isDark);
 
     const fmtShort = (s) => {
         if (!s) return "?";
@@ -1050,7 +1051,7 @@ export default function RelatorioCelula({ isDark = false }) {
 
             <div className="rl-content">
                 {/* Header */}
-                <motion.div className="rl-header" initial={{opacity:0,y:-12}} animate={{opacity:1,y:0}} transition={{duration:.35}}>
+                <Motion.div className="rl-header" initial={{opacity:0,y:-12}} animate={{opacity:1,y:0}} transition={{duration:.35}}>
                     <div className="rl-header-actions" style={{width:"100%",justifyContent:"center"}}>
                         <NotificacaoPanel naoRealizadas={naoRealizadas} isDark={isDark} t={t} onVerDetalhes={handleVerDetalhes} semRelatorios={relatorios.length===0} />
                         <button className="rl-btn-ghost" onClick={() => setShowFilters(v=>!v)} aria-label="Filtrar">
@@ -1062,14 +1063,14 @@ export default function RelatorioCelula({ isDark = false }) {
                             <span style={{display:"none"}} className="rl-btn-label">PDF</span>
                         </button>
                     </div>
-                </motion.div>
+                </Motion.div>
 
                 <style>{`@media(min-width:400px){.rl-btn-label{display:inline!important;}}`}</style>
 
                 {/* Filtros */}
                 <AnimatePresence>
                     {showFilters && (
-                        <motion.div initial={{height:0,opacity:0}} animate={{height:"auto",opacity:1}} exit={{height:0,opacity:0}} style={{overflow:"hidden"}}>
+                        <Motion.div initial={{height:0,opacity:0}} animate={{height:"auto",opacity:1}} exit={{height:0,opacity:0}} style={{overflow:"hidden"}}>
                             <div className="rl-filters">
                                 <span className="rl-filter-label">De</span>
                                 <input className="rl-input" type="date" value={dataInicio} onChange={e=>setDataInicio(e.target.value)} />
@@ -1080,7 +1081,7 @@ export default function RelatorioCelula({ isDark = false }) {
                                     <button className="rl-btn-gold" onClick={carregarRelatorios} style={{flex:"0 0 auto"}}>Aplicar</button>
                                 </div>
                             </div>
-                        </motion.div>
+                        </Motion.div>
                     )}
                 </AnimatePresence>
 
@@ -1098,7 +1099,7 @@ export default function RelatorioCelula({ isDark = false }) {
                         <div><p className="rl-kpi-label">Membros</p><p className="rl-kpi-value">{totais.membros}</p></div>
                     </div>
                     <div className="rl-kpi-card">
-                        <div className="rl-kpi-icon" style={{background:"rgba(201,169,110,.12)"}}><UserPlus size={18} style={{color:t.gold}} /></div>
+                        <div className="rl-kpi-icon" style={{background:"rgba(200,162,90,.12)"}}><UserPlus size={18} style={{color:t.gold}} /></div>
                         <div><p className="rl-kpi-label">Visitantes</p><p className="rl-kpi-value">{totais.visitantes}</p></div>
                     </div>
                     <div className="rl-kpi-card hero">
@@ -1106,34 +1107,34 @@ export default function RelatorioCelula({ isDark = false }) {
                         <div><p className="rl-kpi-label">Total</p><p className="rl-kpi-value">{totais.geral}</p></div>
                     </div>
                     <div className="rl-kpi-card">
-                        <div className="rl-kpi-icon" style={{background:"rgba(99,102,241,.1)"}}><UserX size={18} style={{color:"#1E4571"}} /></div>
+                        <div className="rl-kpi-icon" style={{background:"rgba(200,162,90,.1)"}}><UserX size={18} style={{color:"#8A6A2F"}} /></div>
                         <div><p className="rl-kpi-label">Faltas Just.</p><p className="rl-kpi-value">{totais.justificadas}</p></div>
                     </div>
                     <div className={`rl-kpi-card ${naoRealizadas.length>0?"alert":""}`}>
-                        <div className="rl-kpi-icon" style={{background:naoRealizadas.length>0?"rgba(26,16,8,.12)":"rgba(201,169,110,.12)"}}><Ban size={18} style={{color:naoRealizadas.length>0?"#1A1008":t.gold}} /></div>
+                        <div className="rl-kpi-icon" style={{background:naoRealizadas.length>0?"rgba(26,16,8,.12)":"rgba(200,162,90,.12)"}}><Ban size={18} style={{color:naoRealizadas.length>0?"#1A1008":t.gold}} /></div>
                         <div><p className="rl-kpi-label">Não Real.</p><p className="rl-kpi-value">{naoRealizadas.length}</p></div>
                     </div>
                 </div>
 
                 {/* Não Realizadas */}
                 {naoRealizadas.length > 0 && (
-                    <motion.div initial={{opacity:0,y:10}} animate={{opacity:1,y:0}}>
+                    <Motion.div initial={{opacity:0,y:10}} animate={{opacity:1,y:0}}>
                         <div className="rl-section-hd">
-                            <span className="rl-section-badge" style={{background:"rgba(253,184,19,.12)",border:"1px solid rgba(253,184,19,.3)",color: t.yellow}}>
+                            <span className="rl-section-badge" style={{background:"rgba(200,162,90,.12)",border:"1px solid rgba(200,162,90,.3)",color: t.gold}}>
                                 <AlertTriangle size={12} /> Não Realizadas — {naoRealizadas.length}
                             </span>
-                            <div className="rl-section-line" style={{background:"linear-gradient(90deg,rgba(253,184,19,.3),transparent)"}} />
+                            <div className="rl-section-line" style={{background:"linear-gradient(90deg,rgba(200,162,90,.3),transparent)"}} />
                         </div>
                         <div className="rl-grid">
                             {naoRealizadas.map((rel,i) => {
                                 const mot = getMotivoLabel(rel.motivoNaoRealizacao);
                                 const nomeLiderCurto = rel.nomeLider && rel.nomeLider !== "Sem líder" ? primeiroEUltimoNome(rel.nomeLider) : null;
                                 return (
-                                    <motion.div key={rel.id} initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{delay:i*.04}} className="rl-card" onClick={() => handleVerDetalhes(rel)}>
-                                        <div className="rl-card-strip" style={{background:`linear-gradient(90deg,${t.yellow},${AURA.yellow})`}} />
+                                    <Motion.div key={rel.id} initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{delay:i*.04}} className="rl-card" onClick={() => handleVerDetalhes(rel)}>
+                                        <div className="rl-card-strip" style={{background:`linear-gradient(90deg,${t.gold},${PORTAL.goldStrong})`}} />
                                         <div className="rl-card-body">
                                             <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:12,gap:8}}>
-                                                <div className="rl-card-icon" style={{background:"rgba(253,184,19,.14)",fontSize:18}}>{mot.icone}</div>
+                                                <div className="rl-card-icon" style={{background:"rgba(200,162,90,.14)",fontSize:18}}>{mot.icone}</div>
                                                 <div style={{textAlign:"right"}}>
                                                     <p style={{fontSize:8,letterSpacing:".1em",color:t.textMuted,margin:"0 0 2px",textTransform:"uppercase",fontWeight:600}}>Data</p>
                                                     <p className="rl-card-date">{fmtShort(rel.dataReuniao)}</p>
@@ -1141,28 +1142,28 @@ export default function RelatorioCelula({ isDark = false }) {
                                             </div>
                                             <h3 className="rl-card-title" style={{marginBottom:2}}>{rel.nomeCelula}</h3>
                                             {nomeLiderCurto && <p className="rl-card-lider" style={{marginBottom:10}}>{nomeLiderCurto}</p>}
-                                            <div className="rl-card-tag" style={{background:"rgba(253,184,19,.1)",border:"1px solid rgba(253,184,19,.25)",color: t.yellow}}>
+                                            <div className="rl-card-tag" style={{background:"rgba(200,162,90,.1)",border:"1px solid rgba(200,162,90,.25)",color: t.gold}}>
                                                 <Ban size={11} /> {mot.label}
                                             </div>
                                         </div>
-                                        <div className="rl-card-footer" style={{color: t.yellow}}>
+                                        <div className="rl-card-footer" style={{color: t.gold}}>
                                             <span>Ver Detalhes</span><ChevronRight size={13} />
                                         </div>
-                                    </motion.div>
+                                    </Motion.div>
                                 );
                             })}
                         </div>
-                    </motion.div>
+                    </Motion.div>
                 )}
 
                 {/* Realizadas */}
                 {realizadas.length > 0 && (
                     <>
                         <div className="rl-section-hd">
-                            <span className="rl-section-badge" style={{background:"rgba(201,169,110,.1)",border:"1px solid rgba(201,169,110,.25)",color:t.gold}}>
+                            <span className="rl-section-badge" style={{background:"rgba(200,162,90,.1)",border:"1px solid rgba(200,162,90,.25)",color:t.gold}}>
                                 <Calendar size={12} /> Realizadas — {realizadas.length}
                             </span>
-                            <div className="rl-section-line" style={{background:"linear-gradient(90deg,rgba(201,169,110,.25),transparent)"}} />
+                            <div className="rl-section-line" style={{background:"linear-gradient(90deg,rgba(200,162,90,.25),transparent)"}} />
                         </div>
                         <div className="rl-grid">
                             {realizadas.map((rel,i) => {
@@ -1172,10 +1173,10 @@ export default function RelatorioCelula({ isDark = false }) {
                                 const ausentesJ= (rel.membrosAusentes||[]).filter(a=>a.justificativaFalta);
                                 const nomeLiderCurto = rel.nomeLider && rel.nomeLider !== "Sem líder" ? primeiroEUltimoNome(rel.nomeLider) : null;
                                 return (
-                                    <motion.div key={rel.id} initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{delay:i*.03}} className="rl-card" onClick={() => handleVerDetalhes(rel)}>
+                                    <Motion.div key={rel.id} initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{delay:i*.03}} className="rl-card" onClick={() => handleVerDetalhes(rel)}>
                                         <div className="rl-card-body" style={{paddingBottom:14}}>
                                             <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:12,gap:8}}>
-                                                <div className="rl-card-icon" style={{background:"rgba(201,169,110,.12)"}}><Calendar size={17} style={{color:t.gold}} /></div>
+                                                <div className="rl-card-icon" style={{background:"rgba(200,162,90,.12)"}}><Calendar size={17} style={{color:t.gold}} /></div>
                                                 <div style={{textAlign:"right"}}>
                                                     <p style={{fontSize:8,letterSpacing:".1em",color:t.textMuted,margin:"0 0 2px",textTransform:"uppercase",fontWeight:600}}>Data</p>
                                                     <p className="rl-card-date">{fmtShort(rel.dataReuniao)}</p>
@@ -1183,15 +1184,15 @@ export default function RelatorioCelula({ isDark = false }) {
                                             </div>
                                             <h3 className="rl-card-title" style={{marginBottom:2}}>{rel.nomeCelula}</h3>
                                             {nomeLiderCurto && <p className="rl-card-lider" style={{marginBottom:10}}>{nomeLiderCurto}</p>}
-                                            <div className="rl-card-tag" style={{background:isDark?"rgba(255,255,255,.03)":"rgba(201,169,110,.06)",border:`1px solid ${t.border}`,color:t.textSec,marginBottom:(decisoes.length>0||ausentesJ.length>0)?8:0}}>
+                                            <div className="rl-card-tag" style={{background:isDark?"rgba(255,255,255,.03)":"rgba(200,162,90,.06)",border:`1px solid ${t.border}`,color:t.textSec,marginBottom:(decisoes.length>0||ausentesJ.length>0)?8:0}}>
                                                 <BookOpen size={11} style={{flexShrink:0}} />
                                                 <span style={{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{rel.estudo||"Sem estudo informado"}</span>
                                             </div>
-                                            {decisoes.length>0&&<div className="rl-card-tag" style={{background:"rgba(253,184,19,.08)",border:"1px solid rgba(253,184,19,.2)",color: t.yellow,marginBottom:ausentesJ.length>0?8:0}}><Sparkles size={11} style={{flexShrink:0}} />{decisoes.length} decisão{decisoes.length>1?"ões":""}</div>}
-                                            {ausentesJ.length>0&&<div className="rl-card-tag" style={{background:"rgba(99,102,241,.08)",border:"1px solid rgba(99,102,241,.2)",color:"#1E4571"}}><UserX size={11} style={{flexShrink:0}} />{ausentesJ.length} falta{ausentesJ.length>1?"s":""} justificada{ausentesJ.length>1?"s":""}</div>}
+                                            {decisoes.length>0&&<div className="rl-card-tag" style={{background:"rgba(200,162,90,.08)",border:"1px solid rgba(200,162,90,.2)",color: t.gold,marginBottom:ausentesJ.length>0?8:0}}><Sparkles size={11} style={{flexShrink:0}} />{decisoes.length} decisão{decisoes.length>1?"ões":""}</div>}
+                                            {ausentesJ.length>0&&<div className="rl-card-tag" style={{background:"rgba(200,162,90,.08)",border:"1px solid rgba(200,162,90,.2)",color:"#8A6A2F"}}><UserX size={11} style={{flexShrink:0}} />{ausentesJ.length} falta{ausentesJ.length>1?"s":""} justificada{ausentesJ.length>1?"s":""}</div>}
                                         </div>
                                         <div className="rl-card-stats">
-                                            {[{label:"Membros",value:m,color:t.text},{label:"Visitas",value:v,color:t.gold},{label:"Total",value:m+v,color:AURA.blue}].map((k,ki)=>(
+                                            {[{label:"Membros",value:m,color:t.text},{label:"Visitas",value:v,color:t.gold},{label:"Total",value:m+v,color:PORTAL.gold}].map((k,ki)=>(
                                                 <div key={ki} className="rl-card-stat">
                                                     <p className="rl-card-stat-value" style={{color:k.color}}>{k.value}</p>
                                                     <p className="rl-card-stat-label">{k.label}</p>
@@ -1201,7 +1202,7 @@ export default function RelatorioCelula({ isDark = false }) {
                                         <div className="rl-card-footer" style={{color:t.gold}}>
                                             <span>Ver Detalhes</span><ChevronRight size={13} />
                                         </div>
-                                    </motion.div>
+                                    </Motion.div>
                                 );
                             })}
                         </div>
@@ -1209,10 +1210,10 @@ export default function RelatorioCelula({ isDark = false }) {
                 )}
 
                 {relatorios.length===0&&!loading&&!erro&&(
-                    <motion.div initial={{opacity:0,scale:.96}} animate={{opacity:1,scale:1}} transition={{duration:.3}}>
+                    <Motion.div initial={{opacity:0,scale:.96}} animate={{opacity:1,scale:1}} transition={{duration:.3}}>
                         <div className="rl-empty-alert">
                             <div className="rl-empty-icon">
-                                <AlertTriangle size={28} style={{color: t.yellow}} />
+                                <AlertTriangle size={28} style={{color: t.gold}} />
                             </div>
                             <h3>Nenhuma célula encontrada</h3>
                             <p>Não há relatórios de células no período selecionado.<br />Verifique se há células cadastradas ou ajuste o filtro de datas.</p>
@@ -1220,7 +1221,7 @@ export default function RelatorioCelula({ isDark = false }) {
                                 <button className="rl-btn-ghost" onClick={carregarSemanaAtual} style={{padding:"10px 16px"}}>Ver esta semana</button>
                             </div>
                         </div>
-                    </motion.div>
+                    </Motion.div>
                 )}
             </div>
 

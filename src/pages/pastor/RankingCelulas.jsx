@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import api from "../../services/api.js";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import {
@@ -11,29 +11,30 @@ import {
   UserCheck, Church,
 } from "lucide-react";
 import TelaCarregando from "../../components/TelaCarregando.jsx";
-import { AURA, theme } from "../heroTheme";
+import { AURA } from "../heroTheme";
+import { PT as PORTAL, pastorTheme } from "../../theme/portalTheme";
 
 /* ─── Tokens AURA (mesmos do Dashboard) ────────────────────────────────── */
 
 
 /* Cores por posição — alinhadas à identidade da igreja (ouro / azul / vermelho) */
 const RANK_STYLE = {
-  1: { main: AURA.gold, grad: `${AURA.gold}, ${AURA.goldLight}`, Icon: Crown, glow: "rgba(201,169,110,.28)" },
-  2: { main: AURA.blue, grad: `${AURA.blueDark}, ${AURA.blue}`,  Icon: Medal, glow: "rgba(0,61,165,.22)" },
-  3: { main: AURA.red,  grad: `${AURA.redDark}, ${AURA.red}`,    Icon: Award, glow: "rgba(200,16,46,.2)" },
+  1: { main: PORTAL.gold, grad: `${PORTAL.gold}, ${PORTAL.goldStrong}`, Icon: Crown, glow: "rgba(200,162,90,.28)" },
+  2: { main: PORTAL.gold, grad: `${PORTAL.goldInk}, ${PORTAL.gold}`,  Icon: Medal, glow: "rgba(200,162,90,.22)" },
+  3: { main: PORTAL.goldInk,  grad: `${PORTAL.goldInk}, ${PORTAL.goldInk}`,    Icon: Award, glow: "rgba(138,106,47,.2)" },
 };
 
 /* Critérios que compõem a pontuação mensal */
 const CRITERIOS = [
-  { key: "presencaMedia",     label: "Presença Média",   Icon: Users,         color: AURA.blue },
-  { key: "visitantes",        label: "Visitantes",        Icon: UserPlus,      color: AURA.yellow },
-  { key: "consolidados",      label: "Consolidados",      Icon: HeartHandshake,color: AURA.red },
-  { key: "aceitouJesus",      label: "Aceitaram Jesus",    Icon: Sparkles,      color: AURA.gold },
-  { key: "desejaBatismo",     label: "Desejam Batismo",    Icon: Droplet,       color: AURA.blue },
-  { key: "batismos",          label: "Batismos",           Icon: Droplets,      color: AURA.blue },
-  { key: "reconciliou",       label: "Reconciliações",     Icon: Handshake,     color: AURA.red },
-  { key: "quantidadeDiscipulados", label: "Discipulado",       Icon: UserCheck,     color: AURA.moss },
-  { key: "pontosCultos",      label: "Cultos & EBD",      Icon: Church,        color: AURA.gold },
+  { key: "presencaMedia",     label: "Presença Média",   Icon: Users,         color: PORTAL.gold },
+  { key: "visitantes",        label: "Visitantes",        Icon: UserPlus,      color: PORTAL.goldStrong },
+  { key: "consolidados",      label: "Consolidados",      Icon: HeartHandshake,color: PORTAL.goldInk },
+  { key: "aceitouJesus",      label: "Aceitaram Jesus",    Icon: Sparkles,      color: PORTAL.gold },
+  { key: "desejaBatismo",     label: "Desejam Batismo",    Icon: Droplet,       color: PORTAL.gold },
+  { key: "batismos",          label: "Batismos",           Icon: Droplets,      color: PORTAL.gold },
+  { key: "reconciliou",       label: "Reconciliações",     Icon: Handshake,     color: PORTAL.goldInk },
+  { key: "quantidadeDiscipulados", label: "Discipulado",       Icon: UserCheck,     color: PORTAL.goldInk },
+  { key: "pontosCultos",      label: "Cultos & EBD",      Icon: Church,        color: PORTAL.gold },
 ];
 
 const MESES_PT = [
@@ -63,7 +64,7 @@ function IEQCross({ size = 30 }) {
 function GlobalStyles({ t, isDark }) {
   return (
       <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
 
       @keyframes dl-spin   { to { transform: rotate(360deg); } }
       @keyframes dl-pulse  { 0%,100%{opacity:.2;} 50%{opacity:.05;} }
@@ -90,17 +91,17 @@ function GlobalStyles({ t, isDark }) {
       .rk-hd-icon {
         width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0;
         display: flex; align-items: center; justify-content: center;
-        background: linear-gradient(135deg, rgba(201,169,110,.85), ${AURA.goldLight});
+        background: linear-gradient(135deg, rgba(200,162,90,.85), ${PORTAL.goldStrong});
         color: ${AURA.dark};
-        box-shadow: 0 8px 22px rgba(201,169,110,.28);
+        box-shadow: 0 8px 22px rgba(200,162,90,.28);
       }
       .rk-hd-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
       .rk-eyebrow {
         font-size: 9px; font-weight: 500; letter-spacing: .2em;
-        text-transform: uppercase; color: rgba(201,169,110,.55); margin: 0 0 3px;
+        text-transform: uppercase; color: rgba(200,162,90,.55); margin: 0 0 3px;
       }
       .rk-title {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', serif;
         font-size: clamp(18px, 4.4vw, 23px); font-weight: 500;
         color: ${t.text}; margin: 0; line-height: 1.2; letter-spacing: .02em;
       }
@@ -112,7 +113,7 @@ function GlobalStyles({ t, isDark }) {
       .rk-btn-refresh, .rk-btn-export {
         height: 38px; border-radius: 12px; flex-shrink: 0;
         display: flex; align-items: center; justify-content: center;
-        background: ${isDark ? "rgba(255,255,255,.04)" : "rgba(201,169,110,.06)"};
+        background: ${isDark ? "rgba(255,255,255,.04)" : "rgba(200,162,90,.06)"};
         border: 1px solid ${t.border}; color: ${t.textMuted};
         cursor: pointer; transition: all .25s;
       }
@@ -120,11 +121,11 @@ function GlobalStyles({ t, isDark }) {
       .rk-btn-export {
         width: auto; padding: 0 14px; gap: 7px;
         font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600;
-        color: ${t.gold}; border-color: rgba(201,169,110,.3);
-        background: rgba(201,169,110,.08);
+        color: ${t.gold}; border-color: rgba(200,162,90,.3);
+        background: rgba(200,162,90,.08);
       }
       .rk-btn-refresh:hover { border-color: ${t.gold}; color: ${t.gold}; }
-      .rk-btn-export:hover { background: rgba(201,169,110,.16); }
+      .rk-btn-export:hover { background: rgba(200,162,90,.16); }
       .rk-btn-refresh:disabled, .rk-btn-export:disabled { opacity: .5; cursor: default; }
 
       /* ── Modal de exportação ── */
@@ -142,7 +143,7 @@ function GlobalStyles({ t, isDark }) {
         margin-bottom: 14px;
       }
       .rk-export-modal-title {
-        font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 500;
+        font-family: 'Fraunces', serif; font-size: 15px; font-weight: 500;
         color: ${t.text}; margin: 0;
       }
       .rk-export-close {
@@ -153,16 +154,16 @@ function GlobalStyles({ t, isDark }) {
       .rk-export-option {
         width: 100%; display: flex; align-items: center; gap: 12px;
         padding: 13px 14px; border-radius: 13px; margin-bottom: 8px;
-        background: ${isDark ? "rgba(255,255,255,.03)" : "rgba(201,169,110,.05)"};
+        background: ${isDark ? "rgba(255,255,255,.03)" : "rgba(200,162,90,.05)"};
         border: 1px solid ${t.border}; cursor: pointer; transition: all .2s;
         font-family: 'Inter', sans-serif; text-align: left;
       }
-      .rk-export-option:hover:not(:disabled) { border-color: ${t.gold}; background: rgba(201,169,110,.1); }
+      .rk-export-option:hover:not(:disabled) { border-color: ${t.gold}; background: rgba(200,162,90,.1); }
       .rk-export-option:disabled { opacity: .5; cursor: default; }
       .rk-export-option-icon {
         width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
         display: flex; align-items: center; justify-content: center;
-        background: rgba(201,169,110,.12); color: ${t.gold};
+        background: rgba(200,162,90,.12); color: ${t.gold};
       }
       .rk-export-option-label { font-size: 13px; font-weight: 500; color: ${t.text}; margin: 0; }
       .rk-export-option-sub { font-size: 10.5px; font-weight: 300; color: ${t.textMuted}; margin: 1px 0 0; }
@@ -171,7 +172,7 @@ function GlobalStyles({ t, isDark }) {
       .rk-month-nav {
         display: flex; align-items: center; justify-content: space-between;
         gap: 10px; padding: 6px;
-        background: ${isDark ? "rgba(255,255,255,.03)" : "rgba(201,169,110,.06)"};
+        background: ${isDark ? "rgba(255,255,255,.03)" : "rgba(200,162,90,.06)"};
         border: 1px solid ${t.border}; border-radius: 100px;
         margin-bottom: 14px;
       }
@@ -181,21 +182,21 @@ function GlobalStyles({ t, isDark }) {
         display: flex; align-items: center; justify-content: center;
         transition: all .2s; flex-shrink: 0;
       }
-      .rk-month-btn:hover:not(:disabled) { background: rgba(201,169,110,.12); color: ${t.gold}; }
+      .rk-month-btn:hover:not(:disabled) { background: rgba(200,162,90,.12); color: ${t.gold}; }
       .rk-month-btn:disabled { opacity: .3; cursor: default; }
       .rk-month-label {
         flex: 1; text-align: center; min-width: 0;
-        font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 500;
+        font-family: 'Fraunces', serif; font-size: 13px; font-weight: 500;
         color: ${t.text}; letter-spacing: .02em;
         overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
       }
       .rk-month-now {
         font-size: 8.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-        color: ${t.gold}; background: rgba(201,169,110,.1);
-        border: 1px solid rgba(201,169,110,.25); border-radius: 100px;
+        color: ${t.gold}; background: rgba(200,162,90,.1);
+        border: 1px solid rgba(200,162,90,.25); border-radius: 100px;
         padding: 5px 10px; cursor: pointer; flex-shrink: 0; transition: all .2s;
       }
-      .rk-month-now:hover { background: rgba(201,169,110,.18); }
+      .rk-month-now:hover { background: rgba(200,162,90,.18); }
 
       /* ── Busca ── */
       .rk-search-wrap { position: relative; margin-bottom: 20px; }
@@ -212,9 +213,9 @@ function GlobalStyles({ t, isDark }) {
         transition: all .25s; -webkit-appearance: none; appearance: none;
       }
       .rk-input:focus {
-        border-color: rgba(201,169,110,.5);
-        background: rgba(201,169,110,.04);
-        box-shadow: 0 0 0 3px rgba(201,169,110,.08);
+        border-color: rgba(200,162,90,.5);
+        background: rgba(200,162,90,.04);
+        box-shadow: 0 0 0 3px rgba(200,162,90,.08);
       }
       .rk-input::placeholder { color: ${t.placeholder}; }
 
@@ -258,15 +259,15 @@ function GlobalStyles({ t, isDark }) {
       .rk-podium-avatar {
         width: 46px; height: 46px; border-radius: 13px; margin: 0 auto 10px;
         display: flex; align-items: center; justify-content: center;
-        font-family: 'Playfair Display', serif; font-weight: 600; font-size: 18px;
-        background: linear-gradient(135deg, rgba(201,169,110,.2), rgba(201,169,110,.06));
-        border: 1px solid rgba(201,169,110,.22); color: ${t.gold};
+        font-family: 'Fraunces', serif; font-weight: 600; font-size: 18px;
+        background: linear-gradient(135deg, rgba(200,162,90,.2), rgba(200,162,90,.06));
+        border: 1px solid rgba(200,162,90,.22); color: ${t.gold};
         position: relative; z-index: 1;
       }
       .rk-podium-1 .rk-podium-avatar { width: 56px; height: 56px; font-size: 22px; }
 
       .rk-podium-name {
-        font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 500;
+        font-family: 'Fraunces', serif; font-size: 13px; font-weight: 500;
         color: ${t.text}; margin: 0 0 2px; line-height: 1.25;
         overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         padding: 0 4px; position: relative; z-index: 1;
@@ -279,7 +280,7 @@ function GlobalStyles({ t, isDark }) {
       }
       .rk-podium-score {
         display: inline-flex; align-items: baseline; gap: 4px;
-        font-family: 'Playfair Display', serif; font-weight: 600;
+        font-family: 'Fraunces', serif; font-weight: 600;
         color: ${t.text}; position: relative; z-index: 1;
       }
       .rk-podium-score-num { font-size: 20px; line-height: 1; }
@@ -290,7 +291,7 @@ function GlobalStyles({ t, isDark }) {
       }
       .rk-podium-rankbg {
         position: absolute; bottom: -10px; right: -6px;
-        font-family: 'Playfair Display', serif; font-weight: 600;
+        font-family: 'Fraunces', serif; font-weight: 600;
         font-size: 56px; line-height: 1; opacity: .06; pointer-events: none;
       }
 
@@ -302,14 +303,14 @@ function GlobalStyles({ t, isDark }) {
       }
       .rk-card::before {
         content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-        background: linear-gradient(90deg, transparent, rgba(201,169,110,.2), transparent);
+        background: linear-gradient(90deg, transparent, rgba(200,162,90,.2), transparent);
       }
       .rk-card-head {
         padding: 18px 20px; border-bottom: 1px solid ${t.border};
         display: flex; align-items: center; justify-content: space-between; gap: 10px;
       }
       .rk-card-head-title {
-        font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 500;
+        font-family: 'Fraunces', serif; font-size: 16px; font-weight: 500;
         color: ${t.text}; margin: 0;
       }
       .rk-card-head-sub { font-size: 11px; font-weight: 300; color: ${t.textMuted}; margin: 3px 0 0; }
@@ -318,16 +319,16 @@ function GlobalStyles({ t, isDark }) {
 
       .rk-row {
         border-radius: 13px;
-        background: ${isDark ? "rgba(255,255,255,.025)" : "rgba(201,169,110,.04)"};
-        border: 1px solid ${isDark ? "rgba(201,169,110,.07)" : "rgba(201,169,110,.12)"};
+        background: ${isDark ? "rgba(255,255,255,.025)" : "rgba(200,162,90,.04)"};
+        border: 1px solid ${isDark ? "rgba(200,162,90,.07)" : "rgba(200,162,90,.12)"};
         transition: border-color .2s; min-width: 0;
         animation: rk-rise .4s cubic-bezier(.2,.8,.2,1) backwards;
         cursor: pointer; overflow: hidden;
       }
-      .rk-row:hover { border-color: rgba(201,169,110,.3); }
+      .rk-row:hover { border-color: rgba(200,162,90,.3); }
       .rk-row.is-self {
-        border-color: rgba(201,169,110,.45);
-        background: ${isDark ? "rgba(201,169,110,.07)" : "rgba(201,169,110,.09)"};
+        border-color: rgba(200,162,90,.45);
+        background: ${isDark ? "rgba(200,162,90,.07)" : "rgba(200,162,90,.09)"};
       }
 
       .rk-row-main {
@@ -337,17 +338,17 @@ function GlobalStyles({ t, isDark }) {
       .rk-rank {
         width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
         display: flex; align-items: center; justify-content: center;
-        font-family: 'Playfair Display', serif; font-weight: 600; font-size: 13px;
+        font-family: 'Fraunces', serif; font-weight: 600; font-size: 13px;
         background: ${isDark ? "rgba(255,255,255,.04)" : "rgba(0,0,0,.035)"};
         color: ${t.textSec}; border: 1px solid ${t.border};
       }
 
       .rk-row-avatar {
         width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
-        background: linear-gradient(135deg, rgba(201,169,110,.2), rgba(201,169,110,.06));
-        border: 1px solid rgba(201,169,110,.22);
+        background: linear-gradient(135deg, rgba(200,162,90,.2), rgba(200,162,90,.06));
+        border: 1px solid rgba(200,162,90,.22);
         display: flex; align-items: center; justify-content: center;
-        font-family: 'Playfair Display', serif; font-weight: 600;
+        font-family: 'Fraunces', serif; font-weight: 600;
         font-size: 15px; color: ${t.gold};
       }
 
@@ -366,21 +367,21 @@ function GlobalStyles({ t, isDark }) {
 
       .rk-self-tag {
         font-size: 7.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-        color: ${t.gold}; background: rgba(201,169,110,.12);
-        border: 1px solid rgba(201,169,110,.3); border-radius: 100px;
+        color: ${t.gold}; background: rgba(200,162,90,.12);
+        border: 1px solid rgba(200,162,90,.3); border-radius: 100px;
         padding: 2px 7px; flex-shrink: 0; line-height: 1.5;
       }
       .rk-multi-tag {
         display: inline-flex; align-items: center; gap: 3px;
         font-size: 7.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-        color: t.yellow; background: rgba(253,184,19,.12);
-        border: 1px solid rgba(253,184,19,.3); border-radius: 100px;
+        color: t.gold; background: rgba(200,162,90,.12);
+        border: 1px solid rgba(200,162,90,.3); border-radius: 100px;
         padding: 2px 7px; flex-shrink: 0; line-height: 1.5;
       }
 
       .rk-row-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
       .rk-row-score {
-        font-family: 'Playfair Display', serif; font-weight: 600; font-size: 16px;
+        font-family: 'Fraunces', serif; font-weight: 600; font-size: 16px;
         color: ${t.text}; line-height: 1; text-align: right;
       }
       .rk-row-score-unit {
@@ -401,7 +402,7 @@ function GlobalStyles({ t, isDark }) {
         display: flex; align-items: center; gap: 8px; padding: 8px 10px;
         border-radius: 10px;
         background: ${isDark ? "rgba(0,0,0,.18)" : "rgba(255,255,255,.5)"};
-        border: 1px solid ${isDark ? "rgba(255,255,255,.04)" : "rgba(201,169,110,.12)"};
+        border: 1px solid ${isDark ? "rgba(255,255,255,.04)" : "rgba(200,162,90,.12)"};
         min-width: 0;
       }
       .rk-stat-icon {
@@ -410,7 +411,7 @@ function GlobalStyles({ t, isDark }) {
       }
       .rk-stat-text { min-width: 0; }
       .rk-stat-value {
-        font-family: 'Playfair Display', serif; font-weight: 600; font-size: 13px;
+        font-family: 'Fraunces', serif; font-weight: 600; font-size: 13px;
         color: ${t.text}; line-height: 1.2;
       }
       .rk-stat-label {
@@ -420,8 +421,8 @@ function GlobalStyles({ t, isDark }) {
       .rk-row-detail-multi {
         grid-column: 1 / -1; display: flex; align-items: center; gap: 8px;
         padding: 9px 12px; border-radius: 10px;
-        background: rgba(253,184,19,.08); border: 1px solid rgba(253,184,19,.25);
-        color: t.yellow; font-size: 11px; font-weight: 500;
+        background: rgba(200,162,90,.08); border: 1px solid rgba(200,162,90,.25);
+        color: t.gold; font-size: 11px; font-weight: 500;
       }
 
       .rk-empty {
@@ -440,7 +441,7 @@ function GlobalStyles({ t, isDark }) {
       .rk-info-icon {
         width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
         display: flex; align-items: center; justify-content: center;
-        background: rgba(201,169,110,.08); border: 1px solid rgba(201,169,110,.2);
+        background: rgba(200,162,90,.08); border: 1px solid rgba(200,162,90,.2);
         color: ${t.gold};
       }
       .rk-info-title { font-size: 12px; font-weight: 600; color: ${t.text}; margin: 0; letter-spacing: .02em; }
@@ -449,7 +450,7 @@ function GlobalStyles({ t, isDark }) {
       .rk-info-body {
         font-size: 12px; font-weight: 300; line-height: 1.7; color: ${t.textSec};
         padding-top: 14px; margin-top: 14px;
-        border-top: 1px solid ${isDark ? "rgba(201,169,110,.08)" : "rgba(201,169,110,.14)"};
+        border-top: 1px solid ${isDark ? "rgba(200,162,90,.08)" : "rgba(200,162,90,.14)"};
       }
       .rk-info-row {
         display: flex; align-items: center; gap: 10px; padding: 7px 0;
@@ -477,16 +478,16 @@ function GlobalStyles({ t, isDark }) {
         position: fixed; top: 0; left: -99999px;
         width: 1600px; height: 900px;
         font-family: 'Inter', sans-serif;
-        background: radial-gradient(circle at 50% 0%, rgba(201,169,110,.16), transparent 55%), #0A0A0F;
+        background: radial-gradient(circle at 50% 0%, rgba(200,162,90,.16), transparent 55%), #0A0A0F;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
         padding: 60px; box-sizing: border-box; overflow: hidden;
       }
       .pxp-eyebrow {
         font-size: 15px; font-weight: 600; letter-spacing: .35em; text-transform: uppercase;
-        color: rgba(201,169,110,.65); margin: 0 0 14px;
+        color: rgba(200,162,90,.65); margin: 0 0 14px;
       }
       .pxp-title {
-        font-family: 'Playfair Display', serif; font-size: 56px; font-weight: 600;
+        font-family: 'Fraunces', serif; font-size: 56px; font-weight: 600;
         color: #F5F0E8; margin: 0 0 6px; letter-spacing: .01em;
       }
       .pxp-subtitle {
@@ -497,7 +498,7 @@ function GlobalStyles({ t, isDark }) {
       }
       .pxp-card {
         width: 340px; border-radius: 28px; padding: 40px 26px 34px; text-align: center;
-        background: rgba(255,255,255,.03); border: 1px solid rgba(201,169,110,.18);
+        background: rgba(255,255,255,.03); border: 1px solid rgba(200,162,90,.18);
         position: relative;
       }
       .pxp-card-1 { padding-top: 52px; padding-bottom: 44px; transform: translateY(-24px); z-index: 2; }
@@ -509,20 +510,20 @@ function GlobalStyles({ t, isDark }) {
       .pxp-avatar {
         width: 96px; height: 96px; border-radius: 24px; margin: 0 auto 20px;
         display: flex; align-items: center; justify-content: center;
-        font-family: 'Playfair Display', serif; font-weight: 600; font-size: 40px;
-        background: linear-gradient(135deg, rgba(201,169,110,.22), rgba(201,169,110,.06));
-        border: 1px solid rgba(201,169,110,.3); color: ${t.gold};
+        font-family: 'Fraunces', serif; font-weight: 600; font-size: 40px;
+        background: linear-gradient(135deg, rgba(200,162,90,.22), rgba(200,162,90,.06));
+        border: 1px solid rgba(200,162,90,.3); color: ${t.gold};
       }
       .pxp-card-1 .pxp-avatar { width: 118px; height: 118px; font-size: 48px; }
       .pxp-name {
-        font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 600;
+        font-family: 'Fraunces', serif; font-size: 26px; font-weight: 600;
         color: #F5F0E8; margin: 0 0 6px; line-height: 1.2;
       }
       .pxp-card-1 .pxp-name { font-size: 32px; }
       .pxp-lider { font-size: 15px; font-weight: 300; color: #8A8578; margin: 0 0 20px; }
       .pxp-score {
         display: inline-flex; align-items: baseline; gap: 6px;
-        font-family: 'Playfair Display', serif; font-weight: 700; color: #F5F0E8;
+        font-family: 'Fraunces', serif; font-weight: 700; color: #F5F0E8;
       }
       .pxp-score-num { font-size: 40px; line-height: 1; }
       .pxp-card-1 .pxp-score-num { font-size: 52px; }
@@ -532,7 +533,7 @@ function GlobalStyles({ t, isDark }) {
       }
       .pxp-rank-num {
         position: absolute; top: 18px; right: 22px;
-        font-family: 'Playfair Display', serif; font-weight: 700; font-size: 22px;
+        font-family: 'Fraunces', serif; font-weight: 700; font-size: 22px;
       }
       .pxp-footer {
         margin-top: 54px; font-size: 12px; font-weight: 500; letter-spacing: .2em;
@@ -604,7 +605,7 @@ export default function RankingCelulas({ isDark = false, celulaId = null }) {
   const [gerandoExport, setGerandoExport] = useState(false);
   const posterRef = useRef(null);
 
-  const t = theme(isDark);
+  const t = pastorTheme(isDark);
 
   const hoje = new Date();
   const isMesAtual =
@@ -778,7 +779,7 @@ export default function RankingCelulas({ isDark = false, celulaId = null }) {
                         className={`rk-podium-card rk-podium-${posicao}`}
                         onClick={() => toggleExpandido(c.celulaId)}
                         style={{
-                          borderColor: isSelf ? "rgba(201,169,110,.5)" : t.border,
+                          borderColor: isSelf ? "rgba(200,162,90,.5)" : t.border,
                           boxShadow: posicao === 1 ? `0 16px 40px ${style.glow}` : `0 10px 26px ${style.glow}`,
                         }}
                     >
@@ -863,7 +864,7 @@ export default function RankingCelulas({ isDark = false, celulaId = null }) {
 
                         <AnimatePresence initial={false}>
                           {aberto && (
-                              <motion.div
+                              <Motion.div
                                   initial={{ height: 0, opacity: 0 }}
                                   animate={{ height: "auto", opacity: 1 }}
                                   exit={{ height: 0, opacity: 0 }}
@@ -889,7 +890,7 @@ export default function RankingCelulas({ isDark = false, celulaId = null }) {
                                       </div>
                                   )}
                                 </div>
-                              </motion.div>
+                              </Motion.div>
                           )}
                         </AnimatePresence>
                       </div>
@@ -920,7 +921,7 @@ export default function RankingCelulas({ isDark = false, celulaId = null }) {
 
           <AnimatePresence initial={false}>
             {infoAberto && (
-                <motion.div
+                <Motion.div
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
@@ -937,7 +938,7 @@ export default function RankingCelulas({ isDark = false, celulaId = null }) {
                         </div>
                     ))}
                     <div className="rk-info-row">
-                      <div className="rk-info-row-icon" style={{ background: "rgba(253,184,19,.12)", color: t.yellow }}>
+                      <div className="rk-info-row-icon" style={{ background: "rgba(200,162,90,.12)", color: t.gold }}>
                         <GitBranch size={13} />
                       </div>
                       <span>Multiplicação da célula no mês</span>
@@ -946,7 +947,7 @@ export default function RankingCelulas({ isDark = false, celulaId = null }) {
                       A pontuação é calculada automaticamente com base nos relatórios lançados pela célula durante o mês selecionado, incluindo os discipulados individuais e coletivos registrados pelo líder.
                     </p>
                   </div>
-                </motion.div>
+                </Motion.div>
             )}
           </AnimatePresence>
         </div>
@@ -959,14 +960,14 @@ export default function RankingCelulas({ isDark = false, celulaId = null }) {
         {/* ── Modal: escolher formato de exportação ── */}
         <AnimatePresence>
           {modalExportAberto && (
-              <motion.div
+              <Motion.div
                   className="rk-export-overlay"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   onClick={() => !gerandoExport && setModalExportAberto(false)}
               >
-                <motion.div
+                <Motion.div
                     className="rk-export-modal"
                     initial={{ scale: .95, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
@@ -1001,8 +1002,8 @@ export default function RankingCelulas({ isDark = false, celulaId = null }) {
                         Gerando…
                       </p>
                   )}
-                </motion.div>
-              </motion.div>
+                </Motion.div>
+              </Motion.div>
           )}
         </AnimatePresence>
       </div>

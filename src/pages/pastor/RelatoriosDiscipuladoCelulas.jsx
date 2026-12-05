@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import api from "../../services/api.js";
 import {
     Users, Calendar, CheckCircle2, XCircle, ChevronRight, Filter, RotateCcw,
     Loader2, History, Star, AlertCircle, X, Building2, TrendingUp, Award,
 } from "lucide-react";
 import TelaCarregando from "../../components/TelaCarregando.jsx";
-import { AURA, theme } from "../heroTheme";
+import { AURA } from "../heroTheme";
+import { PT as PORTAL, pastorTheme } from "../../theme/portalTheme";
 
 /* ─── Tokens AURA (mesmo padrão do PastorPage / PainelPastor) ─────────── */
 
@@ -108,7 +109,7 @@ function GlobalStyles({ t, isDark }) {
         display:inline-flex; align-items:center; gap:7px; padding:9px 15px; border-radius:100px; border:none;
         cursor:pointer; font-size:12px; font-weight:600; transition:all .2s;
       }
-      .rdc-btn-primary{ background:linear-gradient(135deg, ${AURA.blueDark}, ${AURA.blue}); color:#fff; }
+      .rdc-btn-primary{ background:linear-gradient(135deg, ${PORTAL.goldInk}, ${PORTAL.gold}); color:${PORTAL.black}; }
       .rdc-btn-primary:hover{ transform:translateY(-1px); }
       .rdc-btn-ghost{ background:${isDark ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.05)"}; border:1px solid ${t.border}; color:${t.textSec}; }
       .rdc-btn-ghost:hover{ border-color:${t.gold}; color:${t.gold}; }
@@ -136,8 +137,8 @@ function GlobalStyles({ t, isDark }) {
       .rdc-badge{ display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:100px; font-size:10.5px; font-weight:700; }
       .rdc-badge-ok{ background:rgba(30,122,76,.15); color:${AURA.green}; }
       .rdc-badge-off{ background:rgba(200,16,46,.13); color:${AURA.red}; }
-      .rdc-badge-ind{ background:rgba(0,61,165,.13); color:${AURA.blue}; }
-      .rdc-badge-col{ background:rgba(91,42,110,.15); color:#A671C0; }
+      .rdc-badge-ind{ background:rgba(200,162,90,.13); color:${PORTAL.gold}; }
+      .rdc-badge-col{ background:rgba(138,106,47,.15); color:#8A6A2F; }
 
       .rdc-empty{ text-align:center; padding:36px 16px; color:${t.textMuted}; font-size:13px; display:flex; flex-direction:column; align-items:center; gap:10px; }
       .rdc-loading{ display:flex; align-items:center; justify-content:center; padding:60px 0; color:${t.textMuted}; }
@@ -171,7 +172,7 @@ function GlobalStyles({ t, isDark }) {
 function Modal({ title, onClose, children }) {
     return createPortal(
         <div className="rdc-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-            <motion.div
+            <Motion.div
                 className="rdc-modal"
                 initial={{ opacity: 0, y: 40 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -183,7 +184,7 @@ function Modal({ title, onClose, children }) {
                     <button className="rdc-close-btn" onClick={onClose}><X size={16} /></button>
                 </div>
                 <div className="rdc-modal-body">{children}</div>
-            </motion.div>
+            </Motion.div>
         </div>,
         document.body
     );
@@ -203,7 +204,7 @@ function KpiCard({ icon, value, label, color }) {
    COMPONENTE PRINCIPAL — RELATÓRIOS DE DISCIPULADO DAS CÉLULAS
    ════════════════════════════════════════════════════════════════════ */
 export default function RelatoriosDiscipuladoCelulas({ isDark = true }) {
-    const t = theme(isDark);
+    const t = pastorTheme(isDark);
 
     const [celulas, setCelulas] = useState([]);
     const [celulaId, setCelulaId] = useState("");
@@ -315,9 +316,9 @@ export default function RelatoriosDiscipuladoCelulas({ isDark = true }) {
             </div>
 
             <div className="rdc-kpi-grid">
-                <KpiCard icon={<History size={15} />} value={totais.total} label="Registros no filtro" color={AURA.blue} />
-                <KpiCard icon={<Users size={15} />} value={totais.individuais} label="Discipulados individuais" color={AURA.blue} />
-                <KpiCard icon={<Users size={15} />} value={totais.coletivos} label="Discipulados coletivos" color={AURA.purple} />
+                <KpiCard icon={<History size={15} />} value={totais.total} label="Registros no filtro" color={PORTAL.gold} />
+                <KpiCard icon={<Users size={15} />} value={totais.individuais} label="Discipulados individuais" color={PORTAL.gold} />
+                <KpiCard icon={<Users size={15} />} value={totais.coletivos} label="Discipulados coletivos" color={PORTAL.goldInk} />
             </div>
 
             <div className="rdc-card" style={{ marginTop: 4, marginBottom: 18 }}>

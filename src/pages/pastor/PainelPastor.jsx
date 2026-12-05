@@ -1,16 +1,17 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import {
   Users, Calendar, AlertTriangle, MessageCircle,
   CheckCircle, TrendingUp, Loader2, GitBranch, Activity,
 } from "lucide-react";
 import api from "../../services/api.js";
-import { AURA, theme } from "../heroTheme";
+import { AURA } from "../heroTheme";
+import { PT as PORTAL, pastorTheme } from "../../theme/portalTheme";
 
 function ScopedStyles({ t, isDark }) {
   return (
       <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600&display=swap');
 
       .pnp-wrap { font-family:'Inter',sans-serif; color:${t.text}; display:flex; flex-direction:column; gap:16px; }
       .pnp-spin { animation: pnp-spin 1s linear infinite; }
@@ -21,7 +22,7 @@ function ScopedStyles({ t, isDark }) {
         letter-spacing:.2em; text-transform:uppercase; color:${t.gold}; margin:0 0 5px;
       }
       .pnp-title {
-        font-family:'Playfair Display',serif; font-size:clamp(19px,3vw,25px);
+        font-family:'Fraunces',serif; font-size:clamp(19px,3vw,25px);
         font-weight:500; color:${t.text}; margin:0; line-height:1.15;
       }
       .pnp-sub {
@@ -61,7 +62,7 @@ function ScopedStyles({ t, isDark }) {
         display:flex; align-items:center; justify-content:center;
       }
       .pnp-kpi-value {
-        font-family:'Playfair Display',serif; font-size:26px; font-weight:600;
+        font-family:'Fraunces',serif; font-size:26px; font-weight:600;
         line-height:1; margin:0; color:${t.text};
       }
       .pnp-kpi-label {
@@ -79,7 +80,7 @@ function ScopedStyles({ t, isDark }) {
       }
       .pnp-card::before {
         content:''; position:absolute; top:0; left:0; right:0; height:1px;
-        background:linear-gradient(90deg, transparent, ${isDark ? "rgba(217,174,94,.28)" : "rgba(184,137,46,.28)"}, transparent);
+        background:linear-gradient(90deg, transparent, rgba(200,162,90,.28), transparent);
       }
       .pnp-card-head {
         padding:18px 20px; border-bottom:1px solid ${t.border};
@@ -92,7 +93,7 @@ function ScopedStyles({ t, isDark }) {
         display:flex; align-items:center; justify-content:center;
       }
       .pnp-card-head-title {
-        font-family:'Playfair Display',serif; font-size:16px; font-weight:500;
+        font-family:'Fraunces',serif; font-size:16px; font-weight:500;
         color:${t.text}; margin:0;
       }
       .pnp-card-head-sub {
@@ -111,7 +112,7 @@ function ScopedStyles({ t, isDark }) {
       .pnp-alerta-row {
         display:flex; align-items:center; justify-content:space-between;
         padding:12px 14px; gap:12px; flex-wrap:wrap; width:100%;
-        background:${isDark ? "rgba(255,255,255,.025)" : "rgba(15,42,74,.03)"};
+        background:${isDark ? "rgba(255,255,255,.025)" : "rgba(200,162,90,.03)"};
         border:1px solid ${t.border}; border-radius:14px;
         transition:border-color .2s, background .2s;
       }
@@ -122,11 +123,11 @@ function ScopedStyles({ t, isDark }) {
         background:${isDark ? "rgba(179,38,30,.16)" : "rgba(179,38,30,.09)"};
         border:1px solid ${isDark ? "rgba(179,38,30,.3)" : "rgba(179,38,30,.2)"};
         display:flex; align-items:center; justify-content:center;
-        font-family:'Playfair Display',serif; font-weight:600;
+        font-family:'Fraunces',serif; font-weight:600;
         font-size:15px; color:${AURA.red};
       }
       .pnp-alerta-name {
-        font-family:'Playfair Display',serif; font-size:14px; font-weight:500;
+        font-family:'Fraunces',serif; font-size:14px; font-weight:500;
         color:${t.text}; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
       }
       .pnp-alerta-sub {
@@ -143,9 +144,9 @@ function ScopedStyles({ t, isDark }) {
         letter-spacing:.1em; text-transform:uppercase; transition:all .25s;
       }
       .pnp-btn-gold {
-        border:none; color:#fff;
-        background:linear-gradient(135deg, ${AURA.gold}, ${AURA.goldLight});
-        box-shadow:0 3px 12px rgba(184,137,46,.22);
+        border:none; color:${PORTAL.black};
+        background:linear-gradient(135deg, ${PORTAL.goldStrong}, ${PORTAL.gold});
+        box-shadow:0 3px 12px rgba(200,162,90,.22);
       }
       .pnp-btn-gold:hover { transform:translateY(-1px); filter:brightness(1.08); }
       .pnp-btn-ghost {
@@ -161,12 +162,12 @@ function ScopedStyles({ t, isDark }) {
         color:${t.textMuted};
       }
       .pnp-empty-title {
-        font-family:'Playfair Display',serif; font-size:15px; font-weight:500;
+        font-family:'Fraunces',serif; font-size:15px; font-weight:500;
         color:${t.text}; margin:0 0 4px;
       }
 
       .pnp-ref-month {
-        font-family:'Playfair Display',serif; font-size:22px; font-weight:500;
+        font-family:'Fraunces',serif; font-size:22px; font-weight:500;
         color:${t.text}; margin:0; line-height:1.15;
       }
       .pnp-ref-year {
@@ -177,13 +178,13 @@ function ScopedStyles({ t, isDark }) {
       .pnp-ref-mini-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:15px; }
       .pnp-ref-mini {
         text-align:center; padding:16px 8px; border-radius:14px;
-        background:${isDark ? "rgba(255,255,255,.025)" : "rgba(15,42,74,.03)"};
+        background:${isDark ? "rgba(255,255,255,.025)" : "rgba(200,162,90,.03)"};
         border:1px solid ${t.border};
       }
-      .pnp-ref-mini-value { font-family:'Playfair Display',serif; font-size:24px; font-weight:600; margin:0; line-height:1; }
+      .pnp-ref-mini-value { font-family:'Fraunces',serif; font-size:24px; font-weight:600; margin:0; line-height:1; }
       .pnp-ref-mini-label { font-family:'Inter',sans-serif; font-size:8px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:${t.textMuted}; margin:6px 0 0; }
 
-      .pnp-divider { height:1px; background:linear-gradient(90deg, transparent, ${isDark ? "rgba(217,174,94,.18)" : "rgba(184,137,46,.18)"}, transparent); }
+      .pnp-divider { height:1px; background:linear-gradient(90deg, transparent, rgba(200,162,90,.18), transparent); }
       .pnp-status-line {
         display:flex; align-items:center; gap:8px; margin-top:16px;
         padding:11px 13px; border-radius:12px;
@@ -210,7 +211,7 @@ export default function PainelPastor({ isDark = false }) {
   const [metricas, setMetricas] = useState({ celulasAtivas: 0, totalMembros: 0, multiplicacoesMes: 0 });
   const [loading, setLoading] = useState(true);
 
-  const t = theme(isDark);
+  const t = pastorTheme(isDark);
 
   const carregarDados = useCallback(async () => {
     setLoading(true);
@@ -252,8 +253,8 @@ export default function PainelPastor({ isDark = false }) {
   const [mesNome, mesAno] = mesLabel.split(" de ");
 
   const KPIS = [
-    { label: "Células ativas",  value: metricas.celulasAtivas ?? 0,   color: AURA.blue,   icon: <GitBranch size={18} /> },
-    { label: "Membros",         value: metricas.totalMembros ?? 0,    color: AURA.gold,   icon: <Users size={18} /> },
+    { label: "Células ativas",  value: metricas.celulasAtivas ?? 0,   color: PORTAL.gold,   icon: <GitBranch size={18} /> },
+    { label: "Membros",         value: metricas.totalMembros ?? 0,    color: PORTAL.goldStrong, icon: <Users size={18} /> },
     { label: "Multiplicações",  value: metricas.multiplicacoesMes ?? 0, color: AURA.green, icon: <TrendingUp size={18} /> },
     { label: "Alertas críticos", value: alertas.length,               color: AURA.red,    icon: <AlertTriangle size={18} /> },
   ];
@@ -262,9 +263,9 @@ export default function PainelPastor({ isDark = false }) {
       <>
         <ScopedStyles t={t} isDark={isDark} />
 
-        <motion.div variants={containerVariants} initial="hidden" animate="visible" className="pnp-wrap">
+        <Motion.div variants={containerVariants} initial="hidden" animate="visible" className="pnp-wrap">
 
-          <motion.div variants={itemVariants}
+          <Motion.div variants={itemVariants}
                       style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: 14 }}>
             <div>
               <p className="pnp-eyebrow">Painel Pastoral</p>
@@ -275,9 +276,9 @@ export default function PainelPastor({ isDark = false }) {
               <Calendar size={14} style={{ color: t.gold }} />
               <input type="month" value={mes} onChange={e => setMes(e.target.value)} className="pnp-month-input" />
             </div>
-          </motion.div>
+          </Motion.div>
 
-          <motion.div variants={itemVariants} className="pnp-kpis">
+          <Motion.div variants={itemVariants} className="pnp-kpis">
             {KPIS.map(({ label, value, color, icon }) => (
                 <div key={label} className="pnp-kpi" style={{ "--kpi-color": color }}>
                   <div className="pnp-kpi-icon" style={{ background: `${color}14`, color }}>{icon}</div>
@@ -287,9 +288,9 @@ export default function PainelPastor({ isDark = false }) {
                   </div>
                 </div>
             ))}
-          </motion.div>
+          </Motion.div>
 
-          <motion.div variants={itemVariants} className="pnp-main-grid">
+          <Motion.div variants={itemVariants} className="pnp-main-grid">
 
             <div className="pnp-card">
               <div className="pnp-card-head">
@@ -344,7 +345,7 @@ export default function PainelPastor({ isDark = false }) {
 
             <div className="pnp-card" style={{ padding: "20px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <div className="pnp-card-head-icon" style={{ background: `${AURA.gold}14`, color: t.gold }}>
+                <div className="pnp-card-head-icon" style={{ background: `${PORTAL.gold}14`, color: t.gold }}>
                   <Activity size={17} />
                 </div>
                 <div>
@@ -364,7 +365,7 @@ export default function PainelPastor({ isDark = false }) {
                   <p className="pnp-ref-mini-label">Multiplicações</p>
                 </div>
                 <div className="pnp-ref-mini">
-                  <p className="pnp-ref-mini-value" style={{ color: AURA.blue }}>{metricas.celulasAtivas ?? 0}</p>
+                  <p className="pnp-ref-mini-value" style={{ color: t.gold }}>{metricas.celulasAtivas ?? 0}</p>
                   <p className="pnp-ref-mini-label">Células ativas</p>
                 </div>
               </div>
@@ -377,9 +378,9 @@ export default function PainelPastor({ isDark = false }) {
               </div>
             </div>
 
-          </motion.div>
+          </Motion.div>
 
-        </motion.div>
+        </Motion.div>
       </>
   );
 }

@@ -18,7 +18,7 @@ const TIPOS_CULTO = ["Vitória", "Santa Ceia", "Celebração", "Missões", "Outr
 const TIPO_CORES = {
   "Vitória":    { color: "#16a34a", bg: "rgba(22,163,74,.12)",  border: "rgba(22,163,74,.30)" },
   "Santa Ceia": { color: AURA.gold, bg: "rgba(201,169,110,.12)", border: "rgba(201,169,110,.30)" },
-  "Celebração": { color: AURA.blue, bg: "rgba(0,61,165,.12)",   border: "rgba(0,61,165,.30)"   },
+  "Celebração": { color: AURA.gold, bg: "rgba(200,162,90,.12)",  border: "rgba(200,162,90,.30)"  },
   "Missões":    { color: AURA.red,  bg: "rgba(200,16,46,.12)",  border: "rgba(200,16,46,.30)"  },
   "Outro":      { color: AURA.yellow, bg: "rgba(253,184,19,.12)", border: "rgba(253,184,19,.30)" },
 };
@@ -50,7 +50,7 @@ const FORM_EMPTY = {
 
 /* ─── CSS ──────────────────────────────────────────────────────────────── */
 const css = `
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap');
   @keyframes cult-spin  { to { transform: rotate(360deg); } }
   @keyframes cult-pulse { 0%,100%{opacity:.2} 50%{opacity:.05} }
   *, *::before, *::after { box-sizing: border-box; }
@@ -72,52 +72,79 @@ const css = `
     width: 100%;
     background: var(--cult-bgInput); border: 1px solid var(--cult-borderInput);
     color: var(--cult-text); padding: 11px 14px 11px 40px;
-    border-radius: 11px; outline: none;
-    font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 300;
-    transition: border-color .25s;
+    border-radius: 12px; outline: none;
+    font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 400;
+    transition: border-color .25s, box-shadow .25s, background .25s;
     -webkit-appearance: none;
   }
-  .cult-input:focus { border-color: var(--cult-gold)80; }
+  .cult-input:hover { border-color: var(--cult-cardHover); }
+  .cult-input:focus { border-color: var(--cult-gold); box-shadow: 0 0 0 4px rgba(200,162,90,.14); background: var(--cult-bgEl); }
   .cult-input::placeholder { color: var(--cult-placeholder); }
 
   .cult-input-num {
     width: 100%;
     background: var(--cult-bgInput); border: 1px solid var(--cult-borderInput);
     color: var(--cult-text); padding: 11px 14px 11px 40px;
-    border-radius: 11px; outline: none;
-    font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 300;
-    transition: border-color .25s;
-    -webkit-appearance: none;
-    -moz-appearance: textfield;
+    border-radius: 12px; outline: none;
+    font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 400;
+    transition: border-color .25s, box-shadow .25s, background .25s;
+    -webkit-appearance: none; -moz-appearance: textfield;
   }
   .cult-input-num::-webkit-inner-spin-button,
   .cult-input-num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-  .cult-input-num:focus { border-color: var(--cult-gold)80; }
+  .cult-input-num:hover { border-color: var(--cult-cardHover); }
+  .cult-input-num:focus { border-color: var(--cult-gold); box-shadow: 0 0 0 4px rgba(200,162,90,.14); background: var(--cult-bgEl); }
   .cult-input-num::placeholder { color: var(--cult-placeholder); }
 
   .cult-date {
     width: 100%;
     background: var(--cult-bgInput); border: 1px solid var(--cult-borderInput);
     color: var(--cult-text); padding: 11px 14px 11px 40px;
-    border-radius: 11px; outline: none;
+    border-radius: 12px; outline: none;
     font-family: 'Inter', sans-serif; font-size: 14px;
-    transition: border-color .25s; -webkit-appearance: none;
+    transition: border-color .25s, box-shadow .25s, background .25s; -webkit-appearance: none;
   }
-  .cult-date:focus { border-color: var(--cult-gold)80; }
+  .cult-date:hover { border-color: var(--cult-cardHover); }
+  .cult-date:focus { border-color: var(--cult-gold); box-shadow: 0 0 0 4px rgba(200,162,90,.14); background: var(--cult-bgEl); }
+
+  .cult-card {
+    background: var(--cult-cardBg);
+    border: 1px solid var(--cult-cardBorder);
+    border-radius: 20px;
+    box-shadow: 0 18px 40px -28px rgba(0,0,0,.35);
+  }
+  .cult-section-title {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+  .cult-btn-primary {
+    background: linear-gradient(135deg, #232327, #0B0B0D);
+    color: #fff; border: none; border-radius: 12px;
+    font-weight: 700; letter-spacing: .06em;
+    box-shadow: 0 12px 24px -14px rgba(0,0,0,.55);
+    transition: transform .2s, filter .2s, box-shadow .2s;
+  }
+  .cult-btn-primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  .cult-btn-gold {
+    background: linear-gradient(135deg, ${AURA.goldLight}, ${AURA.gold});
+    color: #151517; border: 1px solid rgba(200,162,90,.3);
+    border-radius: 12px; font-weight: 700;
+  }
+
 
   .cult-select {
     width: 100%;
     background: var(--cult-bgInput); border: 1px solid var(--cult-borderInput);
     color: var(--cult-text); padding: 11px 14px 11px 40px;
-    border-radius: 11px; outline: none;
+    border-radius: 12px; outline: none;
     font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 400;
-    transition: border-color .25s;
+    transition: border-color .25s, box-shadow .25s, background .25s;
     -webkit-appearance: none; appearance: none;
   }
-  .cult-select option {
-    background: var(--cult-bgEl); color: var(--cult-text);
-  }
-  .cult-select:focus { border-color: var(--cult-gold)80; }
+  .cult-select option { background: var(--cult-bgEl); color: var(--cult-text); }
+  .cult-select:hover { border-color: var(--cult-cardHover); }
+  .cult-select:focus { border-color: var(--cult-gold); box-shadow: 0 0 0 4px rgba(200,162,90,.14); background: var(--cult-bgEl); }
 
   .cult-textarea {
     width: 100%;
@@ -139,7 +166,7 @@ const css = `
     display: inline-flex; align-items: center; gap: 7px;
     padding: 0 20px; height: 40px; border-radius: 100px; border: none;
     cursor: pointer;
-    background: linear-gradient(135deg, var(--cult-blueDark), var(--cult-blue));
+    background: linear-gradient(135deg, #232327, #0B0B0D);
     color: #fff; font-family: 'Inter', sans-serif;
     font-size: 10px; font-weight: 600; letter-spacing: .12em;
     text-transform: uppercase; transition: opacity .2s, transform .2s;
@@ -180,17 +207,17 @@ const css = `
 
   .cult-total-box {
     padding: 16px 18px; border-radius: 14px;
-    background: linear-gradient(135deg, rgba(0,61,165,.08), rgba(0,61,165,.03));
-    border: 1px solid rgba(0,61,165,.18);
+    background: linear-gradient(135deg, rgba(200,162,90,.10), rgba(200,162,90,.04));
+    border: 1px solid rgba(200,162,90,.22);
     text-align: center;
   }
   .cult-total-label {
     font-size: 9px; font-weight: 700; letter-spacing: .14em;
-    text-transform: uppercase; color: var(--cult-blue, #003DA5); margin: 0 0 4px;
+    text-transform: uppercase; color: var(--cult-gold); margin: 0 0 4px;
   }
   .cult-total-value {
-    font-family: 'Playfair Display', serif;
-    font-size: 32px; font-weight: 700; color: var(--cult-blue, #003DA5);
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 32px; font-weight: 700; color: var(--cult-gold);
     margin: 0; line-height: 1;
   }
 
@@ -267,8 +294,8 @@ export default function RegistroCulto({ isDark = false }) {
     "--cult-borderInput": t.borderInput,
     "--cult-placeholder": t.placeholder,
     "--cult-gold":      t.gold,
-    "--cult-blue":      AURA.blue,
-    "--cult-blueDark":  AURA.blueDark,
+    "--cult-blue":      "#232327",
+    "--cult-blueDark":  "#0B0B0D",
     "--cult-isDark":    isDark ? ".35" : ".1",
   };
 
@@ -492,7 +519,7 @@ export default function RegistroCulto({ isDark = false }) {
                   Diácono · Registro
                 </p>
                 <h2 style={{
-                  fontFamily: "'Playfair Display',serif",
+                  fontFamily: "'Fraunces', Georgia, serif",
                   fontSize: "clamp(17px,4vw,23px)",
                   fontWeight: 500, margin: 0, color: t.text,
                 }}>
@@ -620,13 +647,13 @@ export default function RegistroCulto({ isDark = false }) {
               }}
           >
             {/* faixa dourada topo */}
-            <div style={{ height: 3, background: `linear-gradient(90deg, ${AURA.blue}, ${t.gold})` }} />
+            <div style={{ height: 3, background: `linear-gradient(90deg, #232327, ${t.gold})` }} />
 
             <div style={{ padding: "18px 16px 20px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
                 {editandoId ? <Edit3 size={16} style={{ color: t.gold }} /> : <Church size={16} style={{ color: t.gold }} />}
                 <h3 style={{
-                  fontFamily: "'Playfair Display',serif",
+                  fontFamily: "'Fraunces', Georgia, serif",
                   fontSize: 16, fontWeight: 500, color: t.text, margin: 0,
                 }}>
                   {editandoId ? "Editar Culto" : "Novo Culto"}
@@ -848,7 +875,7 @@ export default function RegistroCulto({ isDark = false }) {
                     <div className={`cult-toggle-track ${form.campanha ? "on" : ""}`}>
                       <div className="cult-toggle-thumb" />
                     </div>
-                    <Megaphone size={14} style={{ color: form.campanha ? AURA.blue : t.textMuted }} />
+                    <Megaphone size={14} style={{ color: form.campanha ? t.gold : t.textMuted }} />
                     <span style={{ fontSize: 12, fontWeight: 500, color: form.campanha ? t.text : t.textSec }}>
                       Campanha
                     </span>
@@ -904,7 +931,7 @@ export default function RegistroCulto({ isDark = false }) {
           {/* ── Últimos Cultos ── */}
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
             <h3 style={{
-              fontFamily: "'Playfair Display',serif",
+              fontFamily: "'Fraunces', Georgia, serif",
               fontSize: 16, fontWeight: 500, color: t.text, margin: 0,
             }}>
               Últimos Cultos
@@ -1028,7 +1055,7 @@ export default function RegistroCulto({ isDark = false }) {
                               <p style={{ fontSize: 7, letterSpacing: ".1em", color: t.textMuted, margin: "3px 0 0" }}>VISITANTES</p>
                             </div>
                             <div style={{ padding: "10px 8px", textAlign: "center" }}>
-                              <p style={{ fontSize: 18, fontWeight: 700, color: AURA.blue, margin: 0, lineHeight: 1 }}>
+                              <p style={{ fontSize: 18, fontWeight: 700, color: t.gold, margin: 0, lineHeight: 1 }}>
                                 {tot}
                               </p>
                               <p style={{ fontSize: 7, letterSpacing: ".1em", color: t.textMuted, margin: "3px 0 0" }}>TOTAL</p>

@@ -1,36 +1,25 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import api from "../../services/api.js";
 import {
   Users, Loader2, Search, ChevronDown, Trash2, Plus,
   MapPin, Clock, Star, X, Building2,
 } from "lucide-react";
 import TelaCarregando from "../../components/TelaCarregando.jsx";
-import { AURA, theme } from "../heroTheme";
+import { AURA } from "../heroTheme";
+import { PT as PORTAL, pastorTheme } from "../../theme/portalTheme";
 
 /* ─── AURA Design Tokens ─────────────────────────────────────────── */
 
 function themeSecretaria(isDark) {
-  return {
-    bg:          isDark ? "#0A0A0F"               : "#F5F0E8",
-    bgEl:        isDark ? "rgba(18,18,26,.95)"     : "rgba(255,255,255,.95)",
-    bgInput:     isDark ? "rgba(255,255,255,.04)"  : "rgba(0,0,0,.04)",
-    border:      isDark ? "rgba(201,169,110,.1)"   : "rgba(201,169,110,.2)",
-    borderInput: isDark ? "rgba(201,169,110,.15)"  : "rgba(201,169,110,.28)",
-    text:        isDark ? "#F5F0E8"                : "#1A1008",
-    textSec:     isDark ? "#9A9588"                : "#6B5E4A",
-    textMuted:   isDark ? "#6B6658"                : "#9A9080",
-    glow1:       isDark ? "rgba(201,169,110,.05)"  : "rgba(201,169,110,.08)",
-    glow2:       isDark ? "rgba(201,169,110,.04)"  : "rgba(201,169,110,.06)",
-    cardHover:   isDark ? "rgba(201,169,110,.2)"   : "rgba(201,169,110,.35)",
-  };
+  return pastorTheme(isDark);
 }
 
 /* ─── GlobalStyles ────────────────────────────────────────────────── */
 function GlobalStylesSecretaria({ t, isDark }) {
   return (
       <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600&display=swap');
 
       @keyframes dl-spin   { to { transform: rotate(360deg); } }
       @keyframes dl-pulse  { 0%,100%{opacity:.2;} 50%{opacity:.05;} }
@@ -78,12 +67,12 @@ function GlobalStylesSecretaria({ t, isDark }) {
       
       .sec-eyebrow {
         font-size: 9px; font-weight: 500; letter-spacing: .2em;
-        text-transform: uppercase; color: rgba(201,169,110,.55);
+        text-transform: uppercase; color: rgba(200,162,90,.55);
         margin: 0 0 3px;
       }
       
       .sec-title {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', Georgia, serif;
         font-size: clamp(17px, 4vw, 22px);
         font-weight: 500; color: ${t.text};
         margin: 0; line-height: 1.2;
@@ -95,7 +84,7 @@ function GlobalStylesSecretaria({ t, isDark }) {
       
       .sec-search-icon {
         position: absolute; left: 14px; top: 50%;
-        transform: translateY(-50%); color: ${AURA.gold}; opacity: .5;
+        transform: translateY(-50%); color: ${PORTAL.gold}; opacity: .5;
         pointer-events: none;
       }
       
@@ -108,9 +97,9 @@ function GlobalStylesSecretaria({ t, isDark }) {
         transition: all .25s; -webkit-appearance: none; appearance: none;
       }
       .sec-input:focus {
-        border-color: rgba(201,169,110,.5);
-        background: rgba(201,169,110,.04);
-        box-shadow: 0 0 0 3px rgba(201,169,110,.08);
+        border-color: rgba(200,162,90,.5);
+        background: rgba(200,162,90,.04);
+        box-shadow: 0 0 0 3px rgba(200,162,90,.08);
       }
       .sec-input::placeholder { color: ${t.placeholder}; }
 
@@ -134,8 +123,8 @@ function GlobalStylesSecretaria({ t, isDark }) {
         cursor: pointer;
       }
       .sec-select:focus {
-        border-color: rgba(201,169,110,.5);
-        box-shadow: 0 0 0 3px rgba(201,169,110,.08);
+        border-color: rgba(200,162,90,.5);
+        box-shadow: 0 0 0 3px rgba(200,162,90,.08);
       }
       select.sec-select option {
         background: ${isDark ? "#12121A" : "#F5F0E8"};
@@ -149,7 +138,7 @@ function GlobalStylesSecretaria({ t, isDark }) {
       }
       .sec-card::before {
         content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-        background: linear-gradient(90deg, transparent, rgba(201,169,110,.2), transparent);
+        background: linear-gradient(90deg, transparent, rgba(200,162,90,.2), transparent);
       }
 
       .sec-card-header {
@@ -169,12 +158,12 @@ function GlobalStylesSecretaria({ t, isDark }) {
 
       .sec-hero {
         border-radius: 14px; overflow: hidden; position: relative;
-        background: linear-gradient(135deg, ${AURA.blue}, ${AURA.blueDark});
-        padding: 24px 22px; color: "#fff"; margin-bottom: 20px;
+        background: linear-gradient(135deg, ${PORTAL.goldInk}, ${PORTAL.black});
+        padding: 24px 22px; color: #fff; margin-bottom: 20px;
       }
 
       .sec-hero-title {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', Georgia, serif;
         font-size: clamp(18px, 5vw, 24px);
         font-weight: 600; margin: 0 0 12px;
         line-height: 1.2;
@@ -183,9 +172,9 @@ function GlobalStylesSecretaria({ t, isDark }) {
       .sec-hero-badge {
         display: inline-flex; align-items: center; gap: 6px;
         padding: 8px 14px; border-radius: 8px;
-        background: rgba(253,184,19,.15);
-        color: ${AURA.yellow};
-        border: 1px solid rgba(253,184,19,.3);
+        background: rgba(230,197,131,.15);
+        color: ${PORTAL.goldStrong};
+        border: 1px solid rgba(230,197,131,.3);
         font-size: 10px; font-weight: 600;
         letter-spacing: .1em; text-transform: uppercase;
       }
@@ -203,8 +192,8 @@ function GlobalStylesSecretaria({ t, isDark }) {
 
       .sec-btn-add {
         width: 100%; padding: 13px; border-radius: 10px; border: none;
-        background: linear-gradient(135deg, ${AURA.green}, ${AURA.greenDark});
-        color: #fff; font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldStrong});
+        color: #0A0A0F; font-family: 'Inter', sans-serif;
         font-size: 10px; font-weight: 600; letter-spacing: .14em;
         text-transform: uppercase; cursor: pointer; transition: all .3s;
         display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -260,9 +249,9 @@ function GlobalStylesSecretaria({ t, isDark }) {
 
       .sec-member-avatar {
         width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0;
-        background: linear-gradient(135deg, ${AURA.red}, ${AURA.blue});
+        background: linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldInk});
         display: flex; align-items: center; justify-content: center;
-        color: #fff; font-family: 'Inter', sans-serif;
+        color: #0A0A0F; font-family: 'Inter', sans-serif;
         font-weight: 600; font-size: 12px;
       }
 
@@ -302,7 +291,7 @@ function GlobalStylesSecretaria({ t, isDark }) {
       }
 
       .sec-stat-value {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', Georgia, serif;
         font-size: 28px; font-weight: 600;
         color: ${t.text}; margin: 0;
         line-height: 1;
@@ -418,7 +407,7 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
     try {
       await api.delete(`/celulas/${celulaSelecionada.id}/membros/${membroId}`);
       await Promise.all([carregarMembrosDaCelula(celulaSelecionada.id), carregarMembrosSemCelula()]);
-    } catch (err) { alert("Erro ao remover membro."); }
+    } catch { alert("Erro ao remover membro."); }
     finally { setLoadingAcao(false); }
   };
 
@@ -436,7 +425,7 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
         <div className="sec-content">
 
           {/* ── Header ── */}
-          <motion.header
+          <Motion.header
               className="sec-header"
               initial={{ opacity: 0, y: -18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -445,9 +434,9 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
             <div className="sec-header-left">
               <div style={{
                 width: 44, height: 44, borderRadius: 12, flexShrink: 0,
-                background: `linear-gradient(135deg, ${AURA.blue}, ${AURA.blueDark})`,
+                background: `linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldInk})`,
                 display: "flex", alignItems: "center", justifyContent: "center",
-                color: "#fff", fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 16,
+                color: "#0A0A0F", fontFamily: "'Fraunces', Georgia, serif", fontWeight: 600, fontSize: 16,
               }}>
                 <Users size={20} />
               </div>
@@ -456,10 +445,10 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                 <h1 className="sec-title">Células</h1>
               </div>
             </div>
-          </motion.header>
+          </Motion.header>
 
           {/* ── Stats ── */}
-          <motion.div
+          <Motion.div
               className="sec-stat-grid"
               initial={{ opacity: 0, y: -14 }}
               animate={{ opacity: 1, y: 0 }}
@@ -473,10 +462,10 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
               <p className="sec-stat-label">👥 Membros sem Célula</p>
               <p className="sec-stat-value">{stats.membrosSemCelula}</p>
             </div>
-          </motion.div>
+          </Motion.div>
 
           {/* ── Seleção de Célula ── */}
-          <motion.div
+          <Motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: .4, delay: .12 }}
@@ -493,9 +482,9 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                       <div style={{
                         width: 44, height: 44, borderRadius: 12, flexShrink: 0,
-                        background: `linear-gradient(135deg, ${AURA.blue}, ${AURA.blueDark})`,
+                        background: `linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldInk})`,
                         display: "flex", alignItems: "center", justifyContent: "center",
-                        color: "#fff",
+                        color: "#0A0A0F",
                       }}>
                         <Building2 size={20} />
                       </div>
@@ -514,7 +503,7 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                             fontFamily: "'Inter', sans-serif", fontSize: 12, fontWeight: 500,
                             whiteSpace: "nowrap", transition: "all .2s",
                           }}
-                          onMouseEnter={(e) => e.currentTarget.style.borderColor = AURA.gold}
+                          onMouseEnter={(e) => e.currentTarget.style.borderColor = PORTAL.gold}
                           onMouseLeave={(e) => e.currentTarget.style.borderColor = t.border}
                       >
                         Trocar
@@ -532,8 +521,8 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                           transition: "all .25s",
                         }}
                         onMouseEnter={(e) => {
-                          e.currentTarget.style.borderColor = AURA.gold;
-                          e.currentTarget.style.color = AURA.gold;
+                          e.currentTarget.style.borderColor = PORTAL.gold;
+                          e.currentTarget.style.color = PORTAL.gold;
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.borderColor = t.borderInput;
@@ -546,12 +535,12 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                 )}
               </div>
             </div>
-          </motion.div>
+          </Motion.div>
 
           {/* ── Modal de Busca ── */}
           <AnimatePresence>
             {modalAberto && (
-                <motion.div
+                <Motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
@@ -565,7 +554,7 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                     }}
                     onClick={() => { setModalAberto(false); setBuscaCelula(""); }}
                 >
-                  <motion.div
+                  <Motion.div
                       initial={{ opacity: 0, scale: .92, y: 20 }}
                       animate={{ opacity: 1, scale: 1, y: 0 }}
                       exit={{ opacity: 0, scale: .95, y: 10 }}
@@ -577,7 +566,7 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                         maxHeight: "min(80vh, 600px)",
                         background: isDark ? "#12121A" : "#FFFFFF",
                         borderRadius: 20,
-                        border: isDark ? "1px solid rgba(201,169,110,.12)" : "1px solid rgba(0,0,0,.06)",
+                        border: isDark ? "1px solid rgba(200,162,90,.12)" : "1px solid rgba(0,0,0,.06)",
                         overflow: "hidden",
                         display: "flex",
                         flexDirection: "column",
@@ -594,7 +583,7 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                         <p style={{
                           margin: 0, fontSize: 9, fontWeight: 600,
                           letterSpacing: ".2em", textTransform: "uppercase",
-                          color: "rgba(201,169,110,.55)",
+                          color: "rgba(200,162,90,.55)",
                         }}>Selecionar</p>
                         <h2 style={{
                           margin: "2px 0 0", fontSize: 17, fontWeight: 600,
@@ -621,7 +610,7 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                       <div style={{ position: "relative" }}>
                         <Search size={15} style={{
                           position: "absolute", left: 14, top: "50%",
-                          transform: "translateY(-50%)", color: AURA.gold, opacity: .5,
+                          transform: "translateY(-50%)", color: PORTAL.gold, opacity: .5,
                           pointerEvents: "none",
                         }} />
                         <input
@@ -631,7 +620,7 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                             onChange={(e) => setBuscaCelula(e.target.value)}
                             style={{
                               width: "100%", boxSizing: "border-box", padding: "13px 16px 13px 44px",
-                              borderRadius: 12, border: `1px solid ${isDark ? "rgba(201,169,110,.15)" : "rgba(0,0,0,.1)"}`,
+                              borderRadius: 12, border: `1px solid ${isDark ? "rgba(200,162,90,.15)" : "rgba(0,0,0,.1)"}`,
                               background: isDark ? "rgba(255,255,255,.04)" : "rgba(0,0,0,.03)",
                               color: t.text, outline: "none",
                               fontFamily: "'Inter', sans-serif", fontSize: 14,
@@ -654,7 +643,7 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                           .map((c) => {
                             const selecionada = celulaSelecionada?.id === c.id;
                             return (
-                                <motion.button
+                                <Motion.button
                                     key={c.id}
                                     onClick={() => {
                                       setCelulaSelecionada(c);
@@ -667,17 +656,17 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                                       width: "100%", textAlign: "left", cursor: "pointer",
                                       padding: "14px 16px", borderRadius: 14,
                                       border: selecionada
-                                          ? `1.5px solid ${AURA.gold}`
+                                          ? `1.5px solid ${PORTAL.gold}`
                                           : `1px solid ${isDark ? "rgba(255,255,255,.06)" : "rgba(0,0,0,.06)"}`,
                                       background: selecionada
-                                          ? isDark ? "rgba(201,169,110,.1)" : "rgba(201,169,110,.08)"
+                                          ? isDark ? "rgba(200,162,90,.1)" : "rgba(200,162,90,.08)"
                                           : isDark ? "rgba(255,255,255,.02)" : "rgba(0,0,0,.02)",
                                       display: "flex", alignItems: "center", gap: 12,
                                       fontFamily: "'Inter', sans-serif",
                                       transition: "border-color .2s, background .2s",
                                     }}
                                     onMouseEnter={(e) => {
-                                      if (!selecionada) e.currentTarget.style.borderColor = "rgba(201,169,110,.3)";
+                                      if (!selecionada) e.currentTarget.style.borderColor = "rgba(200,162,90,.3)";
                                     }}
                                     onMouseLeave={(e) => {
                                       if (!selecionada) e.currentTarget.style.borderColor = isDark ? "rgba(255,255,255,.06)" : "rgba(0,0,0,.06)";
@@ -686,8 +675,8 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                                   <div style={{
                                     width: 38, height: 38, borderRadius: 10, flexShrink: 0,
                                     background: selecionada
-                                        ? `linear-gradient(135deg, ${AURA.gold}, ${AURA.goldLight})`
-                                        : `linear-gradient(135deg, ${AURA.blue}, ${AURA.blueDark})`,
+                                        ? `linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldStrong})`
+                                        : `linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldInk})`,
                                     display: "flex", alignItems: "center", justifyContent: "center",
                                     color: selecionada ? "#1A0A0D" : "#fff",
                                     fontSize: 14, fontWeight: 600,
@@ -698,7 +687,7 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                                     <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: t.text }}>
                                       {c.nome}
                                       {selecionada && (
-                                          <span style={{ color: AURA.gold, fontSize: 11, marginLeft: 8, fontWeight: 500 }}>
+                                          <span style={{ color: PORTAL.gold, fontSize: 11, marginLeft: 8, fontWeight: 500 }}>
                                             ✓ Atual
                                           </span>
                                       )}
@@ -708,7 +697,7 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                                       {c.nomeLider ? `Líder: ${c.nomeLider}` : "Sem líder"}
                                     </p>
                                   </div>
-                                </motion.button>
+                                </Motion.button>
                             );
                           })}
 
@@ -723,15 +712,15 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                           </div>
                       )}
                     </div>
-                  </motion.div>
-                </motion.div>
+                  </Motion.div>
+                </Motion.div>
             )}
           </AnimatePresence>
 
           {/* ── Conteúdo ── */}
           <AnimatePresence mode="wait">
             {celulaSelecionada && (
-                <motion.div
+                <Motion.div
                     key={celulaSelecionada.id}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -746,7 +735,7 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                       <h2 className="sec-hero-title">{celulaSelecionada.nome}</h2>
                       {celulaSelecionada.nomeLider && (
                           <div className="sec-hero-badge">
-                            <Star size={12} style={{ fill: AURA.yellow }} />
+                            <Star size={12} style={{ fill: PORTAL.goldStrong }} />
                             {celulaSelecionada.nomeLider}
                           </div>
                       )}
@@ -769,9 +758,9 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                       <div style={{ padding: "18px 20px", display: "flex", alignItems: "center", gap: 12 }}>
                         <div style={{
                           width: 42, height: 42, borderRadius: 10,
-                          background: `${AURA.green}18`,
+                          background: `${PORTAL.gold}18`,
                           display: "flex", alignItems: "center", justifyContent: "center",
-                          color: AURA.green, flexShrink: 0,
+                          color: PORTAL.gold, flexShrink: 0,
                         }}>
                           <Users size={20} />
                         </div>
@@ -785,7 +774,7 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                             Corpo de Membros
                           </p>
                           <p style={{
-                            fontFamily: "'Playfair Display', serif",
+                            fontFamily: "'Fraunces', Georgia, serif",
                             fontSize: 28, fontWeight: 700,
                             color: t.text, margin: 0, lineHeight: 1,
                           }}>
@@ -862,7 +851,7 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                             {Array.isArray(membros) && membros.map((m, i) => {
                               const isLider = Number(m.id) === Number(celulaSelecionada.liderId);
                               return (
-                                  <motion.tr
+                                  <Motion.tr
                                       key={m.id}
                                       className="sec-tr"
                                       initial={{ opacity: 0, y: 6 }}
@@ -874,9 +863,9 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                                         <div className="sec-member-avatar"
                                              style={{
                                                background: isLider
-                                                   ? `linear-gradient(135deg, ${AURA.yellow}, ${AURA.gold})`
-                                                   : `linear-gradient(135deg, ${AURA.red}, ${AURA.blue})`,
-                                               color: isLider ? "#1A0A0D" : "#fff",
+                                                   ? `linear-gradient(135deg, ${PORTAL.goldStrong}, ${PORTAL.gold})`
+                                                   : `linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldInk})`,
+                                               color: "#0A0A0F",
                                              }}>
                                           {m.nome?.charAt(0).toUpperCase()}
                                         </div>
@@ -894,9 +883,9 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                                     <td className="sec-td">
                                       {isLider ? (
                                           <span className="sec-badge" style={{
-                                            background: "rgba(253,184,19,.12)",
-                                            color: AURA.yellow,
-                                            border: "1px solid rgba(253,184,19,.3)",
+                                            background: "rgba(230,197,131,.12)",
+                                            color: PORTAL.goldStrong,
+                                            border: "1px solid rgba(230,197,131,.3)",
                                           }}>
                                             ⭐ Líder
                                           </span>
@@ -923,7 +912,7 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                                         )}
                                       </button>
                                     </td>
-                                  </motion.tr>
+                                  </Motion.tr>
                               );
                             })}
                             </tbody>
@@ -931,12 +920,12 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                         </div>
                     )}
                   </div>
-                </motion.div>
+                </Motion.div>
             )}
           </AnimatePresence>
 
           {!celulaSelecionada && (
-              <motion.div
+              <Motion.div
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: .4 }}
@@ -965,7 +954,7 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                           </thead>
                           <tbody>
                           {membrosSemCelula.map((m, i) => (
-                              <motion.tr
+                              <Motion.tr
                                   key={m.id}
                                   className="sec-tr"
                                   initial={{ opacity: 0, y: 6 }}
@@ -976,8 +965,8 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                                     <div className="sec-member-avatar"
                                          style={{
-                                           background: `linear-gradient(135deg, ${AURA.red}, ${AURA.blue})`,
-                                           color: "#fff",
+                                           background: `linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldInk})`,
+                                           color: "#0A0A0F",
                                          }}>
                                       {m.nome?.charAt(0).toUpperCase()}
                                     </div>
@@ -1001,14 +990,14 @@ export default function SecretariaCelulasRefatorada({ isDark = false }) {
                                     {m.telefone || m.email || "—"}
                                   </span>
                                 </td>
-                              </motion.tr>
+                              </Motion.tr>
                           ))}
                           </tbody>
                         </table>
                       </div>
                   )}
                 </div>
-              </motion.div>
+              </Motion.div>
           )}
 
         </div>

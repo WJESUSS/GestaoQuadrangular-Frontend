@@ -4,7 +4,7 @@ import {
   AlertTriangle, Loader2, RefreshCcw, CheckCircle2,
   TrendingDown, MessageCircle, Phone
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip,
   ResponsiveContainer, CartesianGrid, Cell,
@@ -13,8 +13,8 @@ import TelaCarregando from "../../components/TelaCarregando.jsx";
 
 const IEQ = {
   red: "#C8102E", redDark: "#8B0B1F", redLight: "#E8294A",
-  yellow: "#FDB813", yellowDark: "#C48C00",
-  blue: "#003DA5", blueDark: "#002470", blueLight: "#1A56C4",
+  yellow: "#E6C583", yellowDark: "#8A6A2F",
+  blue: "#C8A25A", blueDark: "#8A6A2F", blueLight: "#E6C583",
   white: "#FFFFFF", offWhite: "#F5F0E8",
   dark: "#0A0608", darkCard: "#110A0D",
 };
@@ -40,7 +40,7 @@ function QuadrangularCross({ size = 28 }) {
         <rect x="38" y="4"  width="24" height="92" rx="3" fill="url(#gVA)" filter="url(#glowA)" />
         <rect x="4"  y="38" width="92" height="24" rx="3" fill="url(#gHA)" filter="url(#glowA)" />
         <rect x="38" y="38" width="24" height="24" rx="2" fill={IEQ.yellow} filter="url(#glowA)" />
-        <rect x="43" y="43" width="14" height="14" rx="1" fill="#FFE066" opacity="0.55" />
+        <rect x="43" y="43" width="14" height="14" rx="1" fill="#E6C583" opacity="0.55" />
       </svg>
   );
 }
@@ -54,7 +54,7 @@ export default function PainelAlertas({ isDark = false }) {
   const textSecondary = isDark ? "rgba(245,240,232,.45)" : "rgba(26,10,13,.45)";
 
   const globalStyles = `
-    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600&display=swap');
     * { box-sizing: border-box; }
     @keyframes stripe {
       0%   { background-position: 0 0; }
@@ -73,7 +73,7 @@ export default function PainelAlertas({ isDark = false }) {
       background: ${isDark ? "rgba(255,255,255,.04)" : "rgba(200,16,46,.06)"};
       color: ${isDark ? IEQ.offWhite : IEQ.redDark};
       border: 1px solid ${isDark ? "rgba(200,16,46,.2)" : "rgba(200,16,46,.18)"};
-      border-radius:8px; font-family:'Cinzel',serif; font-size:10px; font-weight:700;
+      border-radius:8px; font-family:'Fraunces',serif; font-size:10px; font-weight:700;
       letter-spacing:.15em; cursor:pointer; transition: all .25s; padding:11px 20px;
       display:flex; align-items:center; gap:8px;
     }
@@ -85,7 +85,7 @@ export default function PainelAlertas({ isDark = false }) {
     .whatsapp-btn {
       width:100%; background: linear-gradient(135deg, #128C7E, #25D366);
       color:#fff; border:none; padding:16px; cursor:pointer;
-      font-family:'Cinzel',serif; font-size:10px; font-weight:700; letter-spacing:.16em;
+      font-family:'Fraunces',serif; font-size:10px; font-weight:700; letter-spacing:.16em;
       display:flex; align-items:center; justify-content:center; gap:10px;
       transition: all .25s;
     }
@@ -130,13 +130,13 @@ export default function PainelAlertas({ isDark = false }) {
   );
 
   return (
-      <div style={{ color:textPrimary, fontFamily:"'EB Garamond',serif", position:"relative", paddingBottom:60 }}>
+      <div style={{ color:textPrimary, fontFamily:"'Inter',sans-serif", position:"relative", paddingBottom:60 }}>
         <style>{globalStyles}</style>
 
         <div style={{ position:"relative", zIndex:10, maxWidth:1200, margin:"0 auto", padding:"32px 16px 0" }}>
 
           {/* Header */}
-          <motion.header initial={{ opacity:0, y:-20 }} animate={{ opacity:1, y:0 }}
+          <Motion.header initial={{ opacity:0, y:-20 }} animate={{ opacity:1, y:0 }}
                          style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:36, flexWrap:"wrap", gap:16 }}>
             <div style={{ display:"flex", alignItems:"center", gap:16 }}>
               <div style={{ position:"relative", display:"inline-flex", alignItems:"center", justifyContent:"center" }}>
@@ -146,12 +146,12 @@ export default function PainelAlertas({ isDark = false }) {
                 </div>
               </div>
               <div>
-                <h2 style={{ fontFamily:"'Cinzel',serif", fontSize:20, fontWeight:700, letterSpacing:".16em", margin:0,
+                <h2 style={{ fontFamily:"'Fraunces',serif", fontSize:20, fontWeight:700, letterSpacing:".16em", margin:0,
                   background:`linear-gradient(90deg, ${IEQ.redDark}, ${IEQ.red}, ${IEQ.yellow})`,
                   WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", backgroundClip:"text" }}>
                   ALERTA DE CÉLULAS
                 </h2>
-                <p style={{ fontFamily:"'Cinzel',serif", fontSize:9, letterSpacing:".2em", color:textSecondary, margin:0 }}>
+                <p style={{ fontFamily:"'Fraunces',serif", fontSize:9, letterSpacing:".2em", color:textSecondary, margin:0 }}>
                   QUEDA DE FREQUÊNCIA SUPERIOR A 20%
                 </p>
               </div>
@@ -159,25 +159,25 @@ export default function PainelAlertas({ isDark = false }) {
             <button className="ieq-btn-ghost-alerts" onClick={carregarAlertas}>
               <RefreshCcw size={14} /> ATUALIZAR DADOS
             </button>
-          </motion.header>
+          </Motion.header>
 
           <div className="divider-a" style={{ marginBottom:28 }} />
 
           {/* Empty State */}
           {alertas.length === 0 && (
-              <motion.div initial={{ opacity:0, scale:.9 }} animate={{ opacity:1, scale:1 }}
+              <Motion.div initial={{ opacity:0, scale:.9 }} animate={{ opacity:1, scale:1 }}
                           className="ieq-card-alerts"
                           style={{ padding:"64px 32px", textAlign:"center" }}>
-                <div style={{ width:80, height:80, borderRadius:"50%", background:"rgba(0,61,165,.1)", border:`1px solid rgba(0,61,165,.2)`, display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 20px" }}>
+                <div style={{ width:80, height:80, borderRadius:"50%", background:"rgba(200,162,90,.1)", border:`1px solid rgba(200,162,90,.2)`, display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 20px" }}>
                   <CheckCircle2 size={40} style={{ color:IEQ.blue }} />
                 </div>
-                <p style={{ fontFamily:"'Cinzel',serif", fontSize:16, fontWeight:700, letterSpacing:".14em", color:textPrimary, margin:"0 0 8px" }}>
+                <p style={{ fontFamily:"'Fraunces',serif", fontSize:16, fontWeight:700, letterSpacing:".14em", color:textPrimary, margin:"0 0 8px" }}>
                   REDE SAUDÁVEL
                 </p>
-                <p style={{ fontFamily:"'EB Garamond',serif", fontSize:15, color:textSecondary, margin:0 }}>
+                <p style={{ fontFamily:"'Inter',sans-serif", fontSize:15, color:textSecondary, margin:0 }}>
                   Todas as células estão mantendo ou superando suas médias de presença.
                 </p>
-              </motion.div>
+              </Motion.div>
           )}
 
           {/* Grid de Cards */}
@@ -195,7 +195,7 @@ export default function PainelAlertas({ isDark = false }) {
                 ];
 
                 return (
-                    <motion.div key={alerta.celulaId || index}
+                    <Motion.div key={alerta.celulaId || index}
                                 initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, scale:.95 }}
                                 transition={{ delay: index * 0.08 }}
                                 className="ieq-card-alerts alert-card"
@@ -204,17 +204,17 @@ export default function PainelAlertas({ isDark = false }) {
                       {/* Topo do card */}
                       <div style={{ padding:"24px 24px 0", display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
                         <div>
-                          <p style={{ fontFamily:"'Cinzel',serif", fontSize:14, fontWeight:700, letterSpacing:".14em", color:textPrimary, margin:"0 0 4px" }}>
+                          <p style={{ fontFamily:"'Fraunces',serif", fontSize:14, fontWeight:700, letterSpacing:".14em", color:textPrimary, margin:"0 0 4px" }}>
                             {alerta.nomeCelula}
                           </p>
                           <div style={{ display:"flex", alignItems:"center", gap:6, color:textSecondary }}>
                             <Phone size={10} />
-                            <span style={{ fontFamily:"'Cinzel',serif", fontSize:9, letterSpacing:".12em" }}>
+                            <span style={{ fontFamily:"'Fraunces',serif", fontSize:9, letterSpacing:".12em" }}>
                           {alerta.lider || "SEM LÍDER"}
                         </span>
                           </div>
                         </div>
-                        <span style={{ background:"rgba(200,16,46,.12)", color:IEQ.red, border:`1px solid rgba(200,16,46,.3)`, borderRadius:99, padding:"4px 12px", fontFamily:"'Cinzel',serif", fontSize:8.5, fontWeight:700, letterSpacing:".14em" }}>
+                        <span style={{ background:"rgba(200,16,46,.12)", color:IEQ.red, border:`1px solid rgba(200,16,46,.3)`, borderRadius:99, padding:"4px 12px", fontFamily:"'Fraunces',serif", fontSize:8.5, fontWeight:700, letterSpacing:".14em" }}>
                       CRÍTICO
                     </span>
                       </div>
@@ -222,21 +222,21 @@ export default function PainelAlertas({ isDark = false }) {
                       {/* Métricas */}
                       <div style={{ padding:"20px 24px 0", display:"grid", gridTemplateColumns:"1fr 1fr", gap:16 }}>
                         <div>
-                          <p style={{ fontFamily:"'Cinzel',serif", fontSize:8.5, letterSpacing:".14em", color:textSecondary, margin:"0 0 4px" }}>
+                          <p style={{ fontFamily:"'Fraunces',serif", fontSize:8.5, letterSpacing:".14em", color:textSecondary, margin:"0 0 4px" }}>
                             MÉDIA ATUAL
                           </p>
                           <div style={{ display:"flex", alignItems:"flex-end", gap:6 }}>
-                        <span style={{ fontFamily:"'Cinzel',serif", fontSize:36, fontWeight:700, color:textPrimary, lineHeight:1 }}>
+                        <span style={{ fontFamily:"'Fraunces',serif", fontSize:36, fontWeight:700, color:textPrimary, lineHeight:1 }}>
                           {mediaAtual.toFixed(1)}
                         </span>
                             <TrendingDown size={18} style={{ color:IEQ.red, marginBottom:4 }} />
                           </div>
                         </div>
                         <div style={{ borderLeft:`1px solid ${isDark ? "rgba(200,16,46,.15)" : "rgba(200,16,46,.1)"}`, paddingLeft:16 }}>
-                          <p style={{ fontFamily:"'Cinzel',serif", fontSize:8.5, letterSpacing:".14em", color:textSecondary, margin:"0 0 4px" }}>
+                          <p style={{ fontFamily:"'Fraunces',serif", fontSize:8.5, letterSpacing:".14em", color:textSecondary, margin:"0 0 4px" }}>
                             QUEDA DE
                           </p>
-                          <span style={{ fontFamily:"'Cinzel',serif", fontSize:36, fontWeight:700, color:IEQ.red, lineHeight:1 }}>
+                          <span style={{ fontFamily:"'Fraunces',serif", fontSize:36, fontWeight:700, color:IEQ.red, lineHeight:1 }}>
                         {diffPercent}%
                       </span>
                         </div>
@@ -250,11 +250,11 @@ export default function PainelAlertas({ isDark = false }) {
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} strokeOpacity={0.08}
                                                stroke={isDark ? "#fff" : "#000"} />
                                 <XAxis dataKey="label" axisLine={false} tickLine={false}
-                                       tick={{ fontSize:9, fontWeight:700, fill: isDark ? "rgba(245,240,232,.4)" : "rgba(26,10,13,.4)", fontFamily:"'Cinzel',serif", letterSpacing:".1em" }} />
+                                       tick={{ fontSize:9, fontWeight:700, fill: isDark ? "rgba(245,240,232,.4)" : "rgba(26,10,13,.4)", fontFamily:"'Fraunces',serif", letterSpacing:".1em" }} />
                                 <YAxis axisLine={false} tickLine={false}
                                        tick={{ fontSize:9, fill: isDark ? "rgba(245,240,232,.4)" : "rgba(26,10,13,.4)" }} />
                                 <Tooltip cursor={{ fill:"transparent" }}
-                                         contentStyle={{ borderRadius:10, border:`1px solid rgba(200,16,46,.2)`, fontFamily:"'Cinzel',serif", fontSize:10,
+                                         contentStyle={{ borderRadius:10, border:`1px solid rgba(200,16,46,.2)`, fontFamily:"'Fraunces',serif", fontSize:10,
                                            background: isDark ? "#1A0A0D" : "#fff", color:textPrimary }} />
                                 <Bar dataKey="valor" radius={[8,8,0,0]} barSize={38}>
                                   {chartData.map((_, i) => (
@@ -270,7 +270,7 @@ export default function PainelAlertas({ isDark = false }) {
                       <button className="whatsapp-btn" onClick={() => enviarWhatsApp(alerta)}>
                         <MessageCircle size={16} /> APOIAR LÍDER NO WHATSAPP
                       </button>
-                    </motion.div>
+                    </Motion.div>
                 );
               })}
             </AnimatePresence>

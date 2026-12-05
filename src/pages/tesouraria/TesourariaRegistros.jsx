@@ -14,7 +14,7 @@ import { AURA, theme } from "../heroTheme";
 function GlobalStyles({ t, isDark }) {
   return (
       <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap');
 
       @keyframes dl-spin   { to { transform: rotate(360deg); } }
       @keyframes dl-pulse  { 0%,100%{opacity:.2;} 50%{opacity:.05;} }
@@ -58,7 +58,7 @@ function GlobalStyles({ t, isDark }) {
       }
 
       .tr-header-left h2 {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', serif;
         font-size: clamp(24px, 5vw, 32px);
         font-weight: 500; color: ${t.text};
         margin: 0 0 4px; letter-spacing: .02em;
@@ -94,7 +94,7 @@ function GlobalStyles({ t, isDark }) {
       .tr-month-btn:hover { color: ${AURA.gold}; background: ${t.cardHover}; }
 
       .tr-month-label {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', serif;
         font-size: 11px; font-weight: 500; letter-spacing: .1em;
         text-transform: uppercase; color: ${t.text};
         min-width: 100px; text-align: center; padding: 0 8px;
@@ -187,7 +187,7 @@ function GlobalStyles({ t, isDark }) {
         background: linear-gradient(135deg, rgba(201,169,110,.2), rgba(201,169,110,.06));
         border: 1px solid rgba(201,169,110,.22);
         display: flex; align-items: center; justify-content: center;
-        font-family: 'Playfair Display', serif; font-weight: 600;
+        font-family: 'Fraunces', serif; font-weight: 600;
         font-size: 13px; color: ${AURA.gold};
       }
 
@@ -201,10 +201,10 @@ function GlobalStyles({ t, isDark }) {
       }
 
       .tr-value {
-        font-family: 'Playfair Display', serif; font-weight: 600;
+        font-family: 'Fraunces', serif; font-weight: 600;
         font-size: 13px; white-space: nowrap;
       }
-      .tr-value-dizimo { color: ${AURA.blue}; }
+      .tr-value-dizimo { color: ${AURA.goldDim}; }
       .tr-value-oferta { color: ${AURA.yellow}; }
 
       .tr-date-pill {
@@ -513,7 +513,7 @@ export default function TesourariaRegistrosMensal({ isDark = false }) {
                   <p style={{ fontSize: 10, fontWeight: 600, letterSpacing: ".12em", textTransform: "uppercase", color: t.textMuted, margin: "0 0 8px" }}>
                     Total de Dízimos
                   </p>
-                  <p style={{ fontFamily: "'Playfair Display',serif", fontSize: 24, fontWeight: 600, color: AURA.blue, margin: 0 }}>
+                  <p style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: 24, fontWeight: 600, color: AURA.gold, margin: 0 }}>
                     R$ {fmt(totalDizimo)}
                   </p>
                 </div>
@@ -521,15 +521,15 @@ export default function TesourariaRegistrosMensal({ isDark = false }) {
                   <p style={{ fontSize: 10, fontWeight: 600, letterSpacing: ".12em", textTransform: "uppercase", color: t.textMuted, margin: "0 0 8px" }}>
                     Total de Ofertas
                   </p>
-                  <p style={{ fontFamily: "'Playfair Display',serif", fontSize: 24, fontWeight: 600, color: AURA.yellow, margin: 0 }}>
+                  <p style={{ fontFamily: "'Fraunces',serif", fontSize: 24, fontWeight: 600, color: AURA.yellow, margin: 0 }}>
                     R$ {fmt(totalOferta)}
                   </p>
                 </div>
-                <div className="tr-card" style={{ padding: 18, background: `linear-gradient(135deg, ${AURA.blueDark}, ${AURA.blue})`, border: "none" }}>
+                <div className="tr-card" style={{ padding: 18, background: `linear-gradient(135deg, #232327, #0B0B0D)`, border: "1px solid rgba(200,162,90,.28)" }}>
                   <p style={{ fontSize: 10, fontWeight: 600, letterSpacing: ".12em", textTransform: "uppercase", color: "rgba(255,255,255,.5)", margin: "0 0 8px" }}>
                     Total Geral
                   </p>
-                  <p style={{ fontFamily: "'Playfair Display',serif", fontSize: 24, fontWeight: 600, color: "#fff", margin: 0 }}>
+                  <p style={{ fontFamily: "'Fraunces',serif", fontSize: 24, fontWeight: 600, color: "#fff", margin: 0 }}>
                     R$ {fmt(totalGeral)}
                   </p>
                 </div>

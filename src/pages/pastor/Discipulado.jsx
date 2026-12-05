@@ -6,11 +6,12 @@ import {
   CheckCircle2, AlertCircle, BookOpen,
   ChevronLeft, ChevronDown, ChevronUp,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import TelaCarregando from "../../components/TelaCarregando.jsx";
-import { AURA, theme } from "../heroTheme";
+import { AURA } from "../heroTheme";
+import { PT as PORTAL, pastorTheme } from "../../theme/portalTheme";
 
 /* ─── Paleta ───────────────────────────────────────────────────────────── */
 
@@ -25,10 +26,10 @@ const COLUNAS = [
 ];
 
 const JUST_CONFIG = {
-  Trabalho: { emoji: "💼", color: "#1E4571", bg: "rgba(30,69,113,.10)",  border: "rgba(30,69,113,.28)" },
-  Doença:   { emoji: "🤒", color: "#B8892E", bg: "rgba(184,137,46,.12)", border: "rgba(184,137,46,.30)" },
-  Viagem:   { emoji: "✈️", color: "#0F2A4A", bg: "rgba(15,42,74,.10)",   border: "rgba(15,42,74,.28)" },
-  Outro:    { emoji: "📝", color: "#D9AE5E", bg: "rgba(217,174,94,.14)", border: "rgba(217,174,94,.32)" },
+  Trabalho: { emoji: "💼", color: "#8A6A2F", bg: "rgba(200,162,90,.10)",  border: "rgba(200,162,90,.28)" },
+  Doença:   { emoji: "🤒", color: PORTAL.gold, bg: "rgba(138,106,47,.12)", border: "rgba(138,106,47,.30)" },
+  Viagem:   { emoji: "✈️", color: "#8A6A2F", bg: "rgba(138,106,47,.10)",   border: "rgba(138,106,47,.28)" },
+  Outro:    { emoji: "📝", color: PORTAL.goldStrong, bg: "rgba(230,197,131,.14)", border: "rgba(230,197,131,.32)" },
 };
 
 const PAGE_SIZES = [6, 12, 24];
@@ -98,7 +99,7 @@ function CelulaPresenca({ membro, coluna, isDark, t }) {
 
 /* barra de frequência inline */
 function FreqBar({ pct }) {
-  const color = pct === 100 ? AURA.green : pct >= 60 ? t.gold : AURA.red;
+  const color = pct === 100 ? AURA.green : pct >= 60 ? PORTAL.gold : AURA.red;
   return (
       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
         <div style={{
@@ -188,9 +189,9 @@ function pagBtnStyle(active, disabled, t) {
     width: 34, height: 34, borderRadius: 8,
     border: active ? "none" : `1px solid ${t.border}`,
     background: active
-        ? `linear-gradient(135deg, ${AURA.blueDark}, ${AURA.blue})`
+        ? `linear-gradient(135deg, ${PORTAL.goldInk}, ${PORTAL.gold})`
         : "transparent",
-    color:    active ? "#fff" : t.textMuted,
+    color:    active ? PORTAL.black : t.textMuted,
     cursor:   disabled ? "not-allowed" : "pointer",
     opacity:  disabled ? .35 : 1,
     display:  "flex", alignItems: "center", justifyContent: "center",
@@ -217,13 +218,13 @@ function ModalRelatorio({ rel, isDark, t, onClose, onPDF }) {
   const freqColor = pct >= 70 ? AURA.green : pct >= 50 ? t.gold : AURA.red;
 
   return (
-      <motion.div
+      <Motion.div
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           transition={{ duration: .25 }}
           className="disc-modal-overlay"
           onClick={onClose}
       >
-        <motion.div
+        <Motion.div
             initial={{ y: 18, opacity: 0, scale: .96 }}
             animate={{ y: 0,  opacity: 1, scale: 1   }}
             exit={{    y: 12, opacity: 0, scale: .97 }}
@@ -232,23 +233,23 @@ function ModalRelatorio({ rel, isDark, t, onClose, onPDF }) {
             className="disc-modal"
             style={{
               boxShadow: isDark
-                  ? "0 40px 100px rgba(0,0,0,.6), 0 0 0 1px rgba(201,169,110,.06)"
-                  : "0 40px 100px rgba(26,16,8,.18), 0 0 0 1px rgba(201,169,110,.08)",
+                  ? "0 40px 100px rgba(0,0,0,.6), 0 0 0 1px rgba(200,162,90,.06)"
+                  : "0 40px 100px rgba(26,16,8,.18), 0 0 0 1px rgba(200,162,90,.08)",
             }}
         >
           {/* fio dourado no topo, como nos cards */}
-          <div style={{ height: 3, background: `linear-gradient(90deg, ${AURA.blue}, ${t.gold})`, flexShrink: 0 }} />
+          <div style={{ height: 3, background: `linear-gradient(90deg, ${PORTAL.gold}, ${t.gold})`, flexShrink: 0 }} />
 
           {/* Header */}
           <div className="disc-modal-header">
             <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0 }}>
               <div style={{
                 width: 44, height: 44, borderRadius: 13, flexShrink: 0,
-                background: `linear-gradient(135deg, ${AURA.blueDark}, ${AURA.blue})`,
+                background: `linear-gradient(135deg, ${PORTAL.goldInk}, ${PORTAL.gold})`,
                 display: "flex", alignItems: "center", justifyContent: "center",
-                boxShadow: `0 8px 20px ${AURA.blue}35`,
+                boxShadow: `0 8px 20px ${PORTAL.gold}35`,
               }}>
-                <BookOpen size={20} style={{ color: "#fff" }} />
+                <BookOpen size={20} style={{ color: PORTAL.black }} />
               </div>
               <div style={{ minWidth: 0 }}>
                 <p style={{
@@ -258,7 +259,7 @@ function ModalRelatorio({ rel, isDark, t, onClose, onPDF }) {
                   {rel.nomeCelula}
                 </p>
                 <h3 style={{
-                  fontFamily: "'Playfair Display', serif", fontSize: 19, fontWeight: 500,
+                  fontFamily: "'Fraunces', serif", fontSize: 19, fontWeight: 500,
                   color: t.text, margin: "0 0 5px", lineHeight: 1.2,
                   overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                 }}>
@@ -306,7 +307,7 @@ function ModalRelatorio({ rel, isDark, t, onClose, onPDF }) {
                     </span>
                     {k.icon && <k.icon size={12} style={{ color: k.color, opacity: .6 }} />}
                   </div>
-                  <p style={{ fontSize: 22, fontWeight: 700, color: k.color, margin: 0, lineHeight: 1, fontFamily: "'Playfair Display', serif" }}>
+                  <p style={{ fontSize: 22, fontWeight: 700, color: k.color, margin: 0, lineHeight: 1, fontFamily: "'Fraunces', serif" }}>
                     {k.value}
                   </p>
                 </div>
@@ -318,7 +319,7 @@ function ModalRelatorio({ rel, isDark, t, onClose, onPDF }) {
             <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 460 }}>
               <thead>
               <tr style={{
-                background: isDark ? "rgba(255,255,255,.025)" : "rgba(201,169,110,.045)",
+                background: isDark ? "rgba(255,255,255,.025)" : "rgba(200,162,90,.045)",
                 position: "sticky", top: 0, zIndex: 1,
               }}>
                 <th style={thStyle(t, "left")}>Membro</th>
@@ -343,7 +344,7 @@ function ModalRelatorio({ rel, isDark, t, onClose, onPDF }) {
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                           <div style={{
                             width: 30, height: 30, borderRadius: 9, flexShrink: 0,
-                            background: `linear-gradient(135deg,${AURA.blue}22,${t.gold}16)`,
+                            background: `linear-gradient(135deg,${PORTAL.gold}22,${t.gold}16)`,
                             border: `1px solid ${t.gold}22`,
                             display: "flex", alignItems: "center", justifyContent: "center",
                             fontSize: 12, fontWeight: 700, color: t.gold,
@@ -400,7 +401,7 @@ function ModalRelatorio({ rel, isDark, t, onClose, onPDF }) {
                 style={{
                   flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 7,
                   padding: "12px", borderRadius: 100, border: "none", cursor: "pointer",
-                  background: `linear-gradient(135deg, ${AURA.yellowDark}, ${t.gold})`,
+                  background: `linear-gradient(135deg, ${PORTAL.goldInk}, ${t.gold})`,
                   color: "#241A00", fontSize: 11, fontWeight: 700, letterSpacing: ".12em",
                   textTransform: "uppercase", transition: "opacity .2s, transform .2s",
                   boxShadow: `0 8px 22px ${t.gold}35`,
@@ -411,8 +412,8 @@ function ModalRelatorio({ rel, isDark, t, onClose, onPDF }) {
               <Download size={13} /> Exportar PDF
             </button>
           </div>
-        </motion.div>
-      </motion.div>
+        </Motion.div>
+      </Motion.div>
   );
 }
 
@@ -433,11 +434,11 @@ export default function Discipulado({ isDark = false }) {
   const [page,     setPage]     = useState(0);
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]); // 6 por padrão
 
-  const t = theme(isDark);
+  const t = pastorTheme(isDark);
 
   /* ── CSS inline ─────────────────────────────────────────────────────── */
   const css = `
-    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap');
     @keyframes aura-spin  { to { transform: rotate(360deg); } }
     @keyframes aura-pulse { 0%,100%{opacity:.2} 50%{opacity:.05} }
     @keyframes blink      { 0%,100%{opacity:1}  50%{opacity:.3}  }
@@ -521,11 +522,11 @@ export default function Discipulado({ isDark = false }) {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 0 16px; height: 36px; border-radius: 100px; border: none;
       cursor: pointer;
-      background: linear-gradient(135deg, ${AURA.blueDark}, ${AURA.blue});
-      color: #fff; font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, ${PORTAL.goldInk}, ${PORTAL.gold});
+      color: ${PORTAL.black}; font-family: 'Inter', sans-serif;
       font-size: 10px; font-weight: 600; letter-spacing: .12em;
       text-transform: uppercase; transition: opacity .2s, transform .2s;
-      box-shadow: 0 5px 18px ${AURA.blue}40; white-space: nowrap;
+      box-shadow: 0 5px 18px ${PORTAL.gold}40; white-space: nowrap;
     }
     .disc-btn-blue:hover   { opacity: .9; transform: translateY(-1px); }
     .disc-btn-blue:disabled { opacity: .4; cursor: not-allowed; }
@@ -748,7 +749,7 @@ export default function Discipulado({ isDark = false }) {
         <div className="disc-wrap">
 
           {/* ── Header ── */}
-          <motion.div
+          <Motion.div
               initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }}
               transition={{ duration: .35 }}
               style={{
@@ -759,10 +760,10 @@ export default function Discipulado({ isDark = false }) {
             <div style={{ display: "flex", alignItems: "center", gap: 13 }}>
               <div style={{
                 width: 42, height: 42, borderRadius: 11,
-                background: `${AURA.blue}18`, border: `1px solid ${AURA.blue}30`,
+                background: `${PORTAL.gold}18`, border: `1px solid ${PORTAL.gold}30`,
                 display: "flex", alignItems: "center", justifyContent: "center",
               }}>
-                <BookOpen size={20} style={{ color: AURA.blue }} />
+                <BookOpen size={20} style={{ color: PORTAL.gold }} />
               </div>
               <div>
                 <p style={{
@@ -772,7 +773,7 @@ export default function Discipulado({ isDark = false }) {
                   Controle & Auditoria
                 </p>
                 <h2 style={{
-                  fontFamily: "'Playfair Display',serif",
+                  fontFamily: "'Fraunces',serif",
                   fontSize: "clamp(17px,4vw,23px)",
                   fontWeight: 500, margin: 0, color: t.text,
                 }}>
@@ -794,7 +795,7 @@ export default function Discipulado({ isDark = false }) {
                 <span className="disc-hide-xs">Exportar PDF</span>
               </button>
             </div>
-          </motion.div>
+          </Motion.div>
 
           <div className="disc-div" />
 
@@ -815,7 +816,7 @@ export default function Discipulado({ isDark = false }) {
           {/* ── Painel de filtros ── */}
           <AnimatePresence>
             {showFilter && (
-                <motion.div
+                <Motion.div
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
@@ -867,7 +868,7 @@ export default function Discipulado({ isDark = false }) {
                       )}
                     </div>
                   </div>
-                </motion.div>
+                </Motion.div>
             )}
           </AnimatePresence>
 
@@ -883,11 +884,11 @@ export default function Discipulado({ isDark = false }) {
             <div style={{
               display: "flex", alignItems: "center", gap: 7,
               padding: "6px 13px",
-              background: `${AURA.blue}14`, border: `1px solid ${AURA.blue}30`,
+              background: `${PORTAL.gold}14`, border: `1px solid ${PORTAL.gold}30`,
               borderRadius: 10,
             }}>
-              <BookOpen size={12} style={{ color: AURA.blue }} />
-              <span style={{ fontSize: 9, letterSpacing: ".14em", color: AURA.blue, fontWeight: 700 }}>
+              <BookOpen size={12} style={{ color: PORTAL.gold }} />
+              <span style={{ fontSize: 9, letterSpacing: ".14em", color: PORTAL.gold, fontWeight: 700 }}>
               {filtrados.length} RELATÓRIO{filtrados.length !== 1 ? "S" : ""}
             </span>
             </div>
@@ -903,9 +904,9 @@ export default function Discipulado({ isDark = false }) {
                             onClick={() => mudarTamanho(s)}
                             style={{
                               width: 32, height: 28, borderRadius: 7,
-                              border: `1px solid ${pageSize === s ? AURA.blue : t.border}`,
-                              background: pageSize === s ? `${AURA.blue}18` : "transparent",
-                              color: pageSize === s ? AURA.blue : t.textMuted,
+                              border: `1px solid ${pageSize === s ? PORTAL.gold : t.border}`,
+                              background: pageSize === s ? `${PORTAL.gold}18` : "transparent",
+                              color: pageSize === s ? PORTAL.gold : t.textMuted,
                               fontSize: 11, fontWeight: 600, cursor: "pointer",
                               transition: "all .2s",
                             }}
@@ -926,7 +927,7 @@ export default function Discipulado({ isDark = false }) {
                 const freqColor = pct >= 70 ? AURA.green : pct >= 50 ? t.gold : AURA.red;
 
                 return (
-                    <motion.div
+                    <Motion.div
                         key={`${rel.id}-${safePage}`}
                         className="disc-card"
                         initial={{ opacity: 0, y: 16 }}
@@ -940,14 +941,14 @@ export default function Discipulado({ isDark = false }) {
                         aria-label={`Ver detalhes de ${rel.nomeCelula}`}
                     >
                       {/* faixa topo */}
-                      <div style={{ height: 3, background: `linear-gradient(90deg, ${AURA.blue}, ${t.gold})` }} />
+                      <div style={{ height: 3, background: `linear-gradient(90deg, ${PORTAL.gold}, ${t.gold})` }} />
 
                       <div style={{ padding: "16px 16px 0" }}>
                         {/* badge célula + seta */}
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
                       <span style={{
-                        background: `${AURA.blue}16`, color: AURA.blue,
-                        border: `1px solid ${AURA.blue}30`, borderRadius: 99,
+                        background: `${PORTAL.gold}16`, color: PORTAL.gold,
+                        border: `1px solid ${PORTAL.gold}30`, borderRadius: 99,
                         padding: "3px 9px", fontSize: 8, fontWeight: 700, letterSpacing: ".1em",
                         maxWidth: "70%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                       }}>
@@ -989,7 +990,7 @@ export default function Discipulado({ isDark = false }) {
                           <span style={{ fontSize: 8, letterSpacing: ".1em", color: t.textMuted }}>FREQUÊNCIA</span>
                         </div>
                       </div>
-                    </motion.div>
+                    </Motion.div>
                 );
               })}
             </AnimatePresence>

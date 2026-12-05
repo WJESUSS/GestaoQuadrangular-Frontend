@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import api from "../../services/api.js";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import {
     Flame, Search, ChevronDown, ChevronUp, Loader2, RefreshCw, Users,
     CheckCircle, TrendingUp, Filter, FileDown, X, FileText,
@@ -11,7 +11,8 @@ import {
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import TelaCarregando from "../../components/TelaCarregando.jsx";
-import { AURA, theme } from "../heroTheme";
+import { AURA } from "../heroTheme";
+import { PT as PORTAL, pastorTheme } from "../../theme/portalTheme";
 
 /* ─── Tokens AURA (idênticos ao CasasDePaz) ───────────────────────────── */
 
@@ -32,8 +33,8 @@ function fmtDate(str) {
 
 /* ─── Status config (mesmo padrão do CasasDePaz) ──────────────────────── */
 const STATUS_CFG = {
-    EM_ANDAMENTO: { label: "Em Andamento", color: AURA.teal,     bg: "rgba(93,202,165,.12)",  border: "rgba(93,202,165,.3)",  Icon: Clock       },
-    CONCLUIDA:    { label: "Concluída",    color: AURA.blueFade, bg: "rgba(0,61,165,.12)",    border: "rgba(0,61,165,.3)",    Icon: CheckCircle  },
+    EM_ANDAMENTO: { label: "Em Andamento", color: PORTAL.goldInk,     bg: "rgba(200,162,90,.12)",  border: "rgba(200,162,90,.3)",  Icon: Clock       },
+    CONCLUIDA:    { label: "Concluída",    color: PORTAL.gold, bg: "rgba(200,162,90,.12)",    border: "rgba(200,162,90,.3)",    Icon: CheckCircle  },
     CANCELADA:    { label: "Cancelada",    color: AURA.redLight, bg: "rgba(200,16,46,.1)",    border: "rgba(200,16,46,.25)",  Icon: XCircle      },
 };
 
@@ -567,11 +568,11 @@ function SemanasBar({ realizadas = 0, total = 4, t }) {
                 </span>
             </div>
             <div style={{ height: 5, borderRadius: 99, background: t.progressTrack, overflow: "hidden" }}>
-                <motion.div
+                <Motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${p}%` }}
                     transition={{ duration: 0.8, ease: "easeOut" }}
-                    style={{ height: "100%", borderRadius: 99, background: `linear-gradient(90deg,${AURA.redDark},${AURA.red})` }}
+                    style={{ height: "100%", borderRadius: 99, background: `linear-gradient(90deg,${PORTAL.goldInk},${PORTAL.gold})` }}
                 />
             </div>
         </div>
@@ -582,22 +583,22 @@ function MiniStat({ label, value, sub, color, t }) {
     return (
         <div style={{ background: t.miniStatBg, border: `1px solid ${t.border}`, borderRadius: 10, padding: "10px 12px" }}>
             <div className="m70-eyebrow" style={{ color: t.textMuted, marginBottom: 5 }}>{label}</div>
-            <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 18, fontWeight: 700, lineHeight: 1, color: color || t.text }}>{value}</div>
+            <div style={{ fontFamily: "'Fraunces',serif", fontSize: 18, fontWeight: 700, lineHeight: 1, color: color || t.text }}>{value}</div>
             {sub && <div style={{ fontFamily: "'Inter',sans-serif", fontWeight: 300, fontSize: 11, color: t.textSec, marginTop: 3 }}>{sub}</div>}
         </div>
     );
 }
 
 function Avatar({ name, blue = false, green = false }) {
-    const bg    = green ? "rgba(93,202,165,.12)" : blue ? "rgba(0,61,165,.12)" : "rgba(201,169,110,.14)";
-    const brd   = green ? "rgba(93,202,165,.25)" : blue ? "rgba(0,61,165,.25)" : "rgba(201,169,110,.28)";
-    const color = green ? AURA.teal : blue ? AURA.blueFade : t.gold;
+    const bg    = green ? "rgba(200,162,90,.12)" : blue ? "rgba(200,162,90,.12)" : "rgba(200,162,90,.14)";
+    const brd   = green ? "rgba(200,162,90,.25)" : blue ? "rgba(200,162,90,.25)" : "rgba(200,162,90,.28)";
+    const color = green ? PORTAL.goldInk : blue ? PORTAL.gold : PORTAL.goldInk;
     return (
         <div style={{
             width: 30, height: 30, borderRadius: 8, flexShrink: 0,
             background: bg, border: `1px solid ${brd}`,
             display: "flex", alignItems: "center", justifyContent: "center",
-            fontFamily: "'Playfair Display',serif", fontSize: 12, fontWeight: 700, color,
+            fontFamily: "'Fraunces',serif", fontSize: 12, fontWeight: 700, color,
         }}>
             {initials(name)}
         </div>
@@ -629,7 +630,7 @@ function MissaoCard({ missao, t }) {
     const eqCount = (lider ? 1 : 0) + (auxiliar ? 1 : 0) + (terceiro ? 1 : 0);
 
     return (
-        <motion.div
+        <Motion.div
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25 }}
@@ -642,7 +643,7 @@ function MissaoCard({ missao, t }) {
             {/* Cabeçalho */}
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
                 <div style={{ minWidth: 0 }}>
-                    <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 15, fontWeight: 600, color: t.text, letterSpacing: ".01em", wordBreak: "break-word" }}>
+                    <div style={{ fontFamily: "'Fraunces',serif", fontSize: 15, fontWeight: 600, color: t.text, letterSpacing: ".01em", wordBreak: "break-word" }}>
                         {missao.nome || "?"}
                     </div>
                     {missao.endereco && (
@@ -668,7 +669,7 @@ function MissaoCard({ missao, t }) {
                 <MiniStat label="RESTANTES"   value={restantes}    sub="semanas"    t={t} />
                 <MiniStat label="VISITANTES"  value={totalVis}     sub="únicos"     t={t} />
                 <MiniStat label="VIS/CULTO"   value={totalVisCulto} sub="presenças" t={t} />
-                <MiniStat label="DECISÕES"    value={totalDec}     sub="total" color={AURA.yellow} t={t} />
+                <MiniStat label="DECISÕES"    value={totalDec}     sub="total" color={PORTAL.goldStrong} t={t} />
             </div>
 
             {/* Equipe */}
@@ -717,17 +718,17 @@ function MissaoCard({ missao, t }) {
                         <div className="m70-eyebrow" style={{ color: t.textMuted, marginBottom: 9 }}>DECISÕES REGISTRADAS</div>
                         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                             {jesus > 0 && (
-                                <span className="m70-decisao" style={{ background: "rgba(93,202,165,.1)", color: AURA.teal }}>
+                                <span className="m70-decisao" style={{ background: "rgba(200,162,90,.1)", color: PORTAL.goldInk }}>
                                     <Heart size={11} /> {jesus} ACEITAÇÃO{jesus !== 1 ? "ES" : ""}
                                 </span>
                             )}
                             {reconcil > 0 && (
-                                <span className="m70-decisao" style={{ background: "rgba(253,184,19,.1)", color: AURA.yellow }}>
+                                <span className="m70-decisao" style={{ background: "rgba(200,162,90,.1)", color: PORTAL.goldStrong }}>
                                     <Star size={11} /> {reconcil} RECONCILIAÇÃO{reconcil !== 1 ? "ÕES" : ""}
                                 </span>
                             )}
                             {batismos > 0 && (
-                                <span className="m70-decisao" style={{ background: "rgba(0,61,165,.12)", color: AURA.blueFade }}>
+                                <span className="m70-decisao" style={{ background: "rgba(200,162,90,.12)", color: PORTAL.gold }}>
                                     <Droplets size={11} /> {batismos} BATISMO{batismos !== 1 ? "S" : ""}
                                 </span>
                             )}
@@ -735,7 +736,7 @@ function MissaoCard({ missao, t }) {
                     </div>
                 </>
             )}
-        </motion.div>
+        </Motion.div>
     );
 }
 
@@ -767,7 +768,7 @@ function LiderCasasCard({ liderNome, casas, t, onAbrir }) {
     const concluidas    = casas.filter(c => c.status === "CONCLUIDA").length;
 
     return (
-        <motion.div
+        <Motion.div
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25 }}
@@ -784,7 +785,7 @@ function LiderCasasCard({ liderNome, casas, t, onAbrir }) {
                 <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
                     <Avatar name={liderNome} blue />
                     <div style={{ minWidth: 0 }}>
-                        <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 15, fontWeight: 600, color: t.text, wordBreak: "break-word" }}>
+                        <div style={{ fontFamily: "'Fraunces',serif", fontSize: 15, fontWeight: 600, color: t.text, wordBreak: "break-word" }}>
                             {liderNome}
                         </div>
                         <div style={{ fontFamily: "'Inter',sans-serif", fontWeight: 300, fontSize: 12, color: t.textSec, marginTop: 2 }}>
@@ -797,7 +798,7 @@ function LiderCasasCard({ liderNome, casas, t, onAbrir }) {
                     padding: "5px 12px", borderRadius: 99,
                     fontFamily: "'Inter',sans-serif", fontSize: 9, fontWeight: 600, letterSpacing: ".1em",
                     textTransform: "uppercase", color: t.gold,
-                    background: "rgba(201,169,110,.1)", border: "1px solid rgba(201,169,110,.28)",
+                    background: "rgba(200,162,90,.1)", border: "1px solid rgba(200,162,90,.28)",
                 }}>
                     Ver casas <ChevronDown size={12} />
                 </span>
@@ -807,9 +808,9 @@ function LiderCasasCard({ liderNome, casas, t, onAbrir }) {
                 <MiniStat label="CASAS"      value={casas.length}  sub="deste líder" t={t} />
                 <MiniStat label="VISITANTES" value={totalVis}      sub="únicos"      t={t} />
                 <MiniStat label="VIS/CULTO"  value={totalVisCulto} sub="presenças"   t={t} />
-                <MiniStat label="DECISÕES"   value={totalDec}      sub="total" color={AURA.yellow} t={t} />
+                <MiniStat label="DECISÕES"   value={totalDec}      sub="total" color={PORTAL.goldStrong} t={t} />
             </div>
-        </motion.div>
+        </Motion.div>
     );
 }
 
@@ -827,12 +828,12 @@ function ModalCasasDoLider({ open, onClose, dados, t }) {
 
     return (
         <div style={{ position: "fixed", inset: 0, zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 16, boxSizing: "border-box" }}>
-            <motion.div
+            <Motion.div
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 onClick={onClose}
                 style={{ position: "fixed", inset: 0, background: isDark ? "rgba(10,10,15,.82)" : "rgba(245,240,232,.82)", backdropFilter: "blur(6px)" }}
             />
-            <motion.div
+            <Motion.div
                 initial={{ scale: .96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: .96, opacity: 0 }}
                 transition={{ duration: .18 }}
                 style={{
@@ -852,7 +853,7 @@ function ModalCasasDoLider({ open, onClose, dados, t }) {
                         <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 8.5, fontWeight: 600, letterSpacing: ".16em", textTransform: "uppercase", color: t.gold, margin: "0 0 3px" }}>
                             {celulaName}
                         </p>
-                        <h3 style={{ fontFamily: "'Playfair Display',serif", fontSize: 15, fontWeight: 600, color: t.text, margin: 0, wordBreak: "break-word", lineHeight: 1.2 }}>
+                        <h3 style={{ fontFamily: "'Fraunces',serif", fontSize: 15, fontWeight: 600, color: t.text, margin: 0, wordBreak: "break-word", lineHeight: 1.2 }}>
                             {liderNome}
                         </h3>
                     </div>
@@ -873,7 +874,7 @@ function ModalCasasDoLider({ open, onClose, dados, t }) {
                         <b style={{ color: t.text }}>{totalVis}</b> visitantes
                     </span>
                     <span style={{ fontSize: 10.5, color: t.textSec }}>
-                        <b style={{ color: AURA.yellow }}>{totalDec}</b> decisões
+                        <b style={{ color: PORTAL.goldStrong }}>{totalDec}</b> decisões
                     </span>
                 </div>
 
@@ -906,14 +907,14 @@ function ModalCasasDoLider({ open, onClose, dados, t }) {
                                 <span style={{ fontSize: 10.5, color: t.textMuted, flexShrink: 0, width: 26, textAlign: "right" }}>
                                     {vis}v
                                 </span>
-                                <span style={{ fontSize: 10.5, color: dec > 0 ? AURA.yellow : t.textMuted, flexShrink: 0, width: 22, textAlign: "right", fontWeight: dec > 0 ? 600 : 400 }}>
+                                <span style={{ fontSize: 10.5, color: dec > 0 ? PORTAL.goldStrong : t.textMuted, flexShrink: 0, width: 22, textAlign: "right", fontWeight: dec > 0 ? 600 : 400 }}>
                                     {dec}d
                                 </span>
                             </div>
                         );
                     })}
                 </div>
-            </motion.div>
+            </Motion.div>
         </div>
     );
 }
@@ -938,7 +939,7 @@ function SquareTile({ missao, t, onClick }) {
             <span className="m70-square-nome" style={{ color: t.text }}>{nome}</span>
             <span className="m70-square-foot">
                 <span style={{ color: t.textMuted }}>{semanas}/4</span>
-                {dec > 0 && <span style={{ color: AURA.yellow, fontWeight: 700 }}>{dec}✦</span>}
+                {dec > 0 && <span style={{ color: PORTAL.goldStrong, fontWeight: 700 }}>{dec}✦</span>}
             </span>
         </button>
     );
@@ -965,12 +966,12 @@ function ModalCelulaDetalhe({ open, onClose, grupo, t }) {
 
     return (
         <div style={{ position: "fixed", inset: 0, zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 16, boxSizing: "border-box" }}>
-            <motion.div
+            <Motion.div
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 onClick={onClose}
                 style={{ position: "fixed", inset: 0, background: isDark ? "rgba(10,10,15,.82)" : "rgba(245,240,232,.82)", backdropFilter: "blur(6px)" }}
             />
-            <motion.div
+            <Motion.div
                 initial={{ scale: .96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: .96, opacity: 0 }}
                 transition={{ duration: .18 }}
                 style={{
@@ -991,7 +992,7 @@ function ModalCelulaDetalhe({ open, onClose, grupo, t }) {
                             <button
                                 onClick={() => setMissaoSelecionada(null)}
                                 style={{
-                                    background: "rgba(201,169,110,.1)", border: "1px solid rgba(201,169,110,.28)",
+                                    background: "rgba(200,162,90,.1)", border: "1px solid rgba(200,162,90,.28)",
                                     borderRadius: 8, width: 28, height: 28, flexShrink: 0,
                                     display: "flex", alignItems: "center", justifyContent: "center",
                                     cursor: "pointer", color: t.gold,
@@ -1005,7 +1006,7 @@ function ModalCelulaDetalhe({ open, onClose, grupo, t }) {
                             <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 8.5, fontWeight: 600, letterSpacing: ".16em", textTransform: "uppercase", color: t.gold, margin: "0 0 3px" }}>
                                 {grupo.celulaName}
                             </p>
-                            <h3 style={{ fontFamily: "'Playfair Display',serif", fontSize: 15, fontWeight: 600, color: t.text, margin: 0, wordBreak: "break-word", lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            <h3 style={{ fontFamily: "'Fraunces',serif", fontSize: 15, fontWeight: 600, color: t.text, margin: 0, wordBreak: "break-word", lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                 {missaoSelecionada ? (missaoSelecionada.nome || "Missão") : `${missoes.length} casa${missoes.length !== 1 ? "s" : ""}`}
                             </h3>
                         </div>
@@ -1028,7 +1029,7 @@ function ModalCelulaDetalhe({ open, onClose, grupo, t }) {
                             <b style={{ color: t.text }}>{totalVis}</b> visitantes
                         </span>
                         <span style={{ fontSize: 10.5, color: t.textSec }}>
-                            <b style={{ color: AURA.yellow }}>{totalDec}</b> decisões
+                            <b style={{ color: PORTAL.goldStrong }}>{totalDec}</b> decisões
                         </span>
                     </div>
                 )}
@@ -1051,7 +1052,7 @@ function ModalCelulaDetalhe({ open, onClose, grupo, t }) {
                         <MissaoCard missao={missaoSelecionada} t={t} />
                     )}
                 </div>
-            </motion.div>
+            </Motion.div>
         </div>
     );
 }
@@ -1088,14 +1089,14 @@ function CelulaSection({ grupo, t, isDark, onAbrirCelula }) {
                 <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: 1 }}>
                     <div style={{
                         width: 38, height: 38, borderRadius: 10, flexShrink: 0,
-                        background: "rgba(201,169,110,.1)", border: "1px solid rgba(201,169,110,.25)",
+                        background: "rgba(200,162,90,.1)", border: "1px solid rgba(200,162,90,.25)",
                         display: "flex", alignItems: "center", justifyContent: "center",
-                        fontFamily: "'Playfair Display',serif", fontSize: 13, fontWeight: 700, color: t.gold,
+                        fontFamily: "'Fraunces',serif", fontSize: 13, fontWeight: 700, color: t.gold,
                     }}>
                         {initials(grupo.celulaName)}
                     </div>
                     <div style={{ minWidth: 0 }}>
-                        <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 15, fontWeight: 600, color: t.text, letterSpacing: ".01em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        <div style={{ fontFamily: "'Fraunces',serif", fontSize: 15, fontWeight: 600, color: t.text, letterSpacing: ".01em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                             {grupo.celulaName}
                         </div>
                         <div style={{ fontFamily: "'Inter',sans-serif", fontWeight: 300, fontSize: 12, color: t.textSec, marginTop: 2 }}>
@@ -1109,14 +1110,14 @@ function CelulaSection({ grupo, t, isDark, onAbrirCelula }) {
                     <div className="m70-stats-row">
                         {[
                             { val: grupo.missoes.length, lbl: "MISSÕES",    color: t.text        },
-                            { val: concl,                lbl: "CONCLUÍDAS", color: AURA.teal     },
-                            { val: andamento,            lbl: "ANDAMENTO",  color: AURA.yellow   },
-                            { val: totalVis,             lbl: "VISITANTES", color: AURA.gray     },
-                            { val: totalVisCulto,        lbl: "VIS/CULTO",  color: AURA.blueFade },
-                            { val: totalDec,             lbl: "DECISÕES",   color: AURA.redLight },
+                            { val: concl,                lbl: "CONCLUÍDAS", color: PORTAL.goldInk     },
+                            { val: andamento,            lbl: "ANDAMENTO",  color: PORTAL.goldStrong   },
+                            { val: totalVis,             lbl: "VISITANTES", color: PORTAL.muted     },
+                            { val: totalVisCulto,        lbl: "VIS/CULTO",  color: PORTAL.gold },
+                            { val: totalDec,             lbl: "DECISÕES",   color: PORTAL.goldStrong },
                         ].map(({ val, lbl, color }) => (
                             <div key={lbl} style={{ textAlign: "center" }}>
-                                <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 16, fontWeight: 700, color }}>{val}</div>
+                                <div style={{ fontFamily: "'Fraunces',serif", fontSize: 16, fontWeight: 700, color }}>{val}</div>
                                 <div className="m70-eyebrow" style={{ color: t.textMuted }}>{lbl}</div>
                             </div>
                         ))}
@@ -1158,7 +1159,7 @@ export default function RelatorioMissao70Pastor({ isDark = true }) {
     const [modalCelulaAberto, setModalCelulaAberto] = useState(false);
     const [celulaSelecionada, setCelulaSelecionada] = useState(null);
 
-    const t = theme(isDark);
+    const t = pastorTheme(isDark);
 
     /* ── KPIs via endpoint /resumo ── */
     useEffect(() => {
@@ -1238,18 +1239,18 @@ export default function RelatorioMissao70Pastor({ isDark = true }) {
         : dados;
 
     const kpis = [
-        { lbl: "TOTAL MISSÕES",   val: kpiTotal,   color: AURA.red,      sub: "no período"                },
-        { lbl: "CONCLUÍDAS",      val: kpiCon,     color: AURA.teal,     sub: "encerradas"                },
-        { lbl: "EM ANDAMENTO",    val: kpiAnd,     color: AURA.yellow,   sub: "ativas"                    },
+        { lbl: "TOTAL MISSÕES",   val: kpiTotal,   color: PORTAL.gold,      sub: "no período"                },
+        { lbl: "CONCLUÍDAS",      val: kpiCon,     color: PORTAL.goldInk,     sub: "encerradas"                },
+        { lbl: "EM ANDAMENTO",    val: kpiAnd,     color: PORTAL.goldStrong,   sub: "ativas"                    },
         { lbl: "CANCELADAS",      val: kpiCan,     color: AURA.redLight, sub: "interrompidas"             },
-        { lbl: "VISITANTES",      val: kpiVis,     color: AURA.gray,     sub: "únicos (todas as células)" },
-        { lbl: "VISITANTES/CULTO",val: kpiVisCulto,color: AURA.blueFade, sub: "soma de presenças"         },
-        { lbl: "TOTAL DECISÕES",  val: kpiDec,     color: AURA.blueFade, sub: "aceit. + reconc. + batis." },
+        { lbl: "VISITANTES",      val: kpiVis,     color: PORTAL.muted,     sub: "únicos (todas as células)" },
+        { lbl: "VISITANTES/CULTO",val: kpiVisCulto,color: PORTAL.gold, sub: "soma de presenças"         },
+        { lbl: "TOTAL DECISÕES",  val: kpiDec,     color: PORTAL.gold, sub: "aceit. + reconc. + batis." },
     ];
 
     /* ── Estilos globais (mesmos do CasasDePaz, prefixo m70-) ── */
     const globalStyles = `
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
 
         @keyframes m70-spin { to { transform: rotate(360deg); } }
         .m70-spin { animation: m70-spin 1s linear infinite; }
@@ -1269,11 +1270,11 @@ export default function RelatorioMissao70Pastor({ isDark = true }) {
 
         .m70-title-eyebrow {
             font-size: 9px; font-weight: 500; letter-spacing: .2em;
-            text-transform: uppercase; color: rgba(201,169,110,.6);
+            text-transform: uppercase; color: rgba(200,162,90,.6);
             margin: 0 0 4px;
         }
         .m70-title {
-            font-family: 'Playfair Display', serif;
+            font-family: 'Fraunces', serif;
             font-size: clamp(18px, 4.4vw, 24px);
             font-weight: 500; color: ${t.text};
             margin: 0; line-height: 1.2; letter-spacing: .02em;
@@ -1304,7 +1305,7 @@ export default function RelatorioMissao70Pastor({ isDark = true }) {
             text-transform: uppercase; color: ${t.textMuted}; margin-bottom: 8px;
         }
         .m70-kpi-value {
-            font-family: 'Playfair Display', serif;
+            font-family: 'Fraunces', serif;
             font-size: clamp(22px, 5vw, 28px); font-weight: 700;
             line-height: 1; color: ${t.text};
         }
@@ -1339,8 +1340,8 @@ export default function RelatorioMissao70Pastor({ isDark = true }) {
             transition: all .25s; box-sizing: border-box;
         }
         .m70-select:focus, .m70-input-date:focus {
-            border-color: rgba(201,169,110,.5);
-            box-shadow: 0 0 0 3px rgba(201,169,110,.08);
+            border-color: rgba(200,162,90,.5);
+            box-shadow: 0 0 0 3px rgba(200,162,90,.08);
         }
         .m70-select option { background: ${t.optionBg}; color: ${t.text}; }
         input[type="date"].m70-input-date::-webkit-calendar-picker-indicator {
@@ -1363,8 +1364,8 @@ export default function RelatorioMissao70Pastor({ isDark = true }) {
             transition: all .25s; box-sizing: border-box;
         }
         .m70-search-input:focus {
-            border-color: rgba(201,169,110,.5);
-            box-shadow: 0 0 0 3px rgba(201,169,110,.08);
+            border-color: rgba(200,162,90,.5);
+            box-shadow: 0 0 0 3px rgba(200,162,90,.08);
         }
         .m70-search-input::placeholder { color: ${t.placeholder}; }
 
@@ -1374,12 +1375,12 @@ export default function RelatorioMissao70Pastor({ isDark = true }) {
         .m70-btn-filter {
             flex: 1;
             display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            background: linear-gradient(135deg, ${AURA.redDark}, ${AURA.red});
-            color: #fff; border: none; border-radius: 100px;
+            background: linear-gradient(135deg, ${PORTAL.goldInk}, ${PORTAL.goldStrong});
+            color: ${PORTAL.black}; border: none; border-radius: 100px;
             font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: .14em;
             text-transform: uppercase; cursor: pointer; transition: all .3s;
             padding: 12px 20px; white-space: nowrap;
-            box-shadow: 0 6px 20px rgba(200,16,46,.25);
+            box-shadow: 0 6px 20px rgba(200,162,90,.25);
         }
         .m70-btn-filter:hover { opacity: .9; transform: translateY(-1px); }
 
@@ -1401,7 +1402,7 @@ export default function RelatorioMissao70Pastor({ isDark = true }) {
         }
         .m70-card::before {
             content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(201,169,110,.25), transparent);
+            background: linear-gradient(90deg, transparent, rgba(200,162,90,.25), transparent);
         }
         .m70-card-head {
             display: flex; align-items: center; justify-content: space-between;
@@ -1427,13 +1428,13 @@ export default function RelatorioMissao70Pastor({ isDark = true }) {
 
         .m70-pdf-btn {
             display: inline-flex; align-items: center; gap: 6px;
-            background: rgba(200,16,46,.12); color: ${AURA.redLight};
-            border: 1px solid rgba(200,16,46,.3); border-radius: 100px;
+            background: rgba(200,162,90,.12); color: ${PORTAL.goldInk};
+            border: 1px solid rgba(200,162,90,.3); border-radius: 100px;
             font-family: 'Inter', sans-serif; font-size: 9.5px; font-weight: 600; letter-spacing: .14em;
             text-transform: uppercase; cursor: pointer; transition: all .25s;
             padding: 9px 14px; flex-shrink: 0;
         }
-        .m70-pdf-btn:hover { background: rgba(200,16,46,.22); }
+        .m70-pdf-btn:hover { background: rgba(200,162,90,.22); }
         @media (max-width: 380px) {
             .m70-pdf-label { display: none; }
             .m70-pdf-btn { padding: 9px 10px; }
@@ -1508,7 +1509,7 @@ export default function RelatorioMissao70Pastor({ isDark = true }) {
         /* ── Rodapé ── */
         .m70-footer-divider {
             height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(201,169,110,.2), transparent);
+            background: linear-gradient(90deg, transparent, rgba(200,162,90,.2), transparent);
             margin-top: 28px;
         }
         .m70-footer-text {

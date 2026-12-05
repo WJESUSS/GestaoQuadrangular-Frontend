@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import api from "../../services/api.js";
 import { getFotoUrl } from "../../utils/foto.js";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import {
   UserPlus, Users, Power, Trash2, LogOut,
   Mail, Key, User, Shield, Loader2, RefreshCcw, Pencil, X,
@@ -46,16 +46,14 @@ import TesourariaDizimistas      from "../tesouraria/TesourariaDizimistas";
 import TesourariaComparativo     from "../tesouraria/TesourariaComparativo";
 import HistoricoAuditoria        from "./HistoricoAuditoria";
 import FichasConvertido          from "../secretaria/FichasConvertido";
-import { AURA, theme } from "../heroTheme";
-
-
-
+import { AURA } from "../heroTheme";
+import { ADM, adminTheme } from "./adminTheme";
 
 const perfis = ["ADMIN","PASTOR","LIDER_CELULA","SECRETARIO","TESOUREIRO","DIACONO"];
 
 const SECOES = [
   {
-    id:"admin", label:"Administração", icon:Shield, color:AURA.red,
+    id:"admin", label:"Administração", icon:Shield, color:ADM.goldInk,
     itens:[
       { key:"usuarios",    label:"Usuários",    sub:"Controle de acesso", icon:Users         },
       { key:"historico",   label:"Histórico",   sub:"Log de auditoria",   icon:History       },
@@ -65,7 +63,7 @@ const SECOES = [
     ],
   },
   {
-    id:"secretaria", label:"Secretaria", icon:FileText, color:AURA.blue,
+    id:"secretaria", label:"Secretaria", icon:FileText, color:ADM.gold,
     itens:[
       { key:"membros",           label:"Membros",      sub:"Base de dados",    icon:Users    },
       { key:"visitantes",        label:"Visitantes",   sub:"Novas vidas",      icon:UserPlus },
@@ -76,7 +74,7 @@ const SECOES = [
     ],
   },
   {
-    id:"pastor", label:"Pastoral", icon:LayoutDashboard, color:"#e05050",
+    id:"pastor", label:"Pastoral", icon:LayoutDashboard, color:ADM.gold,
     itens:[
       { key:"painel-pastor",  label:"Dashboard",    sub:"Visão geral",     icon:LayoutDashboard },
       { key:"celulas-pastor", label:"Células",      sub:"Visita Pastoral", icon:Contact },
@@ -92,7 +90,7 @@ const SECOES = [
     ],
   },
   {
-    id:"lider", label:"Líder", icon:Target, color:AURA.green,
+    id:"lider", label:"Líder", icon:Target, color:ADM.gold,
     itens:[
       { key:"lider-relatorio",   label:"Relatório",   sub:"Semanal",      icon:FileText },
       { key:"lider-discipulado", label:"Discipulado", sub:"Membros",      icon:Users    },
@@ -103,7 +101,7 @@ const SECOES = [
     ],
   },
   {
-    id:"tesouraria", label:"Tesouraria", icon:DollarSign, color:AURA.yellowDark,
+    id:"tesouraria", label:"Tesouraria", icon:DollarSign, color:ADM.gold,
     itens:[
       { key:"teso-dashboard",   label:"Dashboard",   sub:"Análise",      icon:BarChart2  },
       { key:"teso-lancamento",  label:"Lançamento",  sub:"Fluxo",        icon:DollarSign },
@@ -166,7 +164,7 @@ function fmtData(d) {
 function GlobalStyles({ t, isDark }) {
   return (
       <style>{`
-    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap');
 
     @keyframes adm-spin    { to { transform: rotate(360deg); } }
     @keyframes adm-blink   { 0%,100%{opacity:1} 50%{opacity:.25} }
@@ -192,6 +190,8 @@ function GlobalStyles({ t, isDark }) {
       transition: background .35s, color .35s;
       isolation: isolate; width: 100%;
     }
+    .adm-root ::selection { background: ${ADM.goldStrong}; color: ${ADM.black}; }
+    .adm-root :is(button, a, input, select, textarea):focus-visible { outline: 2px solid ${ADM.gold}; outline-offset: 2px; }
     .adm-bg-layer {
       position: fixed; inset: 0; pointer-events: none; z-index: 0;
       background:
@@ -214,7 +214,7 @@ function GlobalStyles({ t, isDark }) {
     }
     .adm-header-top-line {
       height: 2px;
-      background: linear-gradient(90deg, ${AURA.redDark} 0%, ${AURA.red} 25%, ${AURA.gold} 55%, ${AURA.blue} 100%);
+      background: linear-gradient(90deg, transparent 0%, ${ADM.goldInk} 18%, ${ADM.goldStrong} 50%, ${ADM.goldInk} 82%, transparent 100%);
     }
     .adm-topbar {
       display: flex; align-items: center; justify-content: space-between;
@@ -224,18 +224,19 @@ function GlobalStyles({ t, isDark }) {
     .adm-topbar-r { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .adm-brand { display: flex; align-items: center; gap: 11px; min-width: 0; flex-shrink: 0; }
     .adm-brand-logo {
-      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
       overflow: hidden; position: relative;
-      border: 1px solid rgba(200,16,46,.25);
-      background: linear-gradient(135deg, ${AURA.redDark}, ${AURA.blue});
+      border: 1px solid rgba(200,162,90,.68);
+      background: ${ADM.black};
+      box-shadow: 0 0 0 3px rgba(200,162,90,.10);
     }
     .adm-brand-logo img { width: 100%; height: 100%; object-fit: cover; }
     .adm-brand-text { display: none; }
     @media (min-width: 480px) { .adm-brand-text { display: block; } }
     .adm-brand-name {
-      font-family: 'Playfair Display', serif;
-      font-size: 14px; font-weight: 600;
-      background: linear-gradient(90deg, ${isDark ? "#E8D5A3" : AURA.goldDim}, ${AURA.gold}, ${isDark ? "#C8906A" : AURA.redDark});
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 16px; font-weight: 600;
+      background: linear-gradient(90deg, ${isDark ? ADM.goldStrong : ADM.goldInk}, ${ADM.gold}, ${isDark ? "#F3E6C8" : ADM.goldInk});
       -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
       margin: 0; letter-spacing: .01em; line-height: 1.15; white-space: nowrap;
     }
@@ -252,7 +253,7 @@ function GlobalStyles({ t, isDark }) {
       border: 1px solid ${t.border}; color: ${t.textMuted};
       transition: all .22s; flex-shrink: 0;
     }
-    .adm-ico-btn:hover { border-color: ${AURA.gold}44; color: ${AURA.gold}; background: ${isDark ? "rgba(201,169,110,.06)" : "rgba(201,169,110,.07)"}; }
+    .adm-ico-btn:hover { border-color: ${ADM.gold}66; color: ${t.gold}; background: ${isDark ? "rgba(200,162,90,.12)" : "rgba(200,162,90,.10)"}; }
     .adm-btn-back {
       width: 36px; height: 36px; border-radius: 10px; border: none; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
@@ -260,7 +261,7 @@ function GlobalStyles({ t, isDark }) {
       border: 1px solid ${t.border}; color: ${t.textMuted};
       transition: all .22s; flex-shrink: 0;
     }
-    .adm-btn-back:hover { border-color: ${AURA.gold}44; color: ${AURA.gold}; background: ${isDark ? "rgba(201,169,110,.06)" : "rgba(201,169,110,.07)"}; }
+    .adm-btn-back:hover { border-color: ${ADM.gold}66; color: ${t.gold}; background: ${isDark ? "rgba(200,162,90,.12)" : "rgba(200,162,90,.10)"}; }
     .adm-live-pill {
       display: flex; align-items: center; gap: 5px;
       padding: 5px 12px; border-radius: 100px;
@@ -277,10 +278,10 @@ function GlobalStyles({ t, isDark }) {
       flex-shrink: 0; white-space: nowrap;
     }
     .adm-cta-red {
-      background: linear-gradient(135deg, ${AURA.redDark}, ${AURA.red});
-      color: #fff; box-shadow: 0 4px 16px rgba(200,16,46,.25);
+      background: linear-gradient(135deg, ${ADM.goldStrong}, ${ADM.gold});
+      color: ${ADM.black}; box-shadow: 0 10px 24px -14px rgba(200,162,90,.85);
     }
-    .adm-cta-red:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(200,16,46,.35); }
+    .adm-cta-red:hover { transform: translateY(-1px); filter: brightness(1.04); box-shadow: 0 16px 30px -14px rgba(200,162,90,.95); }
     .adm-cta-btn-label { display: none; }
     @media (min-width: 560px) { .adm-cta-btn-label { display: inline; } }
     .adm-user-chip {
@@ -316,7 +317,7 @@ function GlobalStyles({ t, isDark }) {
     .adm-nav-sec-btn.open::after { transform: scaleX(1); }
     .adm-nav-sec-btn.has-active { color: var(--sc, ${AURA.gold}); }
     .adm-nav-sec-badge {
-      background: ${AURA.yellow}; color: #080810;
+      background: ${ADM.gold}; color: ${ADM.black};
       font-size: 8px; font-weight: 700; padding: 1px 6px; border-radius: 99px;
       animation: adm-blink 2.8s ease-in-out infinite; margin-left: 2px;
     }
@@ -344,14 +345,15 @@ function GlobalStyles({ t, isDark }) {
     .adm-mega-main { font-size: 12px; font-weight: 600; color: ${t.text}; display: block; line-height: 1.2; }
     .adm-mega-sub  { font-size: 9.5px; color: ${t.textMuted}; letter-spacing: .03em; display: block; margin-top: 1px; }
     .adm-mega-rel  { position: relative; flex: 1; min-width: 0; }
-    .adm-mega-badge { position: absolute; right: 0; top: -2px; background: ${AURA.yellow}; color: #080810; font-size: 8px; font-weight: 700; padding: 1px 6px; border-radius: 99px; }
+    .adm-mega-badge { position: absolute; right: 0; top: -2px; background: ${ADM.gold}; color: ${ADM.black}; font-size: 8px; font-weight: 700; padding: 1px 6px; border-radius: 99px; }
 
     .adm-main { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; z-index: 1; min-width: 0; }
-    .adm-page-eyebrow { font-size: 7.5px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: ${t.textMuted}; margin: 0 0 2px; }
-    .adm-page-title { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 500; color: ${t.text}; margin: 0; line-height: 1.1; }
-    .adm-page-head { padding: 18px 22px 0; }
+    .adm-page-eyebrow { font-size: 8px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: ${t.gold}; margin: 0 0 4px; }
+    .adm-page-title { font-family: 'Fraunces', Georgia, serif; font-size: 23px; font-weight: 500; color: ${t.text}; margin: 0; line-height: 1.08; letter-spacing: -.015em; }
+    @media (max-width: 639px) { .adm-page-title { font-size: 20px; } }
+    .adm-page-head { width: 100%; max-width: 1280px; margin: 0 auto; padding: 18px 22px 0; }
     @media (min-width: 640px) { .adm-page-head { padding: 22px 32px 0; } }
-    .adm-content { flex: 1; padding: 16px 22px 24px; padding-bottom: max(36px, env(safe-area-inset-bottom, 36px)); -webkit-overflow-scrolling: touch; }
+    .adm-content { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: 16px 22px 24px; padding-bottom: max(36px, env(safe-area-inset-bottom, 36px)); -webkit-overflow-scrolling: touch; }
     @media (min-width: 640px) { .adm-content { padding: 18px 32px 28px; } }
     .adm-card {
       background: ${t.bgEl}; border: 1px solid ${t.border};
@@ -374,7 +376,7 @@ function GlobalStyles({ t, isDark }) {
     .adm-kpi::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(201,169,110,.18), transparent); }
     .adm-kpi-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
     .adm-kpi-icon { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .adm-kpi-num { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 600; line-height: 1; margin: 0 0 3px; }
+    .adm-kpi-num { font-family: 'Fraunces', Georgia, serif; font-size: 30px; font-weight: 600; line-height: 1; margin: 0 0 3px; }
     .adm-kpi-lbl { font-size: 8.5px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: ${t.textMuted}; }
     .adm-kpi-trend { font-size: 8px; font-weight: 500; color: ${t.textMuted}; margin-top: 2px; }
     .adm-label { display: block; font-size: 8.5px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: rgba(201,169,110,.65); margin: 0 0 7px; }
@@ -409,7 +411,7 @@ function GlobalStyles({ t, isDark }) {
     .adm-avatar { width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; overflow: hidden; position: relative; cursor: pointer; transition: transform .2s; }
     .adm-avatar:hover { transform: scale(1.06); }
     .adm-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .adm-avatar-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; color: #fff; }
+    .adm-avatar-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-family: 'Fraunces', Georgia, serif; font-size: 17px; font-weight: 600; color: #fff; }
     .adm-avatar-overlay { position: absolute; inset: 0; border-radius: 12px; background: rgba(0,0,0,.52); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .18s; }
     .adm-avatar:hover .adm-avatar-overlay { opacity: 1; }
     .adm-row-name { font-size: 13px; font-weight: 600; color: ${t.text}; margin: 0; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; letter-spacing: .01em; }
@@ -447,8 +449,8 @@ function GlobalStyles({ t, isDark }) {
       .adm-modal-form-grid > div { grid-column: 1 / -1 !important; }
     }
     .adm-btn-primary { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 20px; border-radius: 12px; border: none; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; transition: all .25s; }
-    .adm-btn-primary.blue { background: linear-gradient(135deg, ${AURA.blueDark}, ${AURA.blue}); color: #fff; box-shadow: 0 6px 20px rgba(0,61,165,.22); }
-    .adm-btn-primary.blue:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(0,61,165,.32); }
+    .adm-btn-primary.blue { background: linear-gradient(135deg, ${ADM.goldStrong}, ${ADM.gold}); color: ${ADM.black}; box-shadow: 0 10px 26px -14px rgba(200,162,90,.9); }
+    .adm-btn-primary.blue:hover { transform: translateY(-1px); filter: brightness(1.04); box-shadow: 0 16px 32px -14px rgba(200,162,90,1); }
     .adm-btn-primary.red { background: linear-gradient(135deg, ${AURA.redDark}, ${AURA.red}); color: #fff; box-shadow: 0 6px 20px rgba(200,16,46,.22); }
     .adm-btn-primary.red:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(200,16,46,.32); }
     .adm-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 14px 18px; border-radius: 12px; border: 1px solid ${t.border}; cursor: pointer; background: transparent; color: ${t.textSec}; font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; transition: all .22s; }
@@ -456,11 +458,11 @@ function GlobalStyles({ t, isDark }) {
 
     .wa-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 20px; }
     .wa-p-recebida  { background: rgba(37,211,102,.1);  color: ${AURA.wa}; }
-    .wa-p-sent      { background: rgba(0,61,165,.08);   color: ${AURA.blue}; }
+    .wa-p-sent      { background: rgba(200,162,90,.10); color: ${t.gold}; }
     .wa-p-delivered { background: rgba(5,150,105,.08);  color: ${AURA.green}; }
-    .wa-p-read      { background: rgba(201,169,110,.1); color: ${AURA.goldDim}; }
+    .wa-p-read      { background: rgba(200,162,90,.12); color: ${t.gold}; }
     .wa-p-failed    { background: rgba(200,16,46,.08);  color: ${AURA.red}; }
-    .wa-p-status    { background: rgba(196,140,0,.08);  color: ${AURA.yellowDark}; }
+    .wa-p-status    { background: rgba(200,162,90,.10); color: ${t.gold}; }
     .wa-tipo-badge  { display:inline-flex; align-items:center; gap:4px; font-size:11px; padding:2px 8px; border-radius:20px; border: 0.5px solid ${t.border}; color: ${t.textMuted}; }
     .wa-mono { font-family: monospace; font-size: 11px; color: ${t.textSec}; }
     .wa-row { display: flex; align-items: center; padding: 11px 20px; gap: 12px; border-bottom: 1px solid ${t.border}; cursor: pointer; transition: background .18s ease; }
@@ -720,7 +722,7 @@ function statusPill(s) {
 function tipoBadge(tipo) {
   const icon = tipo === "mensagem"
       ? <MessageCircle size={11} style={{ color: AURA.wa }}/>
-      : <RefreshCw size={11} style={{ color: AURA.yellowDark }}/>;
+      : <RefreshCw size={11} style={{ color: ADM.gold }}/>;
   return (
       <span className="wa-tipo-badge">
         {icon}
@@ -799,11 +801,11 @@ function ModalBloquear({ aberto, numeroInicial, onFechar, onConfirmar, salvando,
 
   return createPortal(
       <AnimatePresence>
-        <motion.div key="mb-backdrop"
+        <Motion.div key="mb-backdrop"
                     initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                     style={{ position: "fixed", inset: 0, zIndex: 310, background: "rgba(0,0,0,.82)", backdropFilter: "blur(16px)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px 16px" }}
                     onClick={e => { if (e.target === e.currentTarget) onFechar(); }}>
-          <motion.div key="mb-box"
+          <Motion.div key="mb-box"
                       initial={{ opacity: 0, y: -28, scale: .95 }}
                       animate={{ opacity: 1, y: 0,   scale: 1   }}
                       exit={{    opacity: 0, y: -16,  scale: .97 }}
@@ -816,7 +818,7 @@ function ModalBloquear({ aberto, numeroInicial, onFechar, onConfirmar, salvando,
               </div>
               <div>
                 <p style={{ fontSize: 8, fontWeight: 700, letterSpacing: ".26em", textTransform: "uppercase", color: t.textMuted, margin: "0 0 3px" }}>Controle de acesso</p>
-                <h2 style={{ fontFamily: "'Playfair Display',serif", fontSize: 20, fontWeight: 500, color: t.text, margin: "0 0 2px", lineHeight: 1.1 }}>Bloquear número</h2>
+                <h2 style={{ fontFamily: "'Fraunces',Georgia,serif", fontSize: 20, fontWeight: 500, color: t.text, margin: "0 0 2px", lineHeight: 1.1 }}>Bloquear número</h2>
                 <p style={{ fontSize: 11.5, fontWeight: 300, color: t.textMuted, margin: 0 }}>Mensagens deste número serão ignoradas</p>
               </div>
               <button onClick={onFechar} style={{ position: "absolute", right: 18, top: 18, width: 32, height: 32, borderRadius: 9, border: `1px solid ${t.border}`, background: "transparent", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: t.textMuted, transition: "all .2s" }}
@@ -850,10 +852,10 @@ function ModalBloquear({ aberto, numeroInicial, onFechar, onConfirmar, salvando,
               </div>
               <AnimatePresence>
                 {errLocal && (
-                    <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                    <Motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
                                 style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 14px", background: "rgba(200,16,46,.06)", border: "1px solid rgba(200,16,46,.18)", borderRadius: 10, marginBottom: 14 }}>
                       <XCircle size={13} style={{ color: AURA.red, flexShrink: 0 }}/> <span style={{ fontSize: 11.5, color: AURA.red }}>{errLocal}</span>
-                    </motion.div>
+                    </Motion.div>
                 )}
               </AnimatePresence>
               <div style={{ display: "flex", alignItems: "flex-start", gap: 9, padding: "10px 14px", background: isDark ? "rgba(201,169,110,.04)" : "rgba(201,169,110,.06)", border: `1px solid ${t.border}`, borderRadius: 10 }}>
@@ -868,8 +870,8 @@ function ModalBloquear({ aberto, numeroInicial, onFechar, onConfirmar, salvando,
                 {salvando ? <><AdmSpinner size={14} color="#fff"/> Bloqueando…</> : <><Ban size={14}/> Bloquear número</>}
               </button>
             </div>
-          </motion.div>
-        </motion.div>
+          </Motion.div>
+        </Motion.div>
       </AnimatePresence>,
       document.body
   );
@@ -880,11 +882,11 @@ function ModalDesbloquear({ item, onFechar, onConfirmar, salvando, isDark, t }) 
   if (!item) return null;
   return createPortal(
       <AnimatePresence>
-        <motion.div key="md-backdrop"
+        <Motion.div key="md-backdrop"
                     initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                     style={{ position: "fixed", inset: 0, zIndex: 310, background: "rgba(0,0,0,.82)", backdropFilter: "blur(14px)", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px 16px" }}
                     onClick={e => { if (e.target === e.currentTarget) onFechar(); }}>
-          <motion.div key="md-box"
+          <Motion.div key="md-box"
                       initial={{ scale: .88, opacity: 0, y: 20 }}
                       animate={{ scale: 1,   opacity: 1, y: 0  }}
                       exit={{    scale: .92,  opacity: 0        }}
@@ -893,7 +895,7 @@ function ModalDesbloquear({ item, onFechar, onConfirmar, salvando, isDark, t }) 
             <div style={{ width: 60, height: 60, borderRadius: 18, margin: "0 auto 18px", background: "rgba(5,150,105,.08)", border: "1px solid rgba(5,150,105,.2)", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Unlock size={26} style={{ color: AURA.green }}/>
             </div>
-            <h3 style={{ fontFamily: "'Playfair Display',serif", fontSize: 21, fontWeight: 500, color: t.text, margin: "0 0 8px" }}>Desbloquear número</h3>
+            <h3 style={{ fontFamily: "'Fraunces',Georgia,serif", fontSize: 21, fontWeight: 500, color: t.text, margin: "0 0 8px" }}>Desbloquear número</h3>
             <p style={{ fontSize: 13, fontWeight: 300, color: t.textSec, margin: "0 0 6px", lineHeight: 1.65 }}>
               O número <strong style={{ fontFamily: "monospace", fontSize: 12, color: t.text }}>{item.numero}</strong> voltará a receber mensagens.
             </p>
@@ -907,8 +909,8 @@ function ModalDesbloquear({ item, onFechar, onConfirmar, salvando, isDark, t }) 
                 {salvando ? <><AdmSpinner size={14} color="#fff"/> Liberando…</> : <><ShieldCheck size={14}/> Desbloquear</>}
               </button>
             </div>
-          </motion.div>
-        </motion.div>
+          </Motion.div>
+        </Motion.div>
       </AnimatePresence>,
       document.body
   );
@@ -984,7 +986,7 @@ function PainelWhatsApp({ isDark, t, usuarios = [], bloqueados = [], onBloquear,
 
   const kpis = [
     { label: "Total",     value: metricas.total,      color: AURA.wa,        bg: "rgba(37,211,102,.08)",  icon: <MessageCircle size={16}/> },
-    { label: "Mensagens", value: metricas.mensagens,  color: AURA.blue,      bg: "rgba(0,61,165,.08)",    icon: <Users size={16}/> },
+    { label: "Mensagens", value: metricas.mensagens,  color: t.gold,        bg: "rgba(200,162,90,.10)",   icon: <Users size={16}/> },
     { label: "Últ. 24h",  value: metricas.ultimas24h, color: AURA.gold,      bg: "rgba(201,169,110,.08)", icon: <Clock size={16}/> },
     { label: "Falhas",    value: metricas.failed,     color: AURA.red,       bg: "rgba(200,16,46,.08)",   icon: <AlertCircle size={16}/> },
   ];
@@ -1018,7 +1020,7 @@ function PainelWhatsApp({ isDark, t, usuarios = [], bloqueados = [], onBloquear,
                 <MessageCircle size={16} style={{ color: AURA.wa }}/>
               </div>
               <div>
-                <p style={{ fontFamily: "'Playfair Display',serif", fontSize: 16, fontWeight: 500, color: t.text, margin: 0, lineHeight: 1.1 }}>Mensagens recebidas</p>
+                <p style={{ fontFamily: "'Fraunces',Georgia,serif", fontSize: 16, fontWeight: 500, color: t.text, margin: 0, lineHeight: 1.1 }}>Mensagens recebidas</p>
                 <p style={{ fontSize: 11, fontWeight: 300, color: t.textMuted, margin: "1px 0 0" }}>{filtrados.length} registro{filtrados.length !== 1 ? "s" : ""}</p>
               </div>
             </div>
@@ -1086,7 +1088,7 @@ function PainelWhatsApp({ isDark, t, usuarios = [], bloqueados = [], onBloquear,
                   const usuario      = buscarUsuarioPorTelefone(r.numeroDestino);
                   const estaBloqueado = bloqueados.some(b => normalizarTelBR(b.numero) === normalizarTelBR(r.numeroDestino));
                   return (
-                      <motion.div key={r.id} className="wa-row"
+                      <Motion.div key={r.id} className="wa-row"
                                   initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
                                   transition={{ delay: i * .025 }}
                                   style={{ borderLeft: estaBloqueado ? `3px solid ${AURA.red}44` : "3px solid transparent" }}
@@ -1094,7 +1096,7 @@ function PainelWhatsApp({ isDark, t, usuarios = [], bloqueados = [], onBloquear,
                         <span className="wa-col-num">{(pag - 1) * POR_PAG + i + 1}</span>
                         <span className="wa-col-tipo">{tipoBadge(r.tipoEvento)}</span>
                         <span className="wa-col-fone" style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-                          {usuario && <span style={{ fontWeight: 600, color: AURA.blue, fontSize: 11 }}>👤 {usuario.nome}</span>}
+                          {usuario && <span style={{ fontWeight: 600, color: t.gold, fontSize: 11 }}>👤 {usuario.nome}</span>}
                           <span className="wa-mono">{r.numeroDestino || "—"}</span>
                         </span>
                         <span className="wa-col-id" style={{ display: "flex", flexDirection: "column", gap: 2, overflow: "hidden" }}>
@@ -1114,7 +1116,7 @@ function PainelWhatsApp({ isDark, t, usuarios = [], bloqueados = [], onBloquear,
                         </span>
                         <span className="wa-col-dt">{fmtData(r.recebidoEm)}</span>
                         <span className="wa-col-arr"><ChevronRight size={13}/></span>
-                      </motion.div>
+                      </Motion.div>
                   );
                 })}
               </AnimatePresence>
@@ -1203,13 +1205,13 @@ function PainelWhatsApp({ isDark, t, usuarios = [], bloqueados = [], onBloquear,
                   const usuDet  = buscarUsuarioPorTelefone(detalhes.numeroDestino);
                   return (
                       <>
-                        <div style={{ height: 2, background: `linear-gradient(90deg,${AURA.wa},${AURA.blue})` }}/>
+                        <div style={{ height: 2, background: `linear-gradient(90deg,${AURA.wa},${t.gold})` }}/>
                         <div className="wa-drawer-head">
                           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                             <div style={{ width: 32, height: 32, borderRadius: 9, background: "rgba(37,211,102,.1)", border: "1px solid rgba(37,211,102,.2)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                               <MessageCircle size={14} style={{ color: AURA.wa }}/>
                             </div>
-                            <p style={{ fontFamily: "'Playfair Display',serif", fontSize: 15, fontWeight: 500, color: t.text, margin: 0 }}>Detalhe do registro</p>
+                            <p style={{ fontFamily: "'Fraunces',Georgia,serif", fontSize: 15, fontWeight: 500, color: t.text, margin: 0 }}>Detalhe do registro</p>
                           </div>
                           <button className="adm-ico-btn" onClick={() => setDetalhes(null)} aria-label="Fechar"><X size={15}/></button>
                         </div>
@@ -1227,7 +1229,7 @@ function PainelWhatsApp({ isDark, t, usuarios = [], bloqueados = [], onBloquear,
                               <span className="wa-dl">Número</span>
                               <span className="wa-dv">
                                 {usuDet
-                                    ? <div style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontWeight: 600, color: AURA.blue, fontSize: 12 }}>👤 {usuDet.nome}</span><span style={{ fontFamily: "monospace" }}>{detalhes.numeroDestino || "—"}</span></div>
+                                    ? <div style={{ display: "flex", flexDirection: "column", gap: 4 }}><span style={{ fontWeight: 600, color: t.gold, fontSize: 12 }}>👤 {usuDet.nome}</span><span style={{ fontFamily: "monospace" }}>{detalhes.numeroDestino || "—"}</span></div>
                                     : <span style={{ fontFamily: "monospace" }}>{detalhes.numeroDestino || "—"}</span>
                                 }
                               </span>
@@ -1292,7 +1294,7 @@ function PainelBloqueios({ isDark, t, bloqueados, carregandoBloq, onRecarregar, 
         <div className="adm-kpi-grid" style={{ gridTemplateColumns: "repeat(2,1fr)" }}>
           {[
             { label: "Total bloqueados", value: bloqueados.length,                        color: AURA.red,        bg: "rgba(200,16,46,.08)",  icon: <Ban size={16}/> },
-            { label: "Com motivo",       value: bloqueados.filter(b => b.motivo).length,  color: AURA.yellowDark, bg: "rgba(196,140,0,.08)",  icon: <AlertTriangle size={16}/> },
+            { label: "Com motivo",       value: bloqueados.filter(b => b.motivo).length,  color: t.gold,          bg: "rgba(200,162,90,.10)", icon: <AlertTriangle size={16}/> },
           ].map(k => (
               <div key={k.label} className="adm-kpi">
                 <div className="adm-kpi-top">
@@ -1313,7 +1315,7 @@ function PainelBloqueios({ isDark, t, bloqueados, carregandoBloq, onRecarregar, 
                 <ShieldOff size={16} style={{ color: AURA.red }}/>
               </div>
               <div>
-                <p style={{ fontFamily: "'Playfair Display',serif", fontSize: 16, fontWeight: 500, color: t.text, margin: 0, lineHeight: 1.1 }}>Números bloqueados</p>
+                <p style={{ fontFamily: "'Fraunces',Georgia,serif", fontSize: 16, fontWeight: 500, color: t.text, margin: 0, lineHeight: 1.1 }}>Números bloqueados</p>
                 <p style={{ fontSize: 11, fontWeight: 300, color: t.textMuted, margin: "1px 0 0" }}>{filtrados.length} registro{filtrados.length !== 1 ? "s" : ""}</p>
               </div>
             </div>
@@ -1365,7 +1367,7 @@ function PainelBloqueios({ isDark, t, bloqueados, carregandoBloq, onRecarregar, 
           ) : (
               <AnimatePresence>
                 {filtrados.map((item, i) => (
-                    <motion.div key={item.id ?? item.numero}
+                    <Motion.div key={item.id ?? item.numero}
                                 initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -16 }}
                                 transition={{ delay: i * .03 }}
                                 style={{ display: "flex", alignItems: "center", padding: "13px 20px", gap: 12, borderBottom: `1px solid ${t.border}`, transition: "background .18s ease" }}
@@ -1379,7 +1381,7 @@ function PainelBloqueios({ isDark, t, bloqueados, carregandoBloq, onRecarregar, 
                       <span style={{ flex: 1, overflow: "hidden" }}>
                         {item.motivo
                             ? <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 11.5, color: t.textSec, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                                <AlertTriangle size={11} style={{ color: AURA.yellowDark, flexShrink: 0 }}/> {item.motivo}
+                                <AlertTriangle size={11} style={{ color: t.gold, flexShrink: 0 }}/> {item.motivo}
                               </span>
                             : <span style={{ fontSize: 11, color: t.textMuted, fontStyle: "italic" }}>Sem motivo informado</span>
                         }
@@ -1397,7 +1399,7 @@ function PainelBloqueios({ isDark, t, bloqueados, carregandoBloq, onRecarregar, 
                           <Unlock size={11}/> Liberar
                         </button>
                       </span>
-                    </motion.div>
+                    </Motion.div>
                 ))}
               </AnimatePresence>
           )}
@@ -1444,7 +1446,7 @@ export default function AdminUsers() {
   const fotoRef   = useRef(null);
   const fotoIdRef = useRef(null);
   const navRowRef = useRef(null);
-  const t = theme(isDark);
+  const t = adminTheme(isDark);
 
   // Controla o botão "voltar" do celular/navegador: fecha menus/modais abertos
   // ou volta para a tela inicial ("usuarios") em vez de sair do app.
@@ -1675,7 +1677,7 @@ export default function AdminUsers() {
       .sort((a, b) => (a.nome || "").localeCompare(b.nome || "", "pt-BR", { sensitivity: "base" }));
 
   if (loading && usuarios.length === 0) return (
-      <div style={{ minHeight:"100vh", display:"flex", alignItems:"center", justifyContent:"center", background: isDark ? "#080810" : "#F2EDE4" }}>
+      <div style={{ minHeight:"100vh", display:"flex", alignItems:"center", justifyContent:"center", background: isDark ? ADM.black : ADM.paper }}>
         <style>{`
           @keyframes adm-loader-spin  { to { transform: rotate(360deg); } }
           @keyframes adm-loader-pulse { 0%,100%{ opacity:.55; transform:scale(1); } 50%{ opacity:1; transform:scale(1.05); } }
@@ -1686,7 +1688,7 @@ export default function AdminUsers() {
             {/* Anel externo giratório com gradiente */}
             <div style={{
               position:"absolute", inset:0, borderRadius:"50%",
-              background:`conic-gradient(from 0deg, transparent 0deg, ${AURA.gold} 90deg, ${AURA.red} 200deg, transparent 360deg)`,
+              background:`conic-gradient(from 0deg, transparent 0deg, ${ADM.gold} 90deg, ${ADM.goldStrong} 200deg, transparent 360deg)`,
               animation:"adm-loader-spin 1.3s linear infinite",
               WebkitMask:"radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px))",
               mask:"radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2.5px))",
@@ -1694,22 +1696,22 @@ export default function AdminUsers() {
             {/* Trilho fixo sutil, por baixo */}
             <div style={{
               position:"absolute", inset:0, borderRadius:"50%",
-              border:`1px solid ${isDark ? "rgba(201,169,110,.1)" : "rgba(201,169,110,.18)"}`,
+              border:`1px solid ${isDark ? "rgba(200,162,90,.14)" : "rgba(200,162,90,.24)"}`,
             }}/>
             {/* Núcleo com o ícone, pulsando suavemente */}
             <div style={{
               position:"absolute", inset:11, borderRadius:"50%",
-              background: isDark ? "#0C0C14" : "#FBF8F1",
+              background: isDark ? ADM.surface : "#FBF8F1",
               display:"flex", alignItems:"center", justifyContent:"center",
               animation:"adm-loader-pulse 2.4s ease-in-out infinite",
-              boxShadow: isDark ? "0 0 22px rgba(201,169,110,.14)" : "0 0 20px rgba(201,169,110,.2)",
+              boxShadow: isDark ? "0 0 22px rgba(200,162,90,.16)" : "0 0 20px rgba(200,162,90,.22)",
             }}>
-              <Shield size={20} style={{ color: AURA.gold }}/>
+              <Shield size={20} style={{ color: ADM.gold }}/>
             </div>
           </div>
           <p style={{
             fontFamily:"'Inter',sans-serif", fontWeight:600, letterSpacing:".24em", fontSize:9,
-            color: isDark ? AURA.gold : AURA.redDark, textTransform:"uppercase", margin:0,
+            color: isDark ? ADM.goldStrong : ADM.goldInk, textTransform:"uppercase", margin:0,
             animation:"adm-loader-fade 1.8s ease-in-out infinite",
           }}>Carregando…</p>
         </div>
@@ -1803,7 +1805,7 @@ export default function AdminUsers() {
             {megaOpenId && (
                 <>
                   <div className="adm-megamenu-backdrop" onClick={() => setMegaOpenId(null)}/>
-                  <motion.div className="adm-megamenu"
+                  <Motion.div className="adm-megamenu"
                               initial={{ opacity:0, y:-8 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-8 }}
                               transition={{ duration:.16 }}>
                     <div className="adm-megamenu-grid">
@@ -1825,7 +1827,7 @@ export default function AdminUsers() {
                         );
                       })}
                     </div>
-                  </motion.div>
+                  </Motion.div>
                 </>
             )}
           </AnimatePresence>
@@ -1836,16 +1838,16 @@ export default function AdminUsers() {
         <main className="adm-main">
           <div className="adm-page-head">
             <p className="adm-page-eyebrow">{dashboard ? "Admin" : (secaoAtiva?.label || "Admin")}</p>
-            <motion.h2 className="adm-page-title" key={dashboard ? "dashboard" : moduloAtivo}
+            <Motion.h2 className="adm-page-title" key={dashboard ? "dashboard" : moduloAtivo}
                        initial={{ opacity:0, x:-8 }} animate={{ opacity:1, x:0 }} transition={{ duration:.2 }}>
               {dashboard ? "Painel Administrativo" : (itemAtivo?.label || "Painel")}
-            </motion.h2>
+            </Motion.h2>
           </div>
 
           <div className="adm-content">
             {!dashboard && isLider && celulas.length > 0 && (
                 <div className="adm-celula-bar" style={{ marginTop:14 }}>
-                  <Building2 size={15} style={{ color:AURA.blue, flexShrink:0 }}/>
+                  <Building2 size={15} style={{ color:t.gold, flexShrink:0 }}/>
                   <span style={{ fontSize:9, fontWeight:600, letterSpacing:".14em", textTransform:"uppercase", color:t.textMuted, flexShrink:0 }}>Célula:</span>
                   <div style={{ position:"relative", flex:1 }}>
                     <select className="adm-select" style={{ paddingLeft:16 }}
@@ -1858,18 +1860,18 @@ export default function AdminUsers() {
             )}
 
             {dashboard ? (
-              <motion.div initial={{ opacity:0 }} animate={{ opacity:1 }} style={{ marginTop:14 }}>
+              <Motion.div initial={{ opacity:0 }} animate={{ opacity:1 }} style={{ marginTop:14 }}>
                 {SECOES.map(sec => (
                     <div key={sec.id}>
                       <div className="adm-section-label">
-                        <div className="adm-section-icon" style={{ background: `${sec.color}18` }}>
-                          <sec.icon size={14} style={{ color: sec.color }} />
+                        <div className="adm-section-icon" style={{ background: "rgba(200,162,90,.12)", border: "1px solid rgba(200,162,90,.20)" }}>
+                          <sec.icon size={14} style={{ color: t.gold }} />
                         </div>
-                        <span className="adm-section-text" style={{ color: sec.color }}>{sec.label}</span>
+                        <span className="adm-section-text" style={{ color: t.gold }}>{sec.label}</span>
                       </div>
                       <div className="adm-menu-grid">
                         {sec.itens.map(item => (
-                            <motion.div
+                            <Motion.div
                                 key={item.key}
                                 className="adm-menu-card"
                                 whileHover={{ y: -5 }}
@@ -1890,22 +1892,22 @@ export default function AdminUsers() {
                                   }
                                 }}
                             >
-                              <div className="adm-menu-icon" style={{ background: `${sec.color}18`, color: sec.color }}>
+                              <div className="adm-menu-icon" style={{ background: "rgba(200,162,90,.12)", color: t.gold, border: "1px solid rgba(200,162,90,.20)" }}>
                                 <item.icon size={20} />
                               </div>
                               <div>
                                 <p className="adm-menu-name">{item.label}</p>
                                 <p className="adm-menu-desc">{item.sub}</p>
                               </div>
-                            </motion.div>
+                            </Motion.div>
                         ))}
                       </div>
                     </div>
                 ))}
-              </motion.div>
+              </Motion.div>
             ) : (
             <AnimatePresence mode="wait">
-              <motion.div key={moduloAtivo}
+              <Motion.div key={moduloAtivo}
                           initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-6 }}
                           transition={{ duration:.18 }}
                           style={{ marginTop: isLider && celulas.length > 0 ? 0 : 14 }}>
@@ -1914,15 +1916,15 @@ export default function AdminUsers() {
                     <div style={{ display:"flex", flexDirection:"column", gap:16 }}>
                       <div className="adm-kpi-grid">
                         {[
-                          { label:"Total",     value:usuarios.length, color:AURA.blue,       bg:"rgba(0,61,165,.08)",  icon:<Users size={16}/>,  trend:"usuários cadastrados" },
+                          { label:"Total",     value:usuarios.length, color:t.gold,          bg:"rgba(200,162,90,.10)", icon:<Users size={16}/>,  trend:"usuários cadastrados" },
                           { label:"Ativos",    value:ativos,          color:AURA.green,      bg:"rgba(5,150,105,.08)", icon:<Power size={16}/>,  trend:"com acesso liberado"  },
                           { label:"Suspensos", value:suspensos,       color:AURA.red,        bg:"rgba(200,16,46,.08)", icon:<Shield size={16}/>, trend:"acesso bloqueado"     },
-                          { label:"Pendentes", value:qtdPend,         color:AURA.yellowDark, bg:"rgba(196,140,0,.08)", icon:<Clock size={16}/>,  trend:"aguardando aprovação" },
+                          { label:"Pendentes", value:qtdPend,         color:t.gold,          bg:"rgba(200,162,90,.10)", icon:<Clock size={16}/>,  trend:"aguardando aprovação" },
                         ].map(k => (
                             <div key={k.label} className="adm-kpi">
                               <div className="adm-kpi-top">
                                 <div>
-                                  <p className="adm-kpi-num" style={{ color: k.label==="Pendentes"&&k.value>0 ? AURA.yellowDark : t.text }}>{k.value}</p>
+                                  <p className="adm-kpi-num" style={{ color: k.label==="Pendentes"&&k.value>0 ? t.gold : t.text }}>{k.value}</p>
                                   <p className="adm-kpi-lbl">{k.label}</p>
                                 </div>
                                 <div className="adm-kpi-icon" style={{ background:k.bg, color:k.color }}>{k.icon}</div>
@@ -1934,15 +1936,15 @@ export default function AdminUsers() {
                       <div className="adm-card">
                         {qtdPend > 0 && (
                             <div style={{ display:"flex", alignItems:"center", gap:8, padding:"9px 22px", background:"rgba(253,184,19,.06)", borderBottom:`1px solid rgba(253,184,19,.15)` }}>
-                              <Clock size={12} style={{ color:AURA.yellowDark }}/>
-                              <span style={{ fontSize:8.5, fontWeight:600, letterSpacing:".12em", textTransform:"uppercase", color:AURA.yellowDark }}>
+                              <Clock size={12} style={{ color:t.gold }}/>
+                              <span style={{ fontSize:8.5, fontWeight:600, letterSpacing:".12em", textTransform:"uppercase", color:t.gold }}>
                                 {qtdPend} solicitaç{qtdPend > 1 ? "ões" : "ão"} aguardando aprovação
                               </span>
                             </div>
                         )}
                         <div className="adm-card-header" style={{ padding:"18px 22px", borderBottom:`1px solid ${t.border}`, display:"flex", alignItems:"center", justifyContent:"space-between", gap:10, flexWrap:"wrap" }}>
                           <div>
-                            <h3 style={{ fontFamily:"'Playfair Display',serif", fontSize:17, fontWeight:500, color:t.text, margin:0, lineHeight:1.1 }}>Base de Usuários</h3>
+                            <h3 style={{ fontFamily:"'Fraunces',Georgia,serif", fontSize:17, fontWeight:500, color:t.text, margin:0, lineHeight:1.1 }}>Base de Usuários</h3>
                             <p style={{ fontSize:11, fontWeight:300, color:t.textMuted, margin:"2px 0 0" }}>
                               {usuariosExibidos.length} de {usuarios.length} registro{usuarios.length !== 1 ? "s" : ""}
                             </p>
@@ -1970,7 +1972,7 @@ export default function AdminUsers() {
                               { key:"suspenso", label:"Suspensos", count:suspensos       },
                             ].map(f => {
                               const on = filtroStatusUsu === f.key;
-                              const cor = f.key === "ativo" ? AURA.green : f.key === "suspenso" ? AURA.red : AURA.blue;
+                              const cor = f.key === "ativo" ? AURA.green : f.key === "suspenso" ? AURA.red : t.gold;
                               return (
                                   <button key={f.key} onClick={() => setFiltroStatusUsu(f.key)}
                                           style={{
@@ -2006,23 +2008,23 @@ export default function AdminUsers() {
                             const eApr  = aprovando === u.id;
                             const eFoto = uploadandoFoto === u.id;
                             return (
-                                <motion.div key={u.id} className="adm-row"
+                                <Motion.div key={u.id} className="adm-row"
                                             initial={{ opacity:0, y:6 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, x:-16 }}
                                             transition={{ delay: i*.025 }}
-                                            onMouseEnter={e => { e.currentTarget.style.background = temP ? (isDark?"rgba(196,140,0,.15)":"rgba(196,140,0,.18)") : (u.ativo ? (isDark?"rgba(5,150,105,.18)":"rgba(5,150,105,.20)") : (isDark?"rgba(200,16,46,.18)":"rgba(200,16,46,.20)")); e.currentTarget.style.transform = "translateX(4px)"; e.currentTarget.style.boxShadow = `4px 0 16px ${temP ? "rgba(196,140,0,.12)" : u.ativo ? "rgba(5,150,105,.15)" : "rgba(200,16,46,.15)"}`; }}
-                                            onMouseLeave={e => { e.currentTarget.style.background = temP ? undefined : (u.ativo ? (isDark?"rgba(5,150,105,.025)":"rgba(5,150,105,.02)") : (isDark?"rgba(200,16,46,.025)":"rgba(200,16,46,.02)")); e.currentTarget.style.transform = "translateX(0)"; e.currentTarget.style.boxShadow = "none"; }}
+                                            onMouseEnter={e => { e.currentTarget.style.background = isDark ? "rgba(200,162,90,.09)" : "rgba(200,162,90,.08)"; e.currentTarget.style.transform = "translateX(4px)"; e.currentTarget.style.boxShadow = "4px 0 16px rgba(200,162,90,.14)"; }}
+                                            onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.transform = "translateX(0)"; e.currentTarget.style.boxShadow = "none"; }}
                                             style={{
-                                              borderLeft:`3px solid ${temP ? AURA.yellow : u.ativo ? AURA.green+"55" : AURA.red+"55"}`,
-                                              background: temP ? undefined : (u.ativo ? (isDark?"rgba(5,150,105,.025)":"rgba(5,150,105,.02)") : (isDark?"rgba(200,16,46,.025)":"rgba(200,16,46,.02)")),
+                                              borderLeft:`3px solid ${temP ? ADM.gold : u.ativo ? "rgba(30,122,70,.38)" : "rgba(179,38,30,.38)"}`,
+                                              background: "transparent",
                                             }}>
                                   <div className="adm-row-l">
                                     <div className="adm-avatar"
-                                         style={{ border:`1.5px solid ${temP?AURA.yellow+"55":t.border}`, opacity:u.ativo?1:.5 }}
+                                         style={{ border:`1.5px solid ${temP?ADM.gold+"66":t.border}`, opacity:u.ativo?1:.5 }}
                                          onClick={() => abrirSeletorFoto(u.id)}>
                                       {u.fotoPerfil
                                           ? <img src={getFotoUrl(u.fotoPerfil)} alt={u.nome}/>
                                           : <div className="adm-avatar-placeholder"
-                                                 style={{ background:u.ativo?`linear-gradient(135deg,${AURA.redDark},${AURA.blue})`:(isDark?"rgba(255,255,255,.06)":"rgba(0,0,0,.06)") }}>
+                                                 style={{ background:u.ativo?`linear-gradient(135deg,${ADM.goldInk},${ADM.gold})`:(isDark?"rgba(255,255,255,.06)":"rgba(0,0,0,.06)") }}>
                                             {u.nome?.charAt(0).toUpperCase()}
                                           </div>
                                       }
@@ -2038,7 +2040,7 @@ export default function AdminUsers() {
                                     </div>
                                   </div>
                                   <div className="adm-row-r">
-                                    <span className="adm-badge" style={{ background:"rgba(0,61,165,.07)", border:"1px solid rgba(0,61,165,.18)", color:AURA.blue }}>
+                                    <span className="adm-badge" style={{ background:"rgba(200,162,90,.10)", border:"1px solid rgba(200,162,90,.28)", color:t.gold }}>
                                       {u.perfil?.replace(/_/g," ")}
                                     </span>
                                     <span className="adm-badge" style={{ background:u.ativo?"rgba(5,150,105,.07)":"rgba(0,0,0,.04)", border:`1px solid ${u.ativo?"rgba(5,150,105,.2)":"rgba(0,0,0,.07)"}`, color:u.ativo?AURA.green:t.textMuted }}>
@@ -2060,8 +2062,8 @@ export default function AdminUsers() {
                                         </>
                                     )}
                                     {[
-                                      { icon:<Pencil size={14}/>, title:"Editar",    fn:() => abrirEdicao(u),       hc:AURA.blue,       hb:"rgba(0,61,165,.14)"  },
-                                      { icon:<Power size={14}/>,  title:"Suspender", fn:() => alternarStatus(u.id), hc:AURA.yellowDark, hb:"rgba(196,140,0,.14)" },
+                                      { icon:<Pencil size={14}/>, title:"Editar",    fn:() => abrirEdicao(u),       hc:t.gold,          hb:"rgba(200,162,90,.14)" },
+                                      { icon:<Power size={14}/>,  title:"Suspender", fn:() => alternarStatus(u.id), hc:t.gold,          hb:"rgba(200,162,90,.14)" },
                                       { icon:<Trash2 size={14}/>, title:"Excluir",   fn:() => deletarUsuario(u.id), hc:AURA.red,        hb:"rgba(200,16,46,.14)" },
                                     ].map(btn => (
                                         <button key={btn.title} className="adm-action-btn" onClick={btn.fn} title={btn.title}
@@ -2071,7 +2073,7 @@ export default function AdminUsers() {
                                         </button>
                                     ))}
                                   </div>
-                                </motion.div>
+                                </Motion.div>
                             );
                           })}
                         </AnimatePresence>
@@ -2106,7 +2108,7 @@ export default function AdminUsers() {
                 {moduloAtivo !== "usuarios" && moduloAtivo !== "historico" && moduloAtivo !== "wa-registros" && moduloAtivo !== "bloqueios" && (
                     <ModuloRenderer moduloKey={moduloAtivo} isDark={isDark} celulaAdmin={celulaAdmin}/>
                 )}
-              </motion.div>
+              </Motion.div>
             </AnimatePresence>
             )}
 
@@ -2116,12 +2118,12 @@ export default function AdminUsers() {
 
         {modalKey && createPortal(
             <div style={{ position: "fixed", inset: 0, zIndex: 999, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-              <motion.div
+              <Motion.div
                   initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                   style={{ position: "fixed", inset: 0, background: isDark ? "rgba(10,10,15,.88)" : "rgba(245,240,232,.88)", backdropFilter: "blur(4px)" }}
                   onClick={() => { setModalKey(null); window.history.pushState({ admPanel: true }, ""); }}
               />
-              <motion.div
+              <Motion.div
                   initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
                   transition={{ type: "tween", duration: .28 }}
                   style={{
@@ -2142,7 +2144,7 @@ export default function AdminUsers() {
                     const sec = SECOES.find(s => s.itens.some(i => i.key === modalKey));
                     const item = SECOES.flatMap(s => s.itens).find(i => i.key === modalKey);
                     const Icon = item?.icon || Shield;
-                    const color = sec?.color || AURA.gold;
+                    const color = t.gold;
                     return (
                         <>
                           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -2171,7 +2173,7 @@ export default function AdminUsers() {
                             display: "flex", alignItems: "center", gap: 6,
                             padding: "6px 12px", borderRadius: 8, border: "none", cursor: "pointer",
                             background: isDark ? "rgba(201,169,110,.06)" : "rgba(201,169,110,.07)",
-                            color: AURA.gold, fontFamily: "'Inter',sans-serif", fontSize: 11, fontWeight: 500,
+                            color: t.gold, fontFamily: "'Inter',sans-serif", fontSize: 11, fontWeight: 500,
                             transition: "all .25s",
                           }}
                           onMouseEnter={(e) => { e.currentTarget.style.background = isDark ? "rgba(201,169,110,.14)" : "rgba(201,169,110,.14)"; }}
@@ -2187,7 +2189,7 @@ export default function AdminUsers() {
                 <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "20px 16px" }}>
                   <ModuloRenderer moduloKey={modalKey} isDark={isDark} celulaAdmin={celulaAdmin} />
                 </div>
-              </motion.div>
+              </Motion.div>
             </div>,
             document.body
         )}
@@ -2196,16 +2198,16 @@ export default function AdminUsers() {
 
         <AnimatePresence>
           {drawerOpen && (
-              <motion.div className="adm-modal-backdrop"
+              <Motion.div className="adm-modal-backdrop"
                           initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }}
                           transition={{ duration:.2 }}
                           onClick={e => { if (e.target === e.currentTarget) setDrawerOpen(false); }}>
-                <motion.div className="adm-modal-box"
+                <Motion.div className="adm-modal-box"
                             initial={{ opacity:0, y:-32, scale:.96 }}
                             animate={{ opacity:1, y:0,   scale:1   }}
                             exit={{    opacity:0, y:-20,  scale:.97 }}
                             transition={{ type:"spring", damping:28, stiffness:280 }}>
-                  <div style={{ height:2, background:`linear-gradient(90deg,${AURA.blue},${AURA.red} 40%,${AURA.gold} 70%,${AURA.goldLight})`, flexShrink:0 }}/>
+                  <div style={{ height:2, background:`linear-gradient(90deg,transparent,${ADM.goldInk} 18%,${ADM.goldStrong} 50%,${ADM.goldInk} 82%,transparent)`, flexShrink:0 }}/>
                   <div className="adm-modal-header">
                     <button className="adm-modal-close" onClick={() => setDrawerOpen(false)} style={{
                       position:"absolute", width:34, height:34, borderRadius:10, border:`1px solid ${t.border}`,
@@ -2213,17 +2215,17 @@ export default function AdminUsers() {
                       cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center",
                       color:t.textMuted, transition:"all .2s",
                     }}
-                            onMouseEnter={e => { e.currentTarget.style.color=AURA.red; e.currentTarget.style.borderColor="rgba(200,16,46,.3)"; e.currentTarget.style.background="rgba(200,16,46,.06)"; }}
+                            onMouseEnter={e => { e.currentTarget.style.color=t.gold; e.currentTarget.style.borderColor="rgba(200,162,90,.35)"; e.currentTarget.style.background="rgba(200,162,90,.10)"; }}
                             onMouseLeave={e => { e.currentTarget.style.color=t.textMuted; e.currentTarget.style.borderColor=t.border; e.currentTarget.style.background=isDark?"rgba(255,255,255,.05)":"rgba(0,0,0,.04)"; }}>
                       <X size={16}/>
                     </button>
                     <div style={{ display:"flex", alignItems:"center", gap:16, paddingRight:36 }}>
-                      <div style={{ width:52, height:52, borderRadius:15, flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", background:editandoId?`linear-gradient(135deg,${AURA.blueDark},${AURA.blue})`:`linear-gradient(135deg,${AURA.redDark},${AURA.red})`, boxShadow:editandoId?"0 8px 24px rgba(0,61,165,.28)":"0 8px 24px rgba(200,16,46,.28)" }}>
-                        {editandoId ? <Pencil size={20} color="#fff"/> : <UserPlus size={20} color="#fff"/>}
+                      <div style={{ width:52, height:52, borderRadius:15, flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", background:`linear-gradient(135deg,${ADM.goldStrong},${ADM.gold})`, boxShadow:"0 12px 26px -16px rgba(200,162,90,.9)", border:"1px solid rgba(200,162,90,.5)" }}>
+                        {editandoId ? <Pencil size={20} color={ADM.black}/> : <UserPlus size={20} color={ADM.black}/>}
                       </div>
                       <div style={{ minWidth:0 }}>
                         <p style={{ fontSize:8, fontWeight:700, letterSpacing:".26em", textTransform:"uppercase", color:t.textMuted, margin:"0 0 4px" }}>{editandoId ? "Editar registro" : "Novo registro"}</p>
-                        <h2 style={{ fontFamily:"'Playfair Display',serif", fontSize:22, fontWeight:500, color:t.text, margin:"0 0 2px", lineHeight:1.1 }}>{editandoId ? "Editar Usuário" : "Liberar Acesso"}</h2>
+                        <h2 style={{ fontFamily:"'Fraunces',Georgia,serif", fontSize:22, fontWeight:500, color:t.text, margin:"0 0 2px", lineHeight:1.1 }}>{editandoId ? "Editar Usuário" : "Liberar Acesso"}</h2>
                         <p style={{ fontSize:12, fontWeight:300, color:t.textMuted, margin:0 }}>{editandoId ? `Atualizando dados · ID ${editandoId}` : "Preencha os dados para criar novo acesso"}</p>
                       </div>
                     </div>
@@ -2264,31 +2266,31 @@ export default function AdminUsers() {
                   <div className="adm-modal-footer">
                     <button type="button" className="adm-btn-ghost" style={{ minWidth:100 }} onClick={() => setDrawerOpen(false)}>Cancelar</button>
                     <button type="submit" form="modal-form" disabled={sending}
-                            className={`adm-btn-primary ${editandoId?"blue":"red"}`}
+                            className="adm-btn-primary blue"
                             style={{ opacity:sending?.65:1 }}>
                       {sending
                           ? <><AdmSpinner size={14} color="#fff"/> Salvando…</>
                           : editandoId ? <><Pencil size={14}/> Salvar Alterações</> : <><UserPlus size={14}/> Liberar Acesso</>}
                     </button>
                   </div>
-                </motion.div>
-              </motion.div>
+                </Motion.div>
+              </Motion.div>
           )}
         </AnimatePresence>
 
         <AnimatePresence>
           {exitConfirm && (
-              <motion.div style={{ position:"fixed", inset:0, zIndex:300, display:"flex", alignItems:"center", justifyContent:"center", padding:20 }}
+              <Motion.div style={{ position:"fixed", inset:0, zIndex:300, display:"flex", alignItems:"center", justifyContent:"center", padding:20 }}
                           initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }}>
-                <motion.div style={{ position:"absolute", inset:0, background:"rgba(0,0,0,.85)", backdropFilter:"blur(14px)" }} onClick={() => setExitConfirm(false)}/>
-                <motion.div className="adm-exit-modal"
+                <Motion.div style={{ position:"absolute", inset:0, background:"rgba(0,0,0,.85)", backdropFilter:"blur(14px)" }} onClick={() => setExitConfirm(false)}/>
+                <Motion.div className="adm-exit-modal"
                             initial={{ scale:.88,opacity:0,y:20 }} animate={{ scale:1,opacity:1,y:0 }} exit={{ scale:.92,opacity:0 }}
                             transition={{ type:"spring", stiffness:380, damping:28 }}
                             style={{ position:"relative", zIndex:10, width:"100%", maxWidth:360, background:t.bgEl, border:`1px solid ${t.border}`, borderRadius:22, padding:"36px 28px 28px", textAlign:"center", boxShadow:"0 40px 80px rgba(0,0,0,.7)" }}>
                   <div style={{ width:60, height:60, borderRadius:18, margin:"0 auto 20px", background:"rgba(200,16,46,.08)", border:"1px solid rgba(200,16,46,.2)", display:"flex", alignItems:"center", justifyContent:"center", color:AURA.red }}>
                     <LogOut size={24}/>
                   </div>
-                  <h3 style={{ fontFamily:"'Playfair Display',serif", fontSize:22, fontWeight:500, color:t.text, margin:"0 0 10px" }}>Encerrar Sessão</h3>
+                  <h3 style={{ fontFamily:"'Fraunces',Georgia,serif", fontSize:22, fontWeight:500, color:t.text, margin:"0 0 10px" }}>Encerrar Sessão</h3>
                   <p style={{ fontSize:13, fontWeight:300, color:t.textSec, margin:"0 0 24px", lineHeight:1.65 }}>Tem certeza que deseja sair do sistema?</p>
                   <div className="adm-divider" style={{ margin:"0 0 20px" }}/>
                   <div style={{ display:"flex", gap:10 }}>
@@ -2297,8 +2299,8 @@ export default function AdminUsers() {
                       <LogOut size={13}/> Sair Agora
                     </button>
                   </div>
-                </motion.div>
-              </motion.div>
+                </Motion.div>
+              </Motion.div>
           )}
         </AnimatePresence>
 
@@ -2320,16 +2322,16 @@ export default function AdminUsers() {
 
         <AnimatePresence>
           {sucesso && (
-              <motion.div className="adm-toast"
+              <Motion.div className="adm-toast"
                           initial={{ opacity:0,y:20,scale:.95 }} animate={{ opacity:1,y:0,scale:1 }} exit={{ opacity:0,y:16,scale:.95 }}
                           style={{ background:AURA.green, color:"#fff", boxShadow:"0 10px 32px rgba(5,150,105,.4)" }}>
                 <CheckCircle size={14}/> {sucesso}
-              </motion.div>
+              </Motion.div>
           )}
         </AnimatePresence>
         <AnimatePresence>
           {erro && (
-              <motion.div className="adm-toast"
+              <Motion.div className="adm-toast"
                           initial={{ opacity:0,y:20,scale:.95 }} animate={{ opacity:1,y:0,scale:1 }} exit={{ opacity:0,y:16,scale:.95 }}
                           style={{ background:AURA.red, color:"#fff", boxShadow:"0 10px 32px rgba(200,16,46,.4)", bottom:sucesso?76:26 }}>
                 <Power size={14}/>
@@ -2337,7 +2339,7 @@ export default function AdminUsers() {
                 <button onClick={() => setErro("")} style={{ background:"none", border:"none", cursor:"pointer", color:"rgba(255,255,255,.65)", display:"flex", marginLeft:4, padding:2 }}>
                   <X size={13}/>
                 </button>
-              </motion.div>
+              </Motion.div>
           )}
         </AnimatePresence>
       </div>

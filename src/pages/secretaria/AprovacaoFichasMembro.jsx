@@ -1,17 +1,17 @@
 import React, { useState, useEffect, useCallback } from "react";
 import api from "../../services/api.js";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import {
   Loader2, CheckCircle2, XCircle, AlertCircle, RefreshCw,
   User, Clock, Search, FileText, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import TelaCarregando from "../../components/TelaCarregando.jsx";
-import { AURA, theme } from "../heroTheme";
+import { PT as PORTAL, pastorTheme } from "../../theme/portalTheme";
 
 
 
 export default function AprovacaoFichasMembro({ isDark }) {
-  const t = theme(isDark);
+  const t = pastorTheme(isDark);
   const [fichas, setFichas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionId, setActionId] = useState(null);
@@ -58,15 +58,13 @@ export default function AprovacaoFichasMembro({ isDark }) {
     } finally { setActionId(null); }
   };
 
-  const pendentes = fichas.filter(f => f.status === "PENDENTE").length;
-
   const filtradas = busca
     ? fichas.filter(f => f.nome?.toLowerCase().includes(busca.toLowerCase()))
     : fichas;
 
   const statusBadge = (s) => {
     const map = {
-      PENDENTE: { color: "#B8892E", bg: "rgba(184,137,46,.1)", label: "Pendente" },
+      PENDENTE: { color: PORTAL.gold, bg: "rgba(200,162,90,.1)", label: "Pendente" },
       APROVADO: { color: "#059669", bg: "rgba(5,150,105,.1)", label: "Aprovado" },
       REJEITADO: { color: "#DC2626", bg: "rgba(220,38,38,.1)", label: "Rejeitado" },
     };
@@ -87,32 +85,32 @@ export default function AprovacaoFichasMembro({ isDark }) {
 
   return (
     <div style={{ fontFamily: "'Inter',sans-serif", color: t.text, maxWidth: 900, margin: "0 auto", padding: "0 0 40px" }}>
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600&family=Inter:wght@300;400;500;600&display=swap');`}</style>
+      <style>{`@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600&display=swap');`}</style>
 
       <AnimatePresence>
         {sucesso && (
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+          <Motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
             style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 12, background: "rgba(5,150,105,.08)", border: "1px solid rgba(5,150,105,.2)", color: "#059669", fontSize: 12, fontWeight: 600, marginBottom: 16 }}>
             <CheckCircle2 size={15} /> {sucesso}
-          </motion.div>
+          </Motion.div>
         )}
         {erro && (
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+          <Motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
             style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 12, background: "rgba(220,38,38,.08)", border: "1px solid rgba(220,38,38,.2)", color: "#DC2626", fontSize: 12, fontWeight: 600, marginBottom: 16 }}>
             <AlertCircle size={15} /> {erro}
-          </motion.div>
+          </Motion.div>
         )}
       </AnimatePresence>
 
       {/* Detalhe Modal */}
       <AnimatePresence>
         {detalhe && (
-          <motion.div
+          <Motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             style={{ position: "fixed", inset: 0, zIndex: 300, background: "rgba(0,0,0,.75)", backdropFilter: "blur(8px)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}
             onClick={e => e.target === e.currentTarget && setDetalhe(null)}
           >
-            <motion.div
+            <Motion.div
               initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }}
               transition={{ type: "spring", damping: 28, stiffness: 300 }}
               style={{ width: "100%", maxWidth: 500, maxHeight: "85vh", display: "flex", flexDirection: "column", borderRadius: "20px 20px 0 0", background: t.bgEl, border: `1px solid ${t.border}`, overflow: "hidden" }}
@@ -183,16 +181,16 @@ export default function AprovacaoFichasMembro({ isDark }) {
                   </div>
                 )}
               </div>
-            </motion.div>
-          </motion.div>
+            </Motion.div>
+          </Motion.div>
         )}
       </AnimatePresence>
 
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18, flexWrap: "wrap", gap: 10 }}>
         <div>
-          <div style={{ fontSize: 9, fontWeight: 600, letterSpacing: ".25em", textTransform: "uppercase", color: "rgba(201,169,110,.6)", marginBottom: 4 }}>Secretaria</div>
-          <h2 style={{ fontFamily: "'Playfair Display',serif", fontSize: "clamp(18px,4vw,24px)", fontWeight: 500, color: t.text, margin: 0, letterSpacing: ".02em" }}>
+          <div style={{ fontSize: 9, fontWeight: 600, letterSpacing: ".25em", textTransform: "uppercase", color: "rgba(200,162,90,.6)", marginBottom: 4 }}>Secretaria</div>
+          <h2 style={{ fontFamily: "'Fraunces',Georgia,serif", fontSize: "clamp(18px,4vw,24px)", fontWeight: 500, color: t.text, margin: 0, letterSpacing: ".02em" }}>
             Solicitações de Ficha
           </h2>
         </div>
@@ -209,7 +207,7 @@ export default function AprovacaoFichasMembro({ isDark }) {
           value={busca}
           onChange={e => setBusca(e.target.value)}
           style={{ width: "100%", background: t.bgInput, border: `1px solid ${t.borderInput}`, color: t.text, padding: "12px 16px 12px 44px", borderRadius: 12, outline: "none", fontFamily: "inherit", fontSize: 14, boxSizing: "border-box" }}
-          onFocus={e => { e.currentTarget.style.borderColor = AURA.gold; e.currentTarget.style.boxShadow = `0 0 0 3px rgba(201,169,110,.12)`; }}
+          onFocus={e => { e.currentTarget.style.borderColor = PORTAL.gold; e.currentTarget.style.boxShadow = `0 0 0 3px rgba(200,162,90,.12)`; }}
           onBlur={e => { e.currentTarget.style.borderColor = t.borderInput; e.currentTarget.style.boxShadow = "none"; }}
         />
       </div>
@@ -225,20 +223,20 @@ export default function AprovacaoFichasMembro({ isDark }) {
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {filtradas.map((f, i) => (
-            <motion.div
+            <Motion.div
               key={f.id}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * .03 }}
               style={{
-                background: t.bgEl, border: `1px solid ${f.status === "PENDENTE" ? "rgba(184,137,46,.25)" : t.border}`,
+                background: t.bgEl, border: `1px solid ${f.status === "PENDENTE" ? "rgba(200,162,90,.25)" : t.border}`,
                 borderRadius: 14, overflow: "hidden",
-                borderLeft: f.status === "PENDENTE" ? `3px solid #B8892E` : `3px solid transparent`,
+                borderLeft: f.status === "PENDENTE" ? `3px solid ${PORTAL.gold}` : `3px solid transparent`,
               }}
             >
               <div style={{ padding: "14px 16px", cursor: "pointer" }} onClick={() => verDetalhe(f.id)}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-                  <div style={{ width: 38, height: 38, borderRadius: 10, background: "rgba(201,169,110,.1)", color: AURA.gold, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  <div style={{ width: 38, height: 38, borderRadius: 10, background: "rgba(200,162,90,.1)", color: PORTAL.gold, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                     <User size={17} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -269,7 +267,7 @@ export default function AprovacaoFichasMembro({ isDark }) {
                   </button>
                 </div>
               )}
-            </motion.div>
+            </Motion.div>
           ))}
         </div>
       )}

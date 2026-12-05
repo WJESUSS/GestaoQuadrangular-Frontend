@@ -1,31 +1,15 @@
 import { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import api from "../../services/api.js";
 import {
   Plus, X, Building2, Clock, Search, Users, MapPin, Calendar,
   Home, User, Loader2, ChevronRight, CalendarCheck, CheckCircle2,
 } from "lucide-react";
 import TelaCarregando from "../../components/TelaCarregando.jsx";
-import { AURA, theme } from "../heroTheme";
+import { AURA } from "../heroTheme";
+import { PT as PORTAL, pastorTheme } from "../../theme/portalTheme";
 
-/* ─── AURA Design Tokens (igual ao Dashboard) ─────────────────────── */
-
-function themeCelulas(isDark) {
-  return {
-    bg:          isDark ? "#0A0A0F"               : "#F5F0E8",
-    bgEl:        isDark ? "rgba(18,18,26,.95)"     : "rgba(255,255,255,.95)",
-    bgInput:     isDark ? "rgba(255,255,255,.04)"  : "rgba(0,0,0,.04)",
-    border:      isDark ? "rgba(201,169,110,.1)"   : "rgba(201,169,110,.2)",
-    borderInput: isDark ? "rgba(201,169,110,.15)"  : "rgba(201,169,110,.28)",
-    text:        isDark ? "#F5F0E8"                : "#1A1008",
-    textSec:     isDark ? "#9A9588"                : "#6B5E4A",
-    textMuted:   isDark ? "#6B6658"                : "#9A9080",
-    glow1:       isDark ? "rgba(201,169,110,.05)"  : "rgba(201,169,110,.08)",
-    glow2:       isDark ? "rgba(201,169,110,.04)"  : "rgba(201,169,110,.06)",
-    cardHover:   isDark ? "rgba(201,169,110,.2)"   : "rgba(201,169,110,.35)",
-  };
-}
 
 const DIAS = {
   MONDAY:    "Segunda-feira",
@@ -73,7 +57,7 @@ function fmtVisita(iso) {
 function GlobalStylesCelulas({ t, isDark }) {
   return (
       <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
 
       @keyframes cp-spin   { to { transform: rotate(360deg); } }
       @keyframes cp-pulse  { 0%,100%{opacity:.2;} 50%{opacity:.05;} }
@@ -110,12 +94,12 @@ function GlobalStylesCelulas({ t, isDark }) {
 
       .cp-eyebrow {
         font-size: 9px; font-weight: 500; letter-spacing: .2em;
-        text-transform: uppercase; color: rgba(201,169,110,.55);
+        text-transform: uppercase; color: rgba(200,162,90,.55);
         margin: 0 0 3px;
       }
 
       .cp-title {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', serif;
         font-size: clamp(17px, 4vw, 22px);
         font-weight: 500; color: ${t.text};
         margin: 0; line-height: 1.2;
@@ -132,7 +116,7 @@ function GlobalStylesCelulas({ t, isDark }) {
 
       .cp-search-icon {
         position: absolute; left: 14px; top: 50%;
-        transform: translateY(-50%); color: ${AURA.gold}; opacity: .5;
+        transform: translateY(-50%); color: ${PORTAL.gold}; opacity: .5;
         pointer-events: none;
       }
 
@@ -145,9 +129,9 @@ function GlobalStylesCelulas({ t, isDark }) {
         transition: all .25s; -webkit-appearance: none; appearance: none;
       }
       .cp-input:focus {
-        border-color: rgba(201,169,110,.5);
-        background: rgba(201,169,110,.04);
-        box-shadow: 0 0 0 3px rgba(201,169,110,.08);
+        border-color: rgba(200,162,90,.5);
+        background: rgba(200,162,90,.04);
+        box-shadow: 0 0 0 3px rgba(200,162,90,.08);
       }
       .cp-input::placeholder { color: ${t.placeholder}; }
 
@@ -166,7 +150,7 @@ function GlobalStylesCelulas({ t, isDark }) {
       }
       .cp-card::before {
         content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-        background: linear-gradient(90deg, transparent, rgba(201,169,110,.25), transparent);
+        background: linear-gradient(90deg, transparent, rgba(200,162,90,.25), transparent);
       }
       .cp-card:hover { transform: translateY(-3px); border-color: ${t.cardHover}; }
       .cp-card:active { transform: scale(.98); }
@@ -188,7 +172,7 @@ function GlobalStylesCelulas({ t, isDark }) {
         gap: 8px; margin-bottom: 6px;
       }
       .cp-card-title {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', serif;
         font-size: 15px; font-weight: 600; color: ${t.text};
         margin: 0; line-height: 1.25;
       }
@@ -206,9 +190,9 @@ function GlobalStylesCelulas({ t, isDark }) {
         display: inline-flex; align-items: center; gap: 5px;
         padding: 6px 10px; border-radius: 9px;
         font-size: 11px; font-weight: 600;
-        background: rgba(201,169,110,.1);
-        color: ${AURA.gold};
-        border: 1px solid rgba(201,169,110,.28);
+        background: rgba(200,162,90,.1);
+        color: ${PORTAL.gold};
+        border: 1px solid rgba(200,162,90,.28);
       }
 
       .cp-card-meta {
@@ -226,7 +210,7 @@ function GlobalStylesCelulas({ t, isDark }) {
         justify-content: space-between;
         font-size: 9px; font-weight: 600; letter-spacing: .13em;
         text-transform: uppercase; border-top: 1px solid ${t.border};
-        color: ${AURA.gold}; margin-top: auto; min-height: 40px;
+        color: ${PORTAL.gold}; margin-top: auto; min-height: 40px;
       }
 
       .cp-empty {
@@ -234,9 +218,9 @@ function GlobalStylesCelulas({ t, isDark }) {
       }
       .cp-empty-icon {
         width: 64px; height: 64px; border-radius: 16px;
-        background: rgba(201,169,110,.1);
+        background: rgba(200,162,90,.1);
         display: flex; align-items: center; justify-content: center;
-        margin: 0 auto 16px; color: ${AURA.gold};
+        margin: 0 auto 16px; color: ${PORTAL.gold};
       }
       .cp-empty-text {
         font-size: 13px; font-weight: 300; color: ${t.textMuted};
@@ -284,7 +268,7 @@ function GlobalStylesCelulas({ t, isDark }) {
       }
 
       .cp-modal-title {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', serif;
         font-size: 18px; font-weight: 500; color: ${t.text};
         margin: 0;
       }
@@ -306,12 +290,12 @@ function GlobalStylesCelulas({ t, isDark }) {
         text-align: center; position: relative; overflow: hidden;
       }
       .cp-visita-cell.dia {
-        background: linear-gradient(135deg, ${AURA.blue}, ${AURA.blueDark});
-        border: 1px solid rgba(201,169,110,.2);
+        background: linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldInk});
+        border: 1px solid rgba(200,162,90,.2);
       }
       .cp-visita-cell.horario {
         background: linear-gradient(135deg, ${AURA.green}, ${AURA.greenDark});
-        border: 1px solid rgba(201,169,110,.2);
+        border: 1px solid rgba(200,162,90,.2);
       }
       .cp-visita-label {
         font-size: 8px; font-weight: 700; letter-spacing: .18em;
@@ -319,7 +303,7 @@ function GlobalStylesCelulas({ t, isDark }) {
         margin: 0 0 6px;
       }
       .cp-visita-value {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', serif;
         font-size: 19px; font-weight: 600; color: #fff; margin: 0;
         line-height: 1.2;
       }
@@ -331,7 +315,7 @@ function GlobalStylesCelulas({ t, isDark }) {
         display: flex; flex-direction: column; gap: 0;
       }
       .cp-dados-section-title {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', serif;
         font-size: 13px; font-weight: 500; color: ${t.text};
         margin: 0 0 4px;
       }
@@ -432,7 +416,7 @@ function GlobalStylesCelulas({ t, isDark }) {
 
 /* ─── Modal de Detalhes da Célula (foco: visita pastoral) ─────────── */
 function ModalCelulaDetalhe({ celula, isDark, onClose, visita, onMarcarVisita, onDesmarcarVisita }) {
-  const t = themeCelulas(isDark);
+  const t = pastorTheme(isDark);
   const [membrosContagem, setMembrosContagem] = useState(null);
 
   const infoVisita = fmtVisita(visita);
@@ -458,15 +442,15 @@ function ModalCelulaDetalhe({ celula, isDark, onClose, visita, onMarcarVisita, o
       : "—";
 
   const content = (
-      <motion.div
+      <Motion.div
           className="cp-modal-backdrop"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
       >
-        <motion.div className="cp-modal-overlay" onClick={onClose} />
-        <motion.div
+        <Motion.div className="cp-modal-overlay" onClick={onClose} />
+        <Motion.div
             className="cp-modal-box"
             initial={{ y: 60, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -533,7 +517,7 @@ function ModalCelulaDetalhe({ celula, isDark, onClose, visita, onMarcarVisita, o
             <div className="cp-dados-section">
               <p className="cp-dados-section-title">Identificação</p>
               <div className="cp-data-row">
-                <div className="cp-data-icon" style={{ background: "rgba(0,61,165,.1)", color: AURA.blue }}>
+                <div className="cp-data-icon" style={{ background: "rgba(200,162,90,.1)", color: PORTAL.gold }}>
                   <Users size={16} />
                 </div>
                 <div style={{ flex: 1 }}>
@@ -542,7 +526,7 @@ function ModalCelulaDetalhe({ celula, isDark, onClose, visita, onMarcarVisita, o
                 </div>
               </div>
               <div className="cp-data-row">
-                <div className="cp-data-icon" style={{ background: "rgba(201,169,110,.12)", color: AURA.gold }}>
+                <div className="cp-data-icon" style={{ background: "rgba(200,162,90,.12)", color: PORTAL.gold }}>
                   <User size={16} />
                 </div>
                 <div style={{ flex: 1 }}>
@@ -551,7 +535,7 @@ function ModalCelulaDetalhe({ celula, isDark, onClose, visita, onMarcarVisita, o
                 </div>
               </div>
               <div className="cp-data-row">
-                <div className="cp-data-icon" style={{ background: "rgba(0,61,165,.1)", color: AURA.blue }}>
+                <div className="cp-data-icon" style={{ background: "rgba(200,162,90,.1)", color: PORTAL.gold }}>
                   <Home size={16} />
                 </div>
                 <div style={{ flex: 1 }}>
@@ -565,7 +549,7 @@ function ModalCelulaDetalhe({ celula, isDark, onClose, visita, onMarcarVisita, o
             <div className="cp-dados-section">
               <p className="cp-dados-section-title">Localização</p>
               <div className="cp-data-row">
-                <div className="cp-data-icon" style={{ background: "rgba(201,169,110,.12)", color: AURA.gold }}>
+                <div className="cp-data-icon" style={{ background: "rgba(200,162,90,.12)", color: PORTAL.gold }}>
                   <MapPin size={16} />
                 </div>
                 <div style={{ flex: 1 }}>
@@ -593,8 +577,8 @@ function ModalCelulaDetalhe({ celula, isDark, onClose, visita, onMarcarVisita, o
               )}
             </div>
           </div>
-        </motion.div>
-      </motion.div>
+        </Motion.div>
+      </Motion.div>
   );
 
   return createPortal(content, document.body);
@@ -609,7 +593,7 @@ export default function CelulasPastor({ isDark = false }) {
   const [selecionada, setSelecionada] = useState(null);
   const [visitas, setVisitas] = useState(carregarVisitas);
 
-  const t = themeCelulas(isDark);
+  const t = pastorTheme(isDark);
 
   const marcarVisita = (id) => {
     const hoje = new Date().toLocaleDateString("en-CA");
@@ -659,7 +643,7 @@ export default function CelulasPastor({ isDark = false }) {
 
         <div className="cp-content">
 
-          <motion.header
+          <Motion.header
               className="cp-header"
               initial={{ opacity: 0, y: -18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -668,9 +652,9 @@ export default function CelulasPastor({ isDark = false }) {
             <div className="cp-header-left">
               <div style={{
                 width: 44, height: 44, borderRadius: 12, flexShrink: 0,
-                background: `linear-gradient(135deg, ${AURA.blue}, ${AURA.blueDark})`,
+                background: `linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldInk})`,
                 display: "flex", alignItems: "center", justifyContent: "center",
-                color: "#fff",
+                color: PORTAL.black,
               }}>
                 <Building2 size={20} />
               </div>
@@ -680,9 +664,9 @@ export default function CelulasPastor({ isDark = false }) {
                 <p className="cp-subtitle">Dia, horário e local de cada célula para planejar as visitas</p>
               </div>
             </div>
-          </motion.header>
+          </Motion.header>
 
-          <motion.div
+          <Motion.div
               className="cp-search-wrap"
               initial={{ opacity: 0, y: -14 }}
               animate={{ opacity: 1, y: 0 }}
@@ -695,7 +679,7 @@ export default function CelulasPastor({ isDark = false }) {
                 value={filtro}
                 onChange={e => setFiltro(e.target.value)}
             />
-          </motion.div>
+          </Motion.div>
 
           {erro && (
               <div className="cp-empty" style={{ border: "1.5px dashed rgba(200,16,46,.3)", borderRadius: 18, background: "rgba(200,16,46,.04)" }}>
@@ -708,7 +692,7 @@ export default function CelulasPastor({ isDark = false }) {
                 <TelaCarregando isDark={isDark} minHeight="40vh" background="transparent" />
               </div>
           ) : celulasFiltradas.length > 0 ? (
-              <motion.div
+              <Motion.div
                   className="cp-grid"
                   initial="hidden" animate="visible"
                   variants={{ hidden: {}, visible: { transition: { staggerChildren: .04 } } }}
@@ -716,7 +700,7 @@ export default function CelulasPastor({ isDark = false }) {
                 {celulasFiltradas.map((c) => {
                   const infoV = fmtVisita(visitas[c.id]);
                   return (
-                      <motion.div
+                      <Motion.div
                           key={c.id}
                           className={`cp-card${infoV ? " visitada" : ""}`}
                           variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }}
@@ -726,7 +710,7 @@ export default function CelulasPastor({ isDark = false }) {
                       >
                         <div className="cp-card-strip" style={{ background: infoV
                             ? `linear-gradient(90deg, ${AURA.greenDark}, ${AURA.green})`
-                            : `linear-gradient(90deg, ${AURA.blue}, ${AURA.gold})` }} />
+                            : `linear-gradient(90deg, ${PORTAL.gold}, ${PORTAL.gold})` }} />
                         <div className="cp-card-body">
                           <div className="cp-card-title-row">
                             <h3 className="cp-card-title">{c.nome?.toUpperCase()}</h3>
@@ -764,7 +748,7 @@ export default function CelulasPastor({ isDark = false }) {
                         <div className="cp-card-meta">
                           {c.bairro && (
                               <div className="cp-meta-item">
-                                <MapPin size={13} style={{ color: AURA.gold }} />
+                                <MapPin size={13} style={{ color: PORTAL.gold }} />
                                 {c.bairro}
                               </div>
                           )}
@@ -780,12 +764,12 @@ export default function CelulasPastor({ isDark = false }) {
                         <span>Ver detalhes</span>
                         <ChevronRight size={13} />
                       </div>
-                    </motion.div>
+                    </Motion.div>
                   );
                 })}
-              </motion.div>
+              </Motion.div>
           ) : (
-              <motion.div
+              <Motion.div
                   className="cp-empty"
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -796,7 +780,7 @@ export default function CelulasPastor({ isDark = false }) {
                 <p className="cp-empty-text">
                   {filtro ? "Nenhuma célula encontrada." : "Nenhuma célula cadastrada."}
                 </p>
-              </motion.div>
+              </Motion.div>
           )}
 
         </div>

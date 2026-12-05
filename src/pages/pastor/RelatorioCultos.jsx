@@ -8,7 +8,7 @@ import {
   ArrowUpRight, ArrowDownRight, Minus, GitCompareArrows,
   Target, Flame, AlertTriangle, FileText, Printer,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip,
   ResponsiveContainer, CartesianGrid, Cell, Legend,
@@ -20,7 +20,8 @@ import autoTable from "jspdf-autotable";
 import html2canvas from "html2canvas";
 import TelaCarregando from "../../components/TelaCarregando.jsx";
 import ModalCulto from "./ModalCulto.jsx";
-import { AURA, theme } from "../heroTheme";
+import { AURA } from "../heroTheme";
+import { PT as PORTAL, pastorTheme } from "../../theme/portalTheme";
 
 /* ─── Paleta ───────────────────────────────────────────────────────────── */
 
@@ -30,26 +31,26 @@ const TIPOS_CULTO = ["Todos", "Vitória", "Santa Ceia", "Celebração", "Missõe
 
 const TIPO_CORES = {
   "Vitória":    "#16a34a",
-  "Santa Ceia": AURA.gold,
-  "Celebração": AURA.blue,
-  "Missões":    AURA.red,
-  "Outro":      AURA.yellow,
+  "Santa Ceia": PORTAL.gold,
+  "Celebração": PORTAL.gold,
+  "Missões":    PORTAL.goldInk,
+  "Outro":      PORTAL.goldStrong,
 };
 
 const TIPO_BGS = {
   "Vitória":    "rgba(22,163,74,.12)",
-  "Santa Ceia": "rgba(201,169,110,.12)",
-  "Celebração": "rgba(0,61,165,.12)",
-  "Missões":    "rgba(200,16,46,.12)",
-  "Outro":      "rgba(253,184,19,.12)",
+  "Santa Ceia": "rgba(200,162,90,.12)",
+  "Celebração": "rgba(200,162,90,.12)",
+  "Missões":    "rgba(138,106,47,.12)",
+  "Outro":      "rgba(200,162,90,.12)",
 };
 
 const TIPO_BORDERS = {
   "Vitória":    "rgba(22,163,74,.30)",
-  "Santa Ceia": "rgba(201,169,110,.30)",
-  "Celebração": "rgba(0,61,165,.30)",
-  "Missões":    "rgba(200,16,46,.30)",
-  "Outro":      "rgba(253,184,19,.30)",
+  "Santa Ceia": "rgba(200,162,90,.30)",
+  "Celebração": "rgba(200,162,90,.30)",
+  "Missões":    "rgba(138,106,47,.30)",
+  "Outro":      "rgba(200,162,90,.30)",
 };
 
 const PAGE_SIZES = [6, 12, 24];
@@ -116,7 +117,7 @@ function Paginacao({ page, totalPages, onChange, t, totalItems, pageSize }) {
   );
 }
 function pagBtn(active, disabled, t) {
-  return { width: 34, height: 34, borderRadius: 8, border: active ? "none" : `1px solid ${t.border}`, background: active ? `linear-gradient(135deg, ${AURA.blueDark}, ${AURA.blue})` : "transparent", color: active ? "#fff" : t.textMuted, cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? .35 : 1, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 600, transition: "all .2s" };
+  return { width: 34, height: 34, borderRadius: 8, border: active ? "none" : `1px solid ${t.border}`, background: active ? `linear-gradient(135deg, ${PORTAL.goldInk}, ${PORTAL.gold})` : "transparent", color: active ? PORTAL.black : t.textMuted, cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? .35 : 1, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 600, transition: "all .2s" };
 }
 
 /* ─── Sub-components ────────────────────────────────────────────────────── */
@@ -131,7 +132,7 @@ function ChartTooltip({ active, payload, label, t }) {
 }
 
 function Medalha({ posicao, size = 32 }) {
-  const cfg = { 0: { bg: "linear-gradient(135deg, #FFD700, #FFA500)", shadow: "rgba(255,215,0,.35)", l: "1º" }, 1: { bg: "linear-gradient(135deg, #C0C0C0, #A0A0A0)", shadow: "rgba(192,192,192,.30)", l: "2º" }, 2: { bg: "linear-gradient(135deg, #CD7F32, #A0522D)", shadow: "rgba(205,127,50,.30)", l: "3º" } }[posicao];
+  const cfg = { 0: { bg: "linear-gradient(135deg, #E6C583, #C8A25A)", shadow: "rgba(230,197,131,.35)", l: "1º" }, 1: { bg: "linear-gradient(135deg, #C0C0C0, #A0A0A0)", shadow: "rgba(192,192,192,.30)", l: "2º" }, 2: { bg: "linear-gradient(135deg, #CD7F32, #A0522D)", shadow: "rgba(205,127,50,.30)", l: "3º" } }[posicao];
   if (!cfg) return null;
   return <div style={{ width: size, height: size, borderRadius: "50%", background: cfg.bg, display: "flex", alignItems: "center", justifyContent: "center", fontSize: size * 0.32, fontWeight: 800, color: "#fff", flexShrink: 0, boxShadow: `0 4px 12px ${cfg.shadow}`, fontFamily: "'Inter',sans-serif" }}>{cfg.l}</div>;
 }
@@ -153,7 +154,7 @@ function SectionHeader({ icon: Icon, iconColor, title, subtitle, bgTint, t }) {
         <Icon size={16} style={{ color: iconColor }} />
       </div>
       <div>
-        <h4 style={{ fontFamily: "'Playfair Display',serif", fontSize: 15, fontWeight: 500, color: t.text, margin: 0 }}>{title}</h4>
+        <h4 style={{ fontFamily: "'Fraunces',serif", fontSize: 15, fontWeight: 500, color: t.text, margin: 0 }}>{title}</h4>
         {subtitle && <p style={{ fontSize: 10, color: t.textMuted, margin: 0 }}>{subtitle}</p>}
       </div>
     </div>
@@ -169,7 +170,7 @@ function ProgressBar({ value, max, color, height = 6 }) {
   const pct = max > 0 ? Math.min((value / max) * 100, 100) : 0;
   return (
     <div style={{ width: "100%", height, borderRadius: height / 2, background: "rgba(128,128,128,.15)", overflow: "hidden" }}>
-      <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: .7, ease: "easeOut" }}
+      <Motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: .7, ease: "easeOut" }}
         style={{ height: "100%", borderRadius: height / 2, background: `linear-gradient(90deg, ${color}90, ${color})` }} />
     </div>
   );
@@ -210,7 +211,7 @@ export default function RelatorioCultos({ isDark = false }) {
   const tipoChartRef = useRef(null);
   const pieChartRef = useRef(null);
   const heatmapRef = useRef(null);
-  const t = theme(isDark);
+  const t = pastorTheme(isDark);
 
   /* ── fetch ────────────────────────────────────────────────────────── */
   const carregarCultos = useCallback(async () => {
@@ -284,10 +285,10 @@ export default function RelatorioCultos({ isDark = false }) {
     const keys = [
       { key: "qtd", label: "Cultos", color: t.text },
       { key: "membros", label: "Membros", color: t.text },
-      { key: "visitantes", label: "Visitantes", color: AURA.gold },
-      { key: "criancas", label: "Crianças", color: AURA.purple },
+      { key: "visitantes", label: "Visitantes", color: PORTAL.gold },
+      { key: "criancas", label: "Crianças", color: PORTAL.goldInk },
       { key: "diaconos", label: "Diáconos", color: AURA.green },
-      { key: "total", label: "Total Geral", color: AURA.blue },
+      { key: "total", label: "Total Geral", color: PORTAL.gold },
     ];
     return keys.map(k => ({
       ...k,
@@ -358,7 +359,7 @@ export default function RelatorioCultos({ isDark = false }) {
       membros: d.membros,
       visitantes: d.visitantes,
       total: d.membros + d.visitantes,
-      color: TIPO_CORES[name] || AURA.yellow,
+      color: TIPO_CORES[name] || PORTAL.goldStrong,
     }));
   }, [filtrados]);
 
@@ -573,7 +574,7 @@ export default function RelatorioCultos({ isDark = false }) {
     <div style={{ color: t.text, fontFamily: "'Inter',sans-serif", paddingBottom: 48 }}>
       <div style={{ position: "relative", zIndex: 1, maxWidth: 1100, margin: "0 auto", padding: "20px 16px 0" }}>
         <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap');
           *, *::before, *::after { box-sizing: border-box; }
           .disc-input{width:100%;background:${t.bgInput};border:1px solid ${t.borderInput};color:${t.text};padding:11px 14px 11px 40px;border-radius:11px;outline:none;font-family:'Inter',sans-serif;font-size:14px;font-weight:300;transition:border-color .25s;-webkit-appearance:none}
           .disc-input:focus{border-color:${t.gold}80}.disc-input::placeholder{color:${t.placeholder}}
@@ -581,47 +582,47 @@ export default function RelatorioCultos({ isDark = false }) {
           .disc-date:focus{border-color:${t.gold}80}
           .disc-btn-ghost{display:inline-flex;align-items:center;gap:6px;padding:0 14px;height:36px;border-radius:100px;border:1px solid ${t.border};cursor:pointer;background:transparent;color:${t.textSec};font-family:'Inter',sans-serif;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;transition:border-color .2s,color .2s;white-space:nowrap}
           .disc-btn-ghost:hover{border-color:${t.gold};color:${t.gold}}
-          .disc-btn-blue{display:inline-flex;align-items:center;gap:6px;padding:0 16px;height:36px;border-radius:100px;border:none;cursor:pointer;background:linear-gradient(135deg,${AURA.blueDark},${AURA.blue});color:#fff;font-family:'Inter',sans-serif;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;transition:opacity .2s,transform .2s;box-shadow:0 5px 18px ${AURA.blue}40;white-space:nowrap}
+          .disc-btn-blue{display:inline-flex;align-items:center;gap:6px;padding:0 16px;height:36px;border-radius:100px;border:none;cursor:pointer;background:linear-gradient(135deg,${PORTAL.goldInk},${PORTAL.gold});color:${PORTAL.black};font-family:'Inter',sans-serif;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;transition:opacity .2s,transform .2s;box-shadow:0 5px 18px ${PORTAL.gold}40;white-space:nowrap}
           .disc-btn-blue:hover{opacity:.9;transform:translateY(-1px)}.disc-btn-blue:disabled{opacity:.4;cursor:not-allowed}
           .disc-select{background:${t.bgInput};border:1px solid ${t.borderInput};color:${t.text};padding:6px 10px;border-radius:8px;font-family:'Inter',sans-serif;font-size:12px;font-weight:500;cursor:pointer;outline:none;-webkit-appearance:none;appearance:none}
           .disc-select option{background:${t.bgEl};color:${t.text}}
-          .disc-modal-overlay{position:fixed;inset:0;z-index:9999;background:${isDark?"rgba(10,10,15,.72)":"rgba(245,240,232,.72)"};backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);display:flex;align-items:flex-start;justify-content:center;padding:env(safe-area-inset-top,16px) 0 0;overflow-y:auto;-webkit-overflow-scrolling:touch}
-          .disc-modal{width:100%;max-width:820px;margin:0 auto;background:${t.bg};border:1px solid ${t.border};overflow:hidden;display:flex;flex-direction:column;min-height:100%}
+          .disc-modal-overlay{position:fixed;inset:0;z-index:9999;background:rgba(7,7,8,.78);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);display:flex;align-items:flex-start;justify-content:center;padding:env(safe-area-inset-top,16px) 0 0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+          .disc-modal{width:100%;max-width:820px;margin:0 auto;background:#0B0B0D;border:1px solid rgba(200,162,90,.22);overflow:hidden;display:flex;flex-direction:column;min-height:100%;color:#F6F5F2}
           @media(min-width:640px){.disc-modal-overlay{padding:env(safe-area-inset-top,24px) 16px 24px}.disc-modal{border-radius:24px;min-height:auto;margin-top:3vh}}
-          .disc-modal-header{padding:18px 16px 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid ${t.border}}
+          .disc-modal-header{padding:18px 16px 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid rgba(255,255,255,.08);background:transparent}
           @media(min-width:640px){.disc-modal-header{padding:22px 26px 20px}}
-          .disc-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 16px;border-bottom:1px solid ${t.border}}
+          .disc-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08);background:transparent}
           @media(min-width:640px){.disc-kpis{gap:10px;padding:18px 26px}}
           @media(max-width:380px){.disc-kpis{grid-template-columns:1fr 1fr}.disc-kpis>div:last-child{grid-column:1/-1}}
-          .disc-modal-footer{display:flex;gap:10px;padding:16px;border-top:1px solid ${t.border};margin-top:auto}
+          .disc-modal-footer{display:flex;gap:10px;padding:16px;border-top:1px solid rgba(255,255,255,.08);margin-top:auto;background:rgba(255,255,255,.02)}
           @media(min-width:640px){.disc-modal-footer{padding:18px 26px}}@media(max-width:400px){.disc-modal-footer{flex-direction:column}}
         `}</style>
 
         {/* ── HEADER ── */}
-        <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .35 }}
+        <Motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .35 }}
           style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: 12, marginBottom: 20 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 13 }}>
-            <div style={{ width: 42, height: 42, borderRadius: 11, background: `linear-gradient(135deg, ${AURA.gold}20, ${AURA.gold}08)`, border: `1px solid ${AURA.gold}30`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <Church size={20} style={{ color: AURA.gold }} />
+            <div style={{ width: 42, height: 42, borderRadius: 11, background: `linear-gradient(135deg, ${PORTAL.gold}20, ${PORTAL.gold}08)`, border: `1px solid ${PORTAL.gold}30`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Church size={20} style={{ color: PORTAL.gold }} />
             </div>
             <div>
               <p style={{ fontSize: 9, letterSpacing: ".2em", fontWeight: 600, color: `${t.gold}88`, margin: "0 0 3px", textTransform: "uppercase" }}>Pastoral · Dashboard</p>
-              <h2 style={{ fontFamily: "'Playfair Display',serif", fontSize: "clamp(17px,4vw,23px)", fontWeight: 500, margin: 0, color: t.text }}>Cultos</h2>
+              <h2 style={{ fontFamily: "'Fraunces',serif", fontSize: "clamp(17px,4vw,23px)", fontWeight: 500, margin: 0, color: t.text }}>Cultos</h2>
             </div>
           </div>
           <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
             <button className="disc-btn-ghost" onClick={() => setShowFilter(s => !s)}><Filter size={13} /> {showFilter ? "Ocultar" : "Filtros"}</button>
             <button className="disc-btn-ghost" onClick={() => setShowRanking(s => !s)}><Trophy size={13} /> Ranking</button>
-            <button className="disc-btn-ghost" onClick={() => setShowTipoComp(s => !s)} style={{ borderColor: `${AURA.purple}40`, color: AURA.purple }}><BarChart2 size={13} /> Tipos</button>
+            <button className="disc-btn-ghost" onClick={() => setShowTipoComp(s => !s)} style={{ borderColor: `${PORTAL.goldInk}40`, color: PORTAL.goldInk }}><BarChart2 size={13} /> Tipos</button>
             <button className="disc-btn-ghost" onClick={() => setShowComparativo(s => !s)} style={{ borderColor: `${AURA.green}40`, color: AURA.green }}><GitCompareArrows size={13} /> Comparar</button>
-            <button className="disc-btn-ghost" onClick={() => setShowHeatmap(s => !s)} style={{ borderColor: `${AURA.orange}40`, color: AURA.orange }}><Flame size={13} /> Heatmap</button>
-            <button className="disc-btn-ghost" onClick={() => setShowMetas(s => !s)} style={{ borderColor: `${AURA.yellow}40`, color: AURA.yellow }}><Target size={13} /> Metas</button>
-            {campanhaStats && <button className="disc-btn-ghost" onClick={() => setShowCampanha(s => !s)} style={{ borderColor: `${AURA.yellow}40`, color: AURA.yellow }}><Megaphone size={13} /> Campanhas</button>}
+            <button className="disc-btn-ghost" onClick={() => setShowHeatmap(s => !s)} style={{ borderColor: `${PORTAL.goldInk}40`, color: PORTAL.goldInk }}><Flame size={13} /> Heatmap</button>
+            <button className="disc-btn-ghost" onClick={() => setShowMetas(s => !s)} style={{ borderColor: `${PORTAL.goldStrong}40`, color: PORTAL.goldStrong }}><Target size={13} /> Metas</button>
+            {campanhaStats && <button className="disc-btn-ghost" onClick={() => setShowCampanha(s => !s)} style={{ borderColor: `${PORTAL.goldStrong}40`, color: PORTAL.goldStrong }}><Megaphone size={13} /> Campanhas</button>}
             <button className="disc-btn-ghost" onClick={carregarCultos}><RefreshCw size={13} /></button>
             <button className="disc-btn-blue" onClick={gerarPDFComGraficos} disabled={!filtrados.length}><Download size={13} /> PDF</button>
             <button className="disc-btn-ghost" onClick={gerarPDFResumo} disabled={!filtrados.length} style={{ borderColor: `${AURA.green}40`, color: AURA.green }}><Printer size={13} /> Resumo</button>
           </div>
-        </motion.div>
+        </Motion.div>
 
         <div style={{ height: 1, background: `linear-gradient(90deg, transparent, ${t.gold}50, transparent)`, margin: "18px 0" }} />
 
@@ -636,7 +637,7 @@ export default function RelatorioCultos({ isDark = false }) {
            KPI DASHBOARD — MoM COMPARISON
         ══════════════════════════════════════════════════════════════════ */}
         {momData && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .3 }} style={{ marginBottom: 20 }}>
+          <Motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .3 }} style={{ marginBottom: 20 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
               <TrendingUp size={14} style={{ color: AURA.green }} />
               <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: t.textSec }}>
@@ -648,14 +649,14 @@ export default function RelatorioCultos({ isDark = false }) {
                 <div key={i} style={{ padding: "14px 14px", borderRadius: 14, background: t.bgEl, border: `1px solid ${t.border}`, display: "flex", flexDirection: "column", gap: 6, boxShadow: `0 2px 10px rgba(0,0,0,${isDark ? ".15" : ".04"})` }}>
                   <span style={{ fontSize: 9, letterSpacing: ".1em", color: t.textMuted, fontWeight: 700, textTransform: "uppercase" }}>{k.label}</span>
                   <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
-                    <p style={{ fontSize: 26, fontWeight: 700, color: k.color, margin: 0, lineHeight: 1, fontFamily: "'Playfair Display',serif" }}>{k.atual}</p>
+                    <p style={{ fontSize: 26, fontWeight: 700, color: k.color, margin: 0, lineHeight: 1, fontFamily: "'Fraunces',serif" }}>{k.atual}</p>
                     <VarBadge v={k.variacao} t={t} />
                   </div>
                   <p style={{ fontSize: 10, color: t.textMuted, margin: 0 }}>mês anterior: {k.anterior}</p>
                 </div>
               ))}
             </div>
-          </motion.div>
+          </Motion.div>
         )}
 
         {/* ══════════════════════════════════════════════════════════════════
@@ -663,14 +664,14 @@ export default function RelatorioCultos({ isDark = false }) {
         ══════════════════════════════════════════════════════════════════ */}
         {destaques && (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 10, marginBottom: 20 }}>
-            <div style={{ padding: "16px", borderRadius: 14, background: `linear-gradient(135deg, ${AURA.gold}08, ${AURA.yellow}04)`, border: `1px solid ${AURA.gold}25` }}>
+            <div style={{ padding: "16px", borderRadius: 14, background: `linear-gradient(135deg, ${PORTAL.gold}08, ${PORTAL.goldStrong}04)`, border: `1px solid ${PORTAL.gold}25` }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                <Trophy size={14} style={{ color: AURA.gold }} />
-                <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: AURA.gold }}>RECORDE</span>
+                <Trophy size={14} style={{ color: PORTAL.gold }} />
+                <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: PORTAL.gold }}>RECORDE</span>
               </div>
               <p style={{ fontSize: 15, fontWeight: 700, color: t.text, margin: "0 0 4px" }}>{destaques.recorde.tipoCulto || "Culto"} — {fmtData(destaques.recorde.data)}</p>
               <p style={{ fontSize: 12, color: t.textSec, margin: "0 0 6px" }}>{destaques.recorde.pregador || "—"} · {destaques.recorde.textoPregado || ""}</p>
-              <p style={{ fontSize: 24, fontWeight: 700, color: AURA.gold, margin: 0, fontFamily: "'Playfair Display',serif" }}>{somaTotais(destaques.recorde)} <span style={{ fontSize: 11, fontWeight: 400, color: t.textMuted }}>pessoas</span></p>
+              <p style={{ fontSize: 24, fontWeight: 700, color: PORTAL.gold, margin: 0, fontFamily: "'Fraunces',serif" }}>{somaTotais(destaques.recorde)} <span style={{ fontSize: 11, fontWeight: 400, color: t.textMuted }}>pessoas</span></p>
             </div>
             {destaques.quedas.length > 0 && (
               <div style={{ padding: "16px", borderRadius: 14, background: `linear-gradient(135deg, ${AURA.red}06, rgba(200,16,46,.02))`, border: `1px solid ${AURA.red}20` }}>
@@ -697,11 +698,11 @@ export default function RelatorioCultos({ isDark = false }) {
            ALERTAS DE QUEDA CONSECUTIVA
         ══════════════════════════════════════════════════════════════════ */}
         {alertas.length > 0 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ marginBottom: 18 }}>
-            <div style={{ padding: "12px 16px", borderRadius: 14, background: `${AURA.orange}08`, border: `1px solid ${AURA.orange}25`, display: "flex", alignItems: "flex-start", gap: 10 }}>
-              <AlertTriangle size={16} style={{ color: AURA.orange, flexShrink: 0, marginTop: 2 }} />
+          <Motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ marginBottom: 18 }}>
+            <div style={{ padding: "12px 16px", borderRadius: 14, background: `${PORTAL.goldInk}08`, border: `1px solid ${PORTAL.goldInk}25`, display: "flex", alignItems: "flex-start", gap: 10 }}>
+              <AlertTriangle size={16} style={{ color: PORTAL.goldInk, flexShrink: 0, marginTop: 2 }} />
               <div>
-                <p style={{ fontSize: 11, fontWeight: 700, color: AURA.orange, margin: "0 0 4px", letterSpacing: ".08em", textTransform: "uppercase" }}>Alertas de Queda Consecutiva</p>
+                <p style={{ fontSize: 11, fontWeight: 700, color: PORTAL.goldInk, margin: "0 0 4px", letterSpacing: ".08em", textTransform: "uppercase" }}>Alertas de Queda Consecutiva</p>
                 {alertas.map((a, i) => (
                   <p key={i} style={{ fontSize: 12, color: t.textSec, margin: "2px 0" }}>
                     <strong style={{ color: t.text }}>{a.tipo}</strong> — queda de {a.quedaPct}% nas últimas edições (média: {a.media})
@@ -709,7 +710,7 @@ export default function RelatorioCultos({ isDark = false }) {
                 ))}
               </div>
             </div>
-          </motion.div>
+          </Motion.div>
         )}
 
         {/* ══════════════════════════════════════════════════════════════════
@@ -717,9 +718,9 @@ export default function RelatorioCultos({ isDark = false }) {
         ══════════════════════════════════════════════════════════════════ */}
         <AnimatePresence>
           {showMetas && (
-            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: .25 }} style={{ overflow: "hidden", marginBottom: 18 }}>
+            <Motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: .25 }} style={{ overflow: "hidden", marginBottom: 18 }}>
               <PanelCard t={t} isDark={isDark}>
-                <SectionHeader icon={Target} iconColor={AURA.yellow} title="Metas de Crescimento" subtitle={`Meta para ${fmtMes(mesAtual) || "mês atual"}`} bgTint={isDark ? "rgba(253,184,19,.03)" : "rgba(253,184,19,.05)"} t={t} />
+                <SectionHeader icon={Target} iconColor={PORTAL.goldStrong} title="Metas de Crescimento" subtitle={`Meta para ${fmtMes(mesAtual) || "mês atual"}`} bgTint={isDark ? "rgba(200,162,90,.03)" : "rgba(200,162,90,.05)"} t={t} />
                 <div style={{ padding: "16px 18px" }}>
                   {metaStats.length > 0 && (
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 10, marginBottom: 16 }}>
@@ -727,9 +728,9 @@ export default function RelatorioCultos({ isDark = false }) {
                         <div key={i} style={{ padding: "14px", borderRadius: 14, background: t.bgInput, border: `1px solid ${t.border}` }}>
                           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
                             <span style={{ fontSize: 11, fontWeight: 600, color: t.text }}>{m.tipo}</span>
-                            <span style={{ fontSize: 10, fontWeight: 700, color: m.pct >= 100 ? AURA.green : m.pct >= 70 ? AURA.yellow : AURA.red }}>{m.pct}%</span>
+                            <span style={{ fontSize: 10, fontWeight: 700, color: m.pct >= 100 ? AURA.green : m.pct >= 70 ? PORTAL.goldStrong : AURA.red }}>{m.pct}%</span>
                           </div>
-                          <ProgressBar value={m.atual} max={m.meta} color={m.pct >= 100 ? AURA.green : m.pct >= 70 ? AURA.yellow : AURA.red} />
+                          <ProgressBar value={m.atual} max={m.meta} color={m.pct >= 100 ? AURA.green : m.pct >= 70 ? PORTAL.goldStrong : AURA.red} />
                           <p style={{ fontSize: 10, color: t.textMuted, margin: "6px 0 0" }}>{m.atual} / {m.meta} pessoas</p>
                         </div>
                       ))}
@@ -751,7 +752,7 @@ export default function RelatorioCultos({ isDark = false }) {
                   </div>
                 </div>
               </PanelCard>
-            </motion.div>
+            </Motion.div>
           )}
         </AnimatePresence>
 
@@ -760,11 +761,11 @@ export default function RelatorioCultos({ isDark = false }) {
         ══════════════════════════════════════════════════════════════════ */}
         <AnimatePresence>
           {showFilter && (
-            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: .25 }} style={{ overflow: "hidden", marginBottom: 18 }}>
+            <Motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: .25 }} style={{ overflow: "hidden", marginBottom: 18 }}>
               <PanelCard t={t} isDark={isDark}>
-                <div style={{ padding: "14px 18px", borderBottom: `1px solid ${t.border}`, background: isDark ? "rgba(201,169,110,.03)" : "rgba(201,169,110,.05)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <div style={{ padding: "14px 18px", borderBottom: `1px solid ${t.border}`, background: isDark ? "rgba(200,162,90,.03)" : "rgba(200,162,90,.05)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <Filter size={14} style={{ color: AURA.gold }} />
+                    <Filter size={14} style={{ color: PORTAL.gold }} />
                     <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: t.textSec }}>Filtros Avançados</span>
                   </div>
                   {temFiltro && <button onClick={limparFiltros} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "4px 10px", borderRadius: 8, border: `1px solid ${AURA.red}30`, background: `${AURA.red}08`, cursor: "pointer", color: AURA.red, fontSize: 9, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase" }}><X size={10} /> Limpar</button>}
@@ -775,7 +776,7 @@ export default function RelatorioCultos({ isDark = false }) {
                     <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                       {[{ k: "este_mes", l: "Este Mês" }, { k: "mes_anterior", l: "Mês Anterior" }, { k: "ultimos_90", l: "Últimos 90 dias" }, { k: "este_ano", l: "Este Ano" }, { k: "ultimo_ano", l: "Último Ano" }].map(p => (
                         <button key={p.k} onClick={() => aplicarPreset(p.k)} style={{ padding: "6px 12px", borderRadius: 8, border: `1px solid ${t.borderInput}`, background: t.bgInput, color: t.textSec, fontSize: 11, fontWeight: 500, cursor: "pointer", transition: "all .2s" }}
-                          onMouseEnter={e => { e.currentTarget.style.borderColor = AURA.gold; e.currentTarget.style.color = AURA.gold; }}
+                          onMouseEnter={e => { e.currentTarget.style.borderColor = PORTAL.gold; e.currentTarget.style.color = PORTAL.gold; }}
                           onMouseLeave={e => { e.currentTarget.style.borderColor = t.borderInput; e.currentTarget.style.color = t.textSec; }}>{p.l}</button>
                       ))}
                     </div>
@@ -796,7 +797,7 @@ export default function RelatorioCultos({ isDark = false }) {
                   </div>
                 </div>
               </PanelCard>
-            </motion.div>
+            </Motion.div>
           )}
         </AnimatePresence>
 
@@ -805,23 +806,23 @@ export default function RelatorioCultos({ isDark = false }) {
         ══════════════════════════════════════════════════════════════════ */}
         <AnimatePresence>
           {showRanking && rankingPregadores.length > 0 && (
-            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: .25 }} style={{ overflow: "hidden", marginBottom: 18 }}>
+            <Motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: .25 }} style={{ overflow: "hidden", marginBottom: 18 }}>
               <PanelCard t={t} isDark={isDark}>
-                <SectionHeader icon={Trophy} iconColor={AURA.gold} title="Ranking de Pregadores" subtitle={`${rankingPregadores.length} pregador${rankingPregadores.length !== 1 ? "es" : ""} · ${filtrados.length} culto${filtrados.length !== 1 ? "s" : ""}`} bgTint={isDark ? "rgba(201,169,110,.03)" : "rgba(201,169,110,.05)"} t={t} />
+                <SectionHeader icon={Trophy} iconColor={PORTAL.gold} title="Ranking de Pregadores" subtitle={`${rankingPregadores.length} pregador${rankingPregadores.length !== 1 ? "es" : ""} · ${filtrados.length} culto${filtrados.length !== 1 ? "s" : ""}`} bgTint={isDark ? "rgba(200,162,90,.03)" : "rgba(200,162,90,.05)"} t={t} />
                 <div style={{ padding: "12px 18px", display: "flex", flexDirection: "column", gap: 6 }}>
                   {rankingPregadores.map((p, i) => (
-                    <div key={p.nome} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 14, background: i === 0 ? `linear-gradient(135deg, ${AURA.gold}08, ${AURA.yellow}04)` : "transparent", border: i === 0 ? `1px solid ${AURA.gold}25` : `1px solid transparent`, transition: "all .2s" }}
+                    <div key={p.nome} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 14, background: i === 0 ? `linear-gradient(135deg, ${PORTAL.gold}08, ${PORTAL.goldStrong}04)` : "transparent", border: i === 0 ? `1px solid ${PORTAL.gold}25` : `1px solid transparent`, transition: "all .2s" }}
                       onMouseEnter={e => { if (i > 0) e.currentTarget.style.background = t.bgInput; }}
                       onMouseLeave={e => { if (i > 0) e.currentTarget.style.background = "transparent"; }}>
                       {i < 3 ? <Medalha posicao={i} size={34} /> : <span style={{ width: 34, height: 34, borderRadius: 10, background: t.bgInput, border: `1px solid ${t.border}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, color: t.textMuted, flexShrink: 0 }}>{i + 1}</span>}
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 5 }}>
                           <p style={{ fontSize: 13, fontWeight: 600, color: t.text, margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.nome}</p>
-                          <p style={{ fontSize: 15, fontWeight: 700, color: i === 0 ? AURA.gold : t.text, margin: 0, fontFamily: "'Playfair Display',serif", flexShrink: 0 }}>{p.total}</p>
+                          <p style={{ fontSize: 15, fontWeight: 700, color: i === 0 ? PORTAL.gold : t.text, margin: 0, fontFamily: "'Fraunces',serif", flexShrink: 0 }}>{p.total}</p>
                         </div>
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                           <div style={{ flex: 1, height: 5, borderRadius: 3, background: t.border, overflow: "hidden" }}>
-                            <motion.div initial={{ width: 0 }} animate={{ width: `${p.pct}%` }} transition={{ duration: .6, delay: i * .05 }} style={{ height: "100%", borderRadius: 3, background: i === 0 ? `linear-gradient(90deg, ${AURA.gold}, ${AURA.yellow})` : i === 1 ? "linear-gradient(90deg, #C0C0C0, #A0A0A0)" : i === 2 ? "linear-gradient(90deg, #CD7F32, #A0522D)" : `linear-gradient(90deg, ${AURA.blue}60, ${AURA.blue})` }} />
+                            <Motion.div initial={{ width: 0 }} animate={{ width: `${p.pct}%` }} transition={{ duration: .6, delay: i * .05 }} style={{ height: "100%", borderRadius: 3, background: i === 0 ? `linear-gradient(90deg, ${PORTAL.gold}, ${PORTAL.goldStrong})` : i === 1 ? "linear-gradient(90deg, #C0C0C0, #A0A0A0)" : i === 2 ? "linear-gradient(90deg, #CD7F32, #A0522D)" : `linear-gradient(90deg, ${PORTAL.gold}60, ${PORTAL.gold})` }} />
                           </div>
                           <span style={{ fontSize: 10, fontWeight: 600, color: t.textMuted, flexShrink: 0 }}>{p.qtd} culto{p.qtd !== 1 ? "s" : ""}</span>
                         </div>
@@ -831,7 +832,7 @@ export default function RelatorioCultos({ isDark = false }) {
                   ))}
                 </div>
               </PanelCard>
-            </motion.div>
+            </Motion.div>
           )}
         </AnimatePresence>
 
@@ -840,9 +841,9 @@ export default function RelatorioCultos({ isDark = false }) {
         ══════════════════════════════════════════════════════════════════ */}
         <AnimatePresence>
           {showTipoComp && tipoCompData.length > 0 && (
-            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: .25 }} style={{ overflow: "hidden", marginBottom: 18 }}>
+            <Motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: .25 }} style={{ overflow: "hidden", marginBottom: 18 }}>
               <PanelCard t={t} isDark={isDark}>
-                <SectionHeader icon={BarChart2} iconColor={AURA.purple} title="Comparação por Tipo de Culto" subtitle="Qual tipo atrai mais gente historicamente" bgTint={isDark ? "rgba(139,92,246,.03)" : "rgba(139,92,246,.05)"} t={t} />
+                <SectionHeader icon={BarChart2} iconColor={PORTAL.goldInk} title="Comparação por Tipo de Culto" subtitle="Qual tipo atrai mais gente historicamente" bgTint={isDark ? "rgba(138,106,47,.03)" : "rgba(138,106,47,.05)"} t={t} />
                 <div style={{ padding: "16px 18px" }}>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
                     <div ref={tipoChartRef}>
@@ -853,9 +854,9 @@ export default function RelatorioCultos({ isDark = false }) {
                           <YAxis tick={{ fontSize: 10, fill: t.textMuted }} />
                           <Tooltip content={<ChartTooltip t={t} />} />
                           <Legend wrapperStyle={{ fontSize: 10 }} />
-                          <Bar dataKey="membros" name="Membros" fill={AURA.blue} radius={[3,3,0,0]} />
-                          <Bar dataKey="visitantes" name="Visitantes" fill={AURA.gold} radius={[3,3,0,0]} />
-                          <Bar dataKey="criancas" name="Crianças" fill={AURA.purple} radius={[3,3,0,0]} />
+                          <Bar dataKey="membros" name="Membros" fill={PORTAL.gold} radius={[3,3,0,0]} />
+                          <Bar dataKey="visitantes" name="Visitantes" fill={PORTAL.goldStrong} radius={[3,3,0,0]} />
+                          <Bar dataKey="criancas" name="Crianças" fill={PORTAL.goldInk} radius={[3,3,0,0]} />
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
@@ -863,7 +864,7 @@ export default function RelatorioCultos({ isDark = false }) {
                       <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: t.textMuted, textAlign: "center", marginBottom: 8 }}>Proporção Membros × Visitantes</p>
                       <ResponsiveContainer width="100%" height={230}>
                         <PieChart>
-                          <Pie data={pieData} dataKey="membros" nameKey="name" cx="50%" cy="50%" outerRadius={80} fill={AURA.blue} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`} labelLine={false} style={{ fontSize: 10 }}>
+                          <Pie data={pieData} dataKey="membros" nameKey="name" cx="50%" cy="50%" outerRadius={80} fill={PORTAL.gold} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`} labelLine={false} style={{ fontSize: 10 }}>
                             {pieData.map((entry, i) => <Cell key={i} fill={entry.color} />)}
                           </Pie>
                           <Tooltip content={<ChartTooltip t={t} />} />
@@ -876,14 +877,14 @@ export default function RelatorioCultos({ isDark = false }) {
                     {tipoCompData.map((d, i) => (
                       <div key={i} style={{ padding: "10px 12px", borderRadius: 10, background: `${TIPO_CORES[d.tipo]}08`, border: `1px solid ${TIPO_CORES[d.tipo]}20`, textAlign: "center" }}>
                         <p style={{ fontSize: 10, fontWeight: 700, color: TIPO_CORES[d.tipo], margin: "0 0 4px", textTransform: "uppercase", letterSpacing: ".08em" }}>{d.tipo}</p>
-                        <p style={{ fontSize: 18, fontWeight: 700, color: t.text, margin: 0, fontFamily: "'Playfair Display',serif" }}>{d.total}</p>
+                        <p style={{ fontSize: 18, fontWeight: 700, color: t.text, margin: 0, fontFamily: "'Fraunces',serif" }}>{d.total}</p>
                         <p style={{ fontSize: 9, color: t.textMuted, margin: "2px 0 0" }}>{d.qtd} culto{d.qtd !== 1 ? "s" : ""} · média {d.media}</p>
                       </div>
                     ))}
                   </div>
                 </div>
               </PanelCard>
-            </motion.div>
+            </Motion.div>
           )}
         </AnimatePresence>
 
@@ -892,9 +893,9 @@ export default function RelatorioCultos({ isDark = false }) {
         ══════════════════════════════════════════════════════════════════ */}
         <AnimatePresence>
           {showHeatmap && heatmapData.maxVal > 0 && (
-            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: .25 }} style={{ overflow: "hidden", marginBottom: 18 }}>
+            <Motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: .25 }} style={{ overflow: "hidden", marginBottom: 18 }}>
               <PanelCard t={t} isDark={isDark}>
-                <SectionHeader icon={Flame} iconColor={AURA.orange} title="Heatmap de Presença" subtitle="Média de presença por dia da semana × semana do mês" bgTint={isDark ? "rgba(249,115,22,.03)" : "rgba(249,115,22,.05)"} t={t} />
+                <SectionHeader icon={Flame} iconColor={PORTAL.goldInk} title="Heatmap de Presença" subtitle="Média de presença por dia da semana × semana do mês" bgTint={isDark ? "rgba(200,162,90,.03)" : "rgba(200,162,90,.05)"} t={t} />
                 <div ref={heatmapRef} style={{ padding: "16px 18px", overflowX: "auto" }}>
                   <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: 4 }}>
                     <thead>
@@ -910,10 +911,10 @@ export default function RelatorioCultos({ isDark = false }) {
                           {[0, 1, 2, 3, 4].map(sem => {
                             const val = heatmapData.avgs[di][sem];
                             const intensity = heatmapData.maxVal > 0 ? val / heatmapData.maxVal : 0;
-                            const bg = intensity === 0 ? (isDark ? "rgba(255,255,255,.03)" : "rgba(0,0,0,.03)") : `rgba(201,169,110,${0.08 + intensity * 0.55})`;
+                            const bg = intensity === 0 ? (isDark ? "rgba(255,255,255,.03)" : "rgba(0,0,0,.03)") : `rgba(200,162,90,${0.08 + intensity * 0.55})`;
                             return (
                               <td key={sem} style={{ padding: "8px 6px", textAlign: "center", borderRadius: 6, background: bg, transition: "background .2s" }}>
-                                <p style={{ fontSize: 13, fontWeight: 700, color: intensity > 0.5 ? "#fff" : t.text, margin: 0, fontFamily: "'Playfair Display',serif" }}>{val || "—"}</p>
+                                <p style={{ fontSize: 13, fontWeight: 700, color: intensity > 0.5 ? "#fff" : t.text, margin: 0, fontFamily: "'Fraunces',serif" }}>{val || "—"}</p>
                               </td>
                             );
                           })}
@@ -923,12 +924,12 @@ export default function RelatorioCultos({ isDark = false }) {
                   </table>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 10 }}>
                     <span style={{ fontSize: 9, color: t.textMuted }}>Menos</span>
-                    {[0.1, 0.25, 0.4, 0.55].map((o, i) => <div key={i} style={{ width: 18, height: 12, borderRadius: 3, background: `rgba(201,169,110,${o})` }} />)}
+                    {[0.1, 0.25, 0.4, 0.55].map((o, i) => <div key={i} style={{ width: 18, height: 12, borderRadius: 3, background: `rgba(200,162,90,${o})` }} />)}
                     <span style={{ fontSize: 9, color: t.textMuted }}>Mais</span>
                   </div>
                 </div>
               </PanelCard>
-            </motion.div>
+            </Motion.div>
           )}
         </AnimatePresence>
 
@@ -937,14 +938,14 @@ export default function RelatorioCultos({ isDark = false }) {
         ══════════════════════════════════════════════════════════════════ */}
         <AnimatePresence>
           {showComparativo && (
-            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: .25 }} style={{ overflow: "hidden", marginBottom: 18 }}>
+            <Motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: .25 }} style={{ overflow: "hidden", marginBottom: 18 }}>
               <PanelCard t={t} isDark={isDark}>
                 <SectionHeader icon={GitCompareArrows} iconColor={AURA.green} title="Comparativo Mensal" subtitle="Compare dois meses lado a lado" bgTint={isDark ? "rgba(22,163,74,.03)" : "rgba(22,163,74,.05)"} t={t} />
                 <div style={{ padding: "16px 18px" }}>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }}>
-                    <div><label style={{ fontSize: 9, letterSpacing: ".12em", fontWeight: 700, color: AURA.blue, textTransform: "uppercase", marginBottom: 6, display: "block" }}>Mês 1</label>
+                    <div><label style={{ fontSize: 9, letterSpacing: ".12em", fontWeight: 700, color: PORTAL.gold, textTransform: "uppercase", marginBottom: 6, display: "block" }}>Mês 1</label>
                       <select className="disc-select" value={mes1} onChange={e => setMes1(e.target.value)} style={{ width: "100%", padding: "10px 12px", fontSize: 13 }}><option value="">Selecione…</option>{mesesDisponiveis.map(ym => <option key={ym} value={ym}>{fmtMes(ym)}</option>)}</select></div>
-                    <div><label style={{ fontSize: 9, letterSpacing: ".12em", fontWeight: 700, color: AURA.gold, textTransform: "uppercase", marginBottom: 6, display: "block" }}>Mês 2</label>
+                    <div><label style={{ fontSize: 9, letterSpacing: ".12em", fontWeight: 700, color: PORTAL.gold, textTransform: "uppercase", marginBottom: 6, display: "block" }}>Mês 2</label>
                       <select className="disc-select" value={mes2} onChange={e => setMes2(e.target.value)} style={{ width: "100%", padding: "10px 12px", fontSize: 13 }}><option value="">Selecione…</option>{mesesDisponiveis.map(ym => <option key={ym} value={ym}>{fmtMes(ym)}</option>)}</select></div>
                   </div>
                   {!mes1 || !mes2 ? (
@@ -958,8 +959,8 @@ export default function RelatorioCultos({ isDark = false }) {
                             <div key={i} style={{ padding: "12px", borderRadius: 12, background: t.bgInput, border: `1px solid ${t.border}` }}>
                               <span style={{ fontSize: 9, letterSpacing: ".1em", color: t.textMuted, fontWeight: 700, textTransform: "uppercase" }}>{row.label}</span>
                               <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginTop: 4, gap: 6 }}>
-                                <div><p style={{ fontSize: 9, color: AURA.blue, margin: "0 0 1px", fontWeight: 600 }}>{fmtMes(mes1).split(" ")[0]?.slice(0, 3)}</p><p style={{ fontSize: 20, fontWeight: 700, color: t.text, margin: 0, fontFamily: "'Playfair Display',serif" }}>{row.v1}</p></div>
-                                <div style={{ textAlign: "right" }}><p style={{ fontSize: 9, color: AURA.gold, margin: "0 0 1px", fontWeight: 600 }}>{fmtMes(mes2).split(" ")[0]?.slice(0, 3)}</p><p style={{ fontSize: 20, fontWeight: 700, color: t.textSec, margin: 0, fontFamily: "'Playfair Display',serif" }}>{row.v2}</p></div>
+                                <div><p style={{ fontSize: 9, color: PORTAL.gold, margin: "0 0 1px", fontWeight: 600 }}>{fmtMes(mes1).split(" ")[0]?.slice(0, 3)}</p><p style={{ fontSize: 20, fontWeight: 700, color: t.text, margin: 0, fontFamily: "'Fraunces',serif" }}>{row.v1}</p></div>
+                                <div style={{ textAlign: "right" }}><p style={{ fontSize: 9, color: PORTAL.gold, margin: "0 0 1px", fontWeight: 600 }}>{fmtMes(mes2).split(" ")[0]?.slice(0, 3)}</p><p style={{ fontSize: 20, fontWeight: 700, color: t.textSec, margin: 0, fontFamily: "'Fraunces',serif" }}>{row.v2}</p></div>
                               </div>
                               <div style={{ display: "flex", justifyContent: "center", marginTop: 4 }}><VarBadge v={v} t={t} /></div>
                             </div>
@@ -973,15 +974,15 @@ export default function RelatorioCultos({ isDark = false }) {
                           <YAxis tick={{ fontSize: 10, fill: t.textMuted }} />
                           <Tooltip content={<ChartTooltip t={t} />} />
                           <Legend wrapperStyle={{ fontSize: 10 }} />
-                          <Bar dataKey="v1" name={fmtMes(mes1)} fill={AURA.blue} radius={[4,4,0,0]} />
-                          <Bar dataKey="v2" name={fmtMes(mes2)} fill={AURA.gold} radius={[4,4,0,0]} />
+                          <Bar dataKey="v1" name={fmtMes(mes1)} fill={PORTAL.gold} radius={[4,4,0,0]} />
+                          <Bar dataKey="v2" name={fmtMes(mes2)} fill={PORTAL.goldInk} radius={[4,4,0,0]} />
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
                   ) : null}
                 </div>
               </PanelCard>
-            </motion.div>
+            </Motion.div>
           )}
         </AnimatePresence>
 
@@ -990,25 +991,25 @@ export default function RelatorioCultos({ isDark = false }) {
         ══════════════════════════════════════════════════════════════════ */}
         <AnimatePresence>
           {showCampanha && campanhaStats && (
-            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: .25 }} style={{ overflow: "hidden", marginBottom: 18 }}>
+            <Motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: .25 }} style={{ overflow: "hidden", marginBottom: 18 }}>
               <PanelCard t={t} isDark={isDark}>
-                <SectionHeader icon={Megaphone} iconColor={AURA.yellow} title="Campanhas" bgTint={isDark ? "rgba(253,184,19,.03)" : "rgba(253,184,19,.05)"} t={t} />
+                <SectionHeader icon={Megaphone} iconColor={PORTAL.goldStrong} title="Campanhas" bgTint={isDark ? "rgba(200,162,90,.03)" : "rgba(200,162,90,.05)"} t={t} />
                 <div style={{ padding: "16px 18px", display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 10 }}>
                   {campanhaStats.map(c => (
-                    <div key={c.nome} style={{ padding: "16px", borderRadius: 14, background: `${AURA.yellow}06`, border: `1px solid ${AURA.yellow}18`, transition: "all .2s" }}
-                      onMouseEnter={e => { e.currentTarget.style.borderColor = `${AURA.yellow}40`; e.currentTarget.style.transform = "translateY(-2px)"; }}
-                      onMouseLeave={e => { e.currentTarget.style.borderColor = `${AURA.yellow}18`; e.currentTarget.style.transform = ""; }}>
+                    <div key={c.nome} style={{ padding: "16px", borderRadius: 14, background: `${PORTAL.goldStrong}06`, border: `1px solid ${PORTAL.goldStrong}18`, transition: "all .2s" }}
+                      onMouseEnter={e => { e.currentTarget.style.borderColor = `${PORTAL.goldStrong}40`; e.currentTarget.style.transform = "translateY(-2px)"; }}
+                      onMouseLeave={e => { e.currentTarget.style.borderColor = `${PORTAL.goldStrong}18`; e.currentTarget.style.transform = ""; }}>
                       <p style={{ fontSize: 13, fontWeight: 700, color: t.text, margin: "0 0 10px" }}>{c.nome}</p>
                       <div style={{ display: "flex", gap: 18 }}>
                         {[{ l: "Cultos", v: c.cultos }, { l: "Média", v: c.media }, { l: "Total", v: c.total }].map((item, i) => (
-                          <div key={i}><p style={{ fontSize: 8, letterSpacing: ".12em", color: t.textMuted, margin: 0, textTransform: "uppercase", fontWeight: 700 }}>{item.l}</p><p style={{ fontSize: 18, fontWeight: 700, color: AURA.yellow, margin: "2px 0 0", fontFamily: "'Playfair Display',serif" }}>{item.v}</p></div>
+                          <div key={i}><p style={{ fontSize: 8, letterSpacing: ".12em", color: t.textMuted, margin: 0, textTransform: "uppercase", fontWeight: 700 }}>{item.l}</p><p style={{ fontSize: 18, fontWeight: 700, color: PORTAL.goldStrong, margin: "2px 0 0", fontFamily: "'Fraunces',serif" }}>{item.v}</p></div>
                         ))}
                       </div>
                     </div>
                   ))}
                 </div>
               </PanelCard>
-            </motion.div>
+            </Motion.div>
           )}
         </AnimatePresence>
 
@@ -1018,8 +1019,8 @@ export default function RelatorioCultos({ isDark = false }) {
         {chartData.length > 1 && (
           <div ref={chartRef} style={{ background: t.bgEl, border: `1px solid ${t.border}`, borderRadius: 18, padding: 16, marginBottom: 20, boxShadow: `0 4px 20px rgba(0,0,0,${isDark ? ".25" : ".06"})` }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
-              <BarChart2 size={16} style={{ color: AURA.blue }} />
-              <h4 style={{ fontFamily: "'Playfair Display',serif", fontSize: 15, fontWeight: 500, color: t.text, margin: 0 }}>Evolução dos Totais</h4>
+              <BarChart2 size={16} style={{ color: PORTAL.gold }} />
+              <h4 style={{ fontFamily: "'Fraunces',serif", fontSize: 15, fontWeight: 500, color: t.text, margin: 0 }}>Evolução dos Totais</h4>
             </div>
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={chartData} margin={{ top: 5, right: 5, left: -15, bottom: 5 }}>
@@ -1028,9 +1029,9 @@ export default function RelatorioCultos({ isDark = false }) {
                 <YAxis tick={{ fontSize: 10, fill: t.textMuted }} />
                 <Tooltip content={<ChartTooltip t={t} />} />
                 <Legend wrapperStyle={{ fontSize: 10 }} />
-                <Bar dataKey="membros" name="Membros" fill={AURA.blue} radius={[4,4,0,0]} />
-                <Bar dataKey="visitantes" name="Visitantes" fill={AURA.gold} radius={[4,4,0,0]} />
-                <Bar dataKey="criancas" name="Crianças" fill={AURA.purple} radius={[4,4,0,0]} />
+                <Bar dataKey="membros" name="Membros" fill={PORTAL.gold} radius={[4,4,0,0]} />
+                <Bar dataKey="visitantes" name="Visitantes" fill={PORTAL.goldStrong} radius={[4,4,0,0]} />
+                <Bar dataKey="criancas" name="Crianças" fill={PORTAL.goldInk} radius={[4,4,0,0]} />
                 <Bar dataKey="total" name="Total" fill={AURA.green} radius={[4,4,0,0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -1039,15 +1040,15 @@ export default function RelatorioCultos({ isDark = false }) {
 
         {/* ── BARRA DE ESTADO ── */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginBottom: 14 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 7, padding: "6px 13px", background: `${AURA.gold}14`, border: `1px solid ${AURA.gold}28`, borderRadius: 10 }}>
-            <Church size={12} style={{ color: AURA.gold }} />
-            <span style={{ fontSize: 9, letterSpacing: ".14em", color: AURA.gold, fontWeight: 700 }}>{filtrados.length} CULTO{filtrados.length !== 1 ? "S" : ""}</span>
+          <div style={{ display: "flex", alignItems: "center", gap: 7, padding: "6px 13px", background: `${PORTAL.gold}14`, border: `1px solid ${PORTAL.gold}28`, borderRadius: 10 }}>
+            <Church size={12} style={{ color: PORTAL.gold }} />
+            <span style={{ fontSize: 9, letterSpacing: ".14em", color: PORTAL.gold, fontWeight: 700 }}>{filtrados.length} CULTO{filtrados.length !== 1 ? "S" : ""}</span>
           </div>
           {filtrados.length > PAGE_SIZES[0] && (
             <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
               <span style={{ fontSize: 11, color: t.textMuted }}>Por página:</span>
               <div style={{ display: "flex", gap: 4 }}>
-                {PAGE_SIZES.map(s => <button key={s} onClick={() => { setPageSize(s); setPage(0); }} style={{ width: 32, height: 28, borderRadius: 7, border: `1px solid ${pageSize === s ? AURA.gold : t.border}`, background: pageSize === s ? `${AURA.gold}18` : "transparent", color: pageSize === s ? AURA.gold : t.textMuted, fontSize: 11, fontWeight: 600, cursor: "pointer", transition: "all .2s" }}>{s}</button>)}
+                {PAGE_SIZES.map(s => <button key={s} onClick={() => { setPageSize(s); setPage(0); }} style={{ width: 32, height: 28, borderRadius: 7, border: `1px solid ${pageSize === s ? PORTAL.gold : t.border}`, background: pageSize === s ? `${PORTAL.gold}18` : "transparent", color: pageSize === s ? PORTAL.gold : t.textMuted, fontSize: 11, fontWeight: 600, cursor: "pointer", transition: "all .2s" }}>{s}</button>)}
               </div>
             </div>
           )}
@@ -1060,7 +1061,7 @@ export default function RelatorioCultos({ isDark = false }) {
               const tc = TIPO_CORES[c.tipoCulto] || TIPO_CORES["Outro"];
               const tot = somaTotais(c);
               return (
-                <motion.div key={c.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: .96 }} transition={{ delay: i * .04 }}
+                <Motion.div key={c.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: .96 }} transition={{ delay: i * .04 }}
                   style={{ background: t.bgEl, border: `1px solid ${t.border}`, borderRadius: 18, overflow: "hidden", cursor: "pointer", transition: "transform .25s, border-color .25s, box-shadow .25s", position: "relative" }}
                   onClick={() => setSelected(c)}
                   onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.borderColor = `${t.gold}55`; e.currentTarget.style.boxShadow = `0 12px 32px rgba(0,0,0,${isDark ? .35 : .1})`; }}
@@ -1078,9 +1079,9 @@ export default function RelatorioCultos({ isDark = false }) {
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", borderTop: `1px solid ${t.border}` }}>
                     <div style={{ padding: "10px 8px", textAlign: "center", borderRight: `1px solid ${t.border}` }}><p style={{ fontSize: 18, fontWeight: 700, color: t.text, margin: 0, lineHeight: 1 }}>{c.quantidadeMembros || 0}</p><p style={{ fontSize: 7, letterSpacing: ".1em", color: t.textMuted, margin: "3px 0 0" }}>MEMBROS</p></div>
                     <div style={{ padding: "10px 8px", textAlign: "center", borderRight: `1px solid ${t.border}` }}><p style={{ fontSize: 18, fontWeight: 700, color: t.text, margin: 0, lineHeight: 1 }}>{c.visitantesSimpatizantes || 0}</p><p style={{ fontSize: 7, letterSpacing: ".1em", color: t.textMuted, margin: "3px 0 0" }}>VISITANTES</p></div>
-                    <div style={{ padding: "10px 8px", textAlign: "center" }}><p style={{ fontSize: 18, fontWeight: 700, color: AURA.blue, margin: 0, lineHeight: 1 }}>{tot}</p><p style={{ fontSize: 7, letterSpacing: ".1em", color: t.textMuted, margin: "3px 0 0" }}>TOTAL</p></div>
+                    <div style={{ padding: "10px 8px", textAlign: "center" }}><p style={{ fontSize: 18, fontWeight: 700, color: PORTAL.gold, margin: 0, lineHeight: 1 }}>{tot}</p><p style={{ fontSize: 7, letterSpacing: ".1em", color: t.textMuted, margin: "3px 0 0" }}>TOTAL</p></div>
                   </div>
-                </motion.div>
+                </Motion.div>
               );
             })}
           </AnimatePresence>

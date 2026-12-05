@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import api from "../../services/api.js";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
@@ -10,24 +10,13 @@ import {
   Check, Square, CheckSquare, ListFilter,
 } from "lucide-react";
 import TelaCarregando from "../../components/TelaCarregando.jsx";
-import { AURA, theme } from "../heroTheme";
+import { AURA } from "../heroTheme";
+import { PT as PORTAL, pastorTheme } from "../../theme/portalTheme";
 
 /* ─── AURA Design Tokens (igual ao Dashboard) ─────────────────────── */
 
 function themeCelulas(isDark) {
-  return {
-    bg:          isDark ? "#0A0A0F"               : "#F5F0E8",
-    bgEl:        isDark ? "rgba(18,18,26,.95)"     : "rgba(255,255,255,.95)",
-    bgInput:     isDark ? "rgba(255,255,255,.04)"  : "rgba(0,0,0,.04)",
-    border:      isDark ? "rgba(201,169,110,.1)"   : "rgba(201,169,110,.2)",
-    borderInput: isDark ? "rgba(201,169,110,.15)"  : "rgba(201,169,110,.28)",
-    text:        isDark ? "#F5F0E8"                : "#1A1008",
-    textSec:     isDark ? "#9A9588"                : "#6B5E4A",
-    textMuted:   isDark ? "#6B6658"                : "#9A9080",
-    glow1:       isDark ? "rgba(201,169,110,.05)"  : "rgba(201,169,110,.08)",
-    glow2:       isDark ? "rgba(201,169,110,.04)"  : "rgba(201,169,110,.06)",
-    cardHover:   isDark ? "rgba(201,169,110,.2)"   : "rgba(201,169,110,.35)",
-  };
+  return pastorTheme(isDark);
 }
 
 const DIAS = {
@@ -59,7 +48,7 @@ const colunasPdfInicial = { lider: true, bairro: true, dia: true, horario: true 
 function GlobalStylesCelulas({ t, isDark }) {
   return (
       <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600&display=swap');
 
       @keyframes dl-spin   { to { transform: rotate(360deg); } }
       @keyframes dl-pulse  { 0%,100%{opacity:.2;} 50%{opacity:.05;} }
@@ -111,12 +100,12 @@ function GlobalStylesCelulas({ t, isDark }) {
       
       .cel-eyebrow {
         font-size: 9px; font-weight: 500; letter-spacing: .2em;
-        text-transform: uppercase; color: rgba(201,169,110,.55);
+        text-transform: uppercase; color: rgba(200,162,90,.55);
         margin: 0 0 3px;
       }
       
       .cel-title {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', Georgia, serif;
         font-size: clamp(17px, 4vw, 22px);
         font-weight: 500; color: ${t.text};
         margin: 0; line-height: 1.2;
@@ -125,13 +114,13 @@ function GlobalStylesCelulas({ t, isDark }) {
       .cel-btn-gold {
         display: flex; align-items: center; gap: 7px;
         padding: 11px 20px; border-radius: 100px; border: none; cursor: pointer;
-        background: linear-gradient(135deg, ${AURA.green}, ${AURA.greenDark});
-        color: #fff; font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldStrong});
+        color: #0A0A0F; font-family: 'Inter', sans-serif;
         font-size: 10px; font-weight: 600; letter-spacing: .14em;
         text-transform: uppercase; transition: all .35s;
-        box-shadow: 0 6px 22px rgba(5,150,105,.22); flex-shrink: 0;
+        box-shadow: 0 6px 22px rgba(200,162,90,.22); flex-shrink: 0;
       }
-      .cel-btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(5,150,105,.32); }
+      .cel-btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(200,162,90,.32); }
       .cel-btn-gold:disabled {
         opacity: .6; cursor: not-allowed; transform: none;
         box-shadow: none;
@@ -145,7 +134,7 @@ function GlobalStylesCelulas({ t, isDark }) {
         font-size: 10px; font-weight: 600; letter-spacing: .14em;
         text-transform: uppercase; transition: all .3s; flex-shrink: 0;
       }
-      .cel-btn-outline:hover { border-color: ${AURA.gold}; }
+      .cel-btn-outline:hover { border-color: ${PORTAL.gold}; }
       .cel-btn-outline:disabled {
         opacity: .5; cursor: not-allowed;
       }
@@ -156,7 +145,7 @@ function GlobalStylesCelulas({ t, isDark }) {
       
       .cel-search-icon {
         position: absolute; left: 14px; top: 50%;
-        transform: translateY(-50%); color: ${AURA.gold}; opacity: .5;
+        transform: translateY(-50%); color: ${PORTAL.gold}; opacity: .5;
         pointer-events: none;
       }
       
@@ -169,9 +158,9 @@ function GlobalStylesCelulas({ t, isDark }) {
         transition: all .25s; -webkit-appearance: none; appearance: none;
       }
       .cel-input:focus {
-        border-color: rgba(201,169,110,.5);
-        background: rgba(201,169,110,.04);
-        box-shadow: 0 0 0 3px rgba(201,169,110,.08);
+        border-color: rgba(200,162,90,.5);
+        background: rgba(200,162,90,.04);
+        box-shadow: 0 0 0 3px rgba(200,162,90,.08);
       }
       .cel-input::placeholder { color: ${t.placeholder}; }
 
@@ -183,7 +172,7 @@ function GlobalStylesCelulas({ t, isDark }) {
       }
       .cel-card::before {
         content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-        background: linear-gradient(90deg, transparent, rgba(201,169,110,.2), transparent);
+        background: linear-gradient(90deg, transparent, rgba(200,162,90,.2), transparent);
       }
       .cel-card:active {
         transform: scale(.98);
@@ -209,9 +198,9 @@ function GlobalStylesCelulas({ t, isDark }) {
         padding: 4px 10px; border-radius: 6px;
         font-size: 9px; font-weight: 600; letter-spacing: .1em;
         text-transform: uppercase;
-        background: rgba(5,150,105,.12);
-        color: ${AURA.green};
-        border: 1px solid rgba(5,150,105,.3);
+        background: rgba(200,162,90,.12);
+        color: ${PORTAL.goldInk};
+        border: 1px solid rgba(200,162,90,.3);
       }
 
       .cel-card-meta {
@@ -235,10 +224,10 @@ function GlobalStylesCelulas({ t, isDark }) {
 
       .cel-empty-icon {
         width: 64px; height: 64px; border-radius: 16px;
-        background: rgba(201,169,110,.1);
+        background: rgba(200,162,90,.1);
         display: flex; align-items: center; justify-content: center;
         margin: 0 auto 16px;
-        color: ${AURA.gold};
+        color: ${PORTAL.gold};
       }
 
       .cel-empty-text {
@@ -286,7 +275,7 @@ function GlobalStylesCelulas({ t, isDark }) {
       }
 
       .cel-modal-title {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', Georgia, serif;
         font-size: 18px; font-weight: 500; color: ${t.text};
         margin: 0;
       }
@@ -320,8 +309,8 @@ function GlobalStylesCelulas({ t, isDark }) {
         transition: all .25s; -webkit-appearance: none; appearance: none;
       }
       .cel-form-field:focus {
-        border-color: rgba(201,169,110,.5);
-        box-shadow: 0 0 0 3px rgba(201,169,110,.08);
+        border-color: rgba(200,162,90,.5);
+        box-shadow: 0 0 0 3px rgba(200,162,90,.08);
       }
       .cel-form-field::placeholder { color: ${t.placeholder}; }
       select.cel-form-field { color: ${t.text}; }
@@ -341,8 +330,8 @@ function GlobalStylesCelulas({ t, isDark }) {
 
       .cel-btn-save {
         flex: 1; padding: 13px; border-radius: 10px; border: none;
-        background: linear-gradient(135deg, ${AURA.green}, ${AURA.greenDark});
-        color: #fff; font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldStrong});
+        color: #0A0A0F; font-family: 'Inter', sans-serif;
         font-size: 10px; font-weight: 600; letter-spacing: .14em;
         text-transform: uppercase; cursor: pointer; transition: all .3s;
         display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -360,7 +349,7 @@ function GlobalStylesCelulas({ t, isDark }) {
       .cel-btn-delete:hover { background: rgba(200,16,46,.2); }
 
       .cel-section-title {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', Georgia, serif;
         font-size: 13px; font-weight: 500; color: ${t.text};
         margin: 8px 0 0;
       }
@@ -406,10 +395,10 @@ function GlobalStylesCelulas({ t, isDark }) {
         color: ${t.textSec}; font-family: 'Inter', sans-serif;
         font-size: 10.5px; font-weight: 600; transition: all .2s;
       }
-      .exp-col-pill:hover { border-color: rgba(201,169,110,.4); }
+      .exp-col-pill:hover { border-color: rgba(200,162,90,.4); }
       .exp-col-pill.active {
-        border-color: ${AURA.gold}; color: ${AURA.gold};
-        background: rgba(201,169,110,.1);
+        border-color: ${PORTAL.gold}; color: ${PORTAL.gold};
+        background: rgba(200,162,90,.1);
       }
 
       .exp-toolbar {
@@ -422,12 +411,12 @@ function GlobalStylesCelulas({ t, isDark }) {
         letter-spacing: .04em;
       }
 
-      .exp-toolbar-count strong { color: ${AURA.gold}; }
+      .exp-toolbar-count strong { color: ${PORTAL.gold}; }
 
       .exp-toolbar-btn {
         background: none; border: none; cursor: pointer;
         font-family: 'Inter', sans-serif; font-size: 10.5px; font-weight: 600;
-        letter-spacing: .06em; color: ${AURA.gold}; padding: 4px 0;
+        letter-spacing: .06em; color: ${PORTAL.gold}; padding: 4px 0;
       }
       .exp-toolbar-btn:hover { text-decoration: underline; }
 
@@ -444,8 +433,8 @@ function GlobalStylesCelulas({ t, isDark }) {
       }
       .exp-item:hover { background: ${isDark ? "rgba(255,255,255,.03)" : "rgba(0,0,0,.02)"}; }
       .exp-item.checked {
-        background: ${isDark ? "rgba(201,169,110,.08)" : "rgba(201,169,110,.07)"};
-        border-color: rgba(201,169,110,.3);
+        background: ${isDark ? "rgba(200,162,90,.08)" : "rgba(200,162,90,.07)"};
+        border-color: rgba(200,162,90,.3);
       }
 
       .exp-checkbox {
@@ -455,7 +444,7 @@ function GlobalStylesCelulas({ t, isDark }) {
         transition: all .18s;
       }
       .exp-item.checked .exp-checkbox {
-        background: ${AURA.gold}; border-color: ${AURA.gold};
+        background: ${PORTAL.gold}; border-color: ${PORTAL.gold};
       }
 
       .exp-item-info { flex: 1; min-width: 0; }
@@ -476,13 +465,13 @@ function GlobalStylesCelulas({ t, isDark }) {
 
       .exp-btn-generate {
         width: 100%; padding: 14px; border-radius: 12px; border: none;
-        background: linear-gradient(135deg, ${AURA.gold}, #B8935A);
+        background: linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldStrong});
         color: #1A0A0D; font-family: 'Inter', sans-serif;
         font-size: 11px; font-weight: 700; letter-spacing: .12em;
         text-transform: uppercase; cursor: pointer; transition: all .3s;
         display: flex; align-items: center; justify-content: center; gap: 8px;
       }
-      .exp-btn-generate:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(201,169,110,.3); }
+      .exp-btn-generate:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(200,162,90,.3); }
       .exp-btn-generate:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 
       .exp-empty {
@@ -504,21 +493,21 @@ function CelulaModalRefatorado({
   const f = v => setForm(p => ({ ...p, ...v }));
 
   const content = (
-      <motion.div
+      <Motion.div
           className="cel-modal-backdrop"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onFechar}
       >
-        <motion.div
+        <Motion.div
             className="cel-modal-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onFechar}
         />
-        <motion.div
+        <Motion.div
             className="cel-modal-box"
             initial={{ y: 60, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -633,8 +622,8 @@ function CelulaModalRefatorado({
             </div>
 
           </form>
-        </motion.div>
-      </motion.div>
+        </Motion.div>
+      </Motion.div>
   );
 
   return createPortal(content, document.body);
@@ -688,21 +677,21 @@ function ExportPdfModal({
   };
 
   const content = (
-      <motion.div
+      <Motion.div
           className="cel-modal-backdrop"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onFechar}
       >
-        <motion.div
+        <Motion.div
             className="cel-modal-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onFechar}
         />
-        <motion.div
+        <Motion.div
             className="cel-modal-box"
             initial={{ y: 60, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -731,7 +720,7 @@ function ExportPdfModal({
             <div style={{ position: "relative", flex: 1 }}>
               <Search size={14} style={{
                 position: "absolute", left: 12, top: "50%",
-                transform: "translateY(-50%)", color: AURA.gold, opacity: .5,
+                transform: "translateY(-50%)", color: PORTAL.gold, opacity: .5,
               }} />
               <input
                   className="cel-input"
@@ -831,8 +820,8 @@ function ExportPdfModal({
               )}
             </button>
           </div>
-        </motion.div>
-      </motion.div>
+        </Motion.div>
+      </Motion.div>
   );
 
   return createPortal(content, document.body);
@@ -959,10 +948,8 @@ export default function CelulasRefatorado({ isDark = false }) {
 
       // Paleta (AURA)
       const dark      = [10, 10, 15];
-      const gold      = [201, 169, 110];
-      const goldLight = [232, 213, 163];
-      const green     = [5, 150, 105];
-      const greenDark = [4, 120, 87];
+      const gold      = [200, 162, 90];
+      const goldLight = [230, 197, 131];
       const textMain  = [26, 16, 8];
       const textSoft  = [110, 100, 84];
       const rowAlt    = [250, 248, 244];
@@ -1140,7 +1127,7 @@ export default function CelulasRefatorado({ isDark = false }) {
         <div className="cel-content">
 
           {/* ── Header ── */}
-          <motion.header
+          <Motion.header
               className="cel-header"
               initial={{ opacity: 0, y: -18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1149,9 +1136,9 @@ export default function CelulasRefatorado({ isDark = false }) {
             <div className="cel-header-left">
               <div style={{
                 width: 44, height: 44, borderRadius: 12, flexShrink: 0,
-                background: `linear-gradient(135deg, ${AURA.green}, ${AURA.greenDark})`,
+                background: `linear-gradient(135deg, ${PORTAL.gold}, ${PORTAL.goldStrong})`,
                 display: "flex", alignItems: "center", justifyContent: "center",
-                color: "#fff", fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 16,
+                color: "#0A0A0F", fontFamily: "'Fraunces', Georgia, serif", fontWeight: 600, fontSize: 16,
               }}>
                 <Building2 size={20} />
               </div>
@@ -1173,10 +1160,10 @@ export default function CelulasRefatorado({ isDark = false }) {
                 <Plus size={13} /> Novo
               </button>
             </div>
-          </motion.header>
+          </Motion.header>
 
           {/* ── Busca ── */}
-          <motion.div
+          <Motion.div
               className="cel-search-wrap"
               initial={{ opacity: 0, y: -14 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1189,19 +1176,19 @@ export default function CelulasRefatorado({ isDark = false }) {
                 value={filtro}
                 onChange={e => setFiltro(e.target.value)}
             />
-          </motion.div>
+          </Motion.div>
 
           {/* ── Cards/Loading ── */}
           {loading ? (
               <TelaCarregando isDark={isDark} minHeight="40vh" background="transparent" />
           ) : celulasFiltradas.length > 0 ? (
-              <motion.div
+              <Motion.div
                   className="cel-grid"
                   initial="hidden" animate="visible"
                   variants={{ hidden: {}, visible: { transition: { staggerChildren: .04 } } }}
               >
-                {celulasFiltradas.map((c, idx) => (
-                    <motion.div
+                {celulasFiltradas.map((c) => (
+                    <Motion.div
                         key={c.id}
                         className="cel-card"
                         variants={{ hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } }}
@@ -1218,29 +1205,29 @@ export default function CelulasRefatorado({ isDark = false }) {
                         <div className="cel-card-meta">
                           {c.nomeLider && (
                               <div className="cel-meta-item">
-                                <Users size={14} style={{ color: AURA.green }} />
+                                <Users size={14} style={{ color: PORTAL.gold }} />
                                 {c.nomeLider}
                               </div>
                           )}
                           {c.bairro && (
                               <div className="cel-meta-item">
-                                <MapPin size={14} style={{ color: AURA.gold }} />
+                                <MapPin size={14} style={{ color: PORTAL.gold }} />
                                 {c.bairro}
                               </div>
                           )}
                           {c.horario && (
                               <div className="cel-meta-item">
-                                <Clock size={14} style={{ color: AURA.red }} />
+                                <Clock size={14} style={{ color: PORTAL.gold }} />
                                 {c.horario}h
                               </div>
                           )}
                         </div>
                       </div>
-                    </motion.div>
+                    </Motion.div>
                 ))}
-              </motion.div>
+              </Motion.div>
           ) : (
-              <motion.div
+              <Motion.div
                   className="cel-empty"
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -1254,7 +1241,7 @@ export default function CelulasRefatorado({ isDark = false }) {
                 <button className="cel-btn-gold" style={{ marginTop: 16 }} onClick={abrirNovo}>
                   <Plus size={13} /> Adicionar Célula
                 </button>
-              </motion.div>
+              </Motion.div>
           )}
 
         </div>
